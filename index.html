@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StayPilot — Hospitality Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#202938}
+header{background:#14243a;color:white;padding:22px 18px}
+.brand{font-size:24px;font-weight:bold}
+.brand span{color:#49d6b0}
+header p{margin:7px 0 0;color:#c5d0df;font-size:13px}
+main{max-width:950px;margin:auto;padding:18px}
+h2{font-size:20px;margin:12px 0}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;border-radius:12px;padding:17px;box-shadow:0 2px 8px #172b4d0d}
+.number{font-size:27px;font-weight:bold;margin-top:9px}
+.muted{font-size:13px;color:#778397}
+nav{display:flex;gap:8px;overflow-x:auto;margin:18px 0}
+nav button,.action{border:0;border-radius:9px;padding:12px 15px;background:#e5eaf1;color:#243247;font-weight:bold;white-space:nowrap}
+nav button.active,.primary{background:#176b59;color:white}
+.panel{background:white;padding:17px;border-radius:12px;margin-bottom:15px}
+.item{padding:13px 0;border-bottom:1px solid #edf0f4}
+.item:last-child{border:0}
+.status{font-size:12px;color:#14765c;background:#e2f5ee;padding:5px 8px;border-radius:20px}
+input,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #d7dce5;border-radius:8px;font-size:15px}
+label{font-size:13px;font-weight:bold}
+button{cursor:pointer}
+button:active{opacity:.8}
+.hidden{display:none}
+footer{text-align:center;color:#8a94a5;font-size:12px;padding:25px}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Stay<span>Pilot</span></div>
+  <p>Mehmon uyingizni bitta joydan boshqaring</p>
+</header>
+
+<main>
+  <h2>Boshqaruv paneli</h2>
+  <p class="muted" id="today"></p>
+
+  <section class="cards">
+    <div class="card"><div class="muted">Jami xonalar</div><div class="number">5</div></div>
+    <div class="card"><div class="muted">Band xonalar</div><div class="number" id="occupied">2</div></div>
+    <div class="card"><div class="muted">Bugungi bronlar</div><div class="number" id="bookingCount">2</div></div>
+    <div class="card"><div class="muted">Bandlik darajasi</div><div class="number" id="occupancy">40%</div></div>
+  </section>
+
+  <nav>
+    <button class="active" onclick="showTab('dashboard',this)">Bosh sahifa</button>
+    <button onclick="showTab('rooms',this)">Xonalar</button>
+    <button onclick="showTab('bookings',this)">Bronlar</button>
+    <button onclick="showTab('add',this)">+ Bron qo‘shish</button>
+  </nav>
+
+  <section id="dashboard" class="tab">
+    <div class="panel">
+      <h2>Bugungi holat</h2>
+      <div class="item">🟢 Tizim ishga tayyor</div>
+      <div class="item">📅 Bronlarni boshqarish</div>
+      <div class="item">🏠 Xonalar holatini kuzatish</div>
+      <div class="item">📊 Bandlik ko‘rsatkichlari</div>
+    </div>
+    <div class="panel">
+      <h2>Oxirgi bronlar</h2>
+      <div id="recentBookings"></div>
+    </div>
+  </section>
+
+  <section id="rooms" class="tab hidden">
+    <div class="panel">
+      <h2>Xonalar</h2>
+      <div class="item">1-xona <span class="status">Band</span></div>
+      <div class="item">2-xona <span class="status">Band</span></div>
+      <div class="item">3-xona <span class="muted">Bo‘sh</span></div>
+      <div class="item">4-xona <span class="muted">Bo‘sh</span></div>
+      <div class="item">5-xona <span class="muted">Bo‘sh</span></div>
+    </div>
+  </section>
+
+  <section id="bookings" class="tab hidden">
+    <div class="panel">
+      <h2>Barcha bronlar</h2>
+      <div id="allBookings"></div>
+    </div>
+  </section>
+
+  <section id="add" class="tab hidden">
+    <div class="panel">
+      <h2>Yangi bron qo‘shish</h2>
+      <form id="bookingForm">
+        <label>Mehmon ismi</label>
+        <input id="guest" placeholder="Masalan: Ali Karimov" required>
+        <label>Xona</label>
+        <select id="room">
+          <option>1-xona</option><option>2-xona</option>
+          <option>3-xona</option><option>4-xona</option>
+          <option>5-xona</option>
+        </select>
+        <label>Kelish sanasi</label>
+        <input id="arrival" type="date" required>
+        <label>Ketish sanasi</label>
+        <input id="departure" type="date" required>
+        <label>To‘lov (so‘m)</label>
+        <input id="payment" type="number" placeholder="Masalan: 500000">
+        <button class="action primary" type="submit">Bronni saqlash</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>StayPilot © 2026 · Hospitality Management</footer>
+
+<script>
+const today=new Date();
+document.getElementById("today").textContent=
+  today.toLocaleDateString("uz-UZ",{year:"numeric",month:"long",day:"numeric"});
+
+let bookings=JSON.parse(localStorage.getItem("staypilot_bookings")||"[]");
+
+if(bookings.length===0){
+  bookings=[
+    {guest:"Namuna mehmon 1",room:"1-xona",arrival:"2026-12-20",departure:"2026-12-22",payment:500000},
+    {guest:"Namuna mehmon 2",room:"2-xona",arrival:"2026-12-20",departure:"2026-12-23",payment:750000}
+  ];
+}
+
+function save(){
+  localStorage.setItem("staypilot_bookings",JSON.stringify(bookings));
+}
+
+function render(){
+  const list=bookings.map(b=>`
+    <div class="item">
+      <strong>${escapeText(b.guest)}</strong>
+      <div class="muted">${escapeText(b.room)} · ${escapeText(b.arrival)} — ${escapeText(b.departure)}</div>
+      <div class="muted">${Number(b.payment||0).toLocaleString("uz-UZ")} so‘m</div>
+    </div>`).join("") || '<p class="muted">Hozircha bronlar yo‘q.</p>';
+
+  document.getElementById("allBookings").innerHTML=list;
+  document.getElementById("recentBookings").innerHTML=list;
+  document.getElementById("bookingCount").textContent=bookings.length;
+  document.getElementById("occupied").textContent=Math.min(bookings.length,5);
+  document.getElementById("occupancy").textContent=
+    Math.round(Math.min(bookings.length,5)/5*100)+"%";
+}
+
+function escapeText(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function showTab(id,button){
+  document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));
+  button.classList.add("active");
+}
+
+document.getElementById("bookingForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  const arrival=document.getElementById("arrival").value;
+  const departure=document.getElementById("departure").value;
+  if(departure<=arrival){
+    alert("Ketish sanasi kelish sanasidan keyin bo‘lishi kerak.");
+    return;
+  }
+  bookings.push({
+    guest:document.getElementById("guest").value,
+    room:document.getElementById("room").value,
+    arrival,
+    departure,
+    payment:document.getElementById("payment").value
+  });
+  save();
+  render();
+  this.reset();
+  alert("Bron saqlandi!");
+  showTab("bookings",document.querySelectorAll("nav button")[2]);
+});
+
+render();
+</script>
+</body>
+</html>
