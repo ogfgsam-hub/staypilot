@@ -3,189 +3,293 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StayPilot — Hospitality Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StayPilot</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#202938}
-header{background:#14243a;color:white;padding:22px 18px}
-.brand{font-size:24px;font-weight:bold}
-.brand span{color:#49d6b0}
-header p{margin:7px 0 0;color:#c5d0df;font-size:13px}
-main{max-width:950px;margin:auto;padding:18px}
-h2{font-size:20px;margin:12px 0}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:white;border-radius:12px;padding:17px;box-shadow:0 2px 8px #172b4d0d}
-.number{font-size:27px;font-weight:bold;margin-top:9px}
-.muted{font-size:13px;color:#778397}
-nav{display:flex;gap:8px;overflow-x:auto;margin:18px 0}
-nav button,.action{border:0;border-radius:9px;padding:12px 15px;background:#e5eaf1;color:#243247;font-weight:bold;white-space:nowrap}
-nav button.active,.primary{background:#176b59;color:white}
-.panel{background:white;padding:17px;border-radius:12px;margin-bottom:15px}
-.item{padding:13px 0;border-bottom:1px solid #edf0f4}
-.item:last-child{border:0}
-.status{font-size:12px;color:#14765c;background:#e2f5ee;padding:5px 8px;border-radius:20px}
-input,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #d7dce5;border-radius:8px;font-size:15px}
-label{font-size:13px;font-weight:bold}
-button{cursor:pointer}
-button:active{opacity:.8}
-.hidden{display:none}
-footer{text-align:center;color:#8a94a5;font-size:12px;padding:25px}
-@media(min-width:650px){.cards{grid-template-columns:repeat(4,1fr)}}
+header{background:#172b4d;color:white;padding:18px}
+header h2{margin:0}
+main{max-width:850px;margin:20px auto;padding:12px}
+.card{background:white;padding:18px;margin-bottom:16px;border-radius:12px;box-shadow:0 2px 8px #0001}
+input,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd2dc;border-radius:7px;font-size:15px}
+button{background:#1769d2;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#526174}
+h3{margin-top:0}
+.item{padding:12px;border-bottom:1px solid #eee}
+small{color:#687386}
+#app{display:none}
+#message{padding:10px;color:#b42318}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">Stay<span>Pilot</span></div>
-  <p>Mehmon uyingizni bitta joydan boshqaring</p>
+<h2>StayPilot</h2>
+<small style="color:#dce7f7">Hospitality Management</small>
 </header>
 
 <main>
-  <h2>Boshqaruv paneli</h2>
-  <p class="muted" id="today"></p>
+<div id="auth" class="card">
+<h3>StayPilot — Kirish</h3>
+<form id="authForm">
+<input id="email" type="email" placeholder="Email" required>
+<input id="password" type="password" placeholder="Parol (kamida 6 belgi)" required>
+<button type="submit">Kirish</button>
+</form>
+<button class="secondary" id="signup">Ro‘yxatdan o‘tish</button>
+<div id="message"></div>
+</div>
 
-  <section class="cards">
-    <div class="card"><div class="muted">Jami xonalar</div><div class="number">5</div></div>
-    <div class="card"><div class="muted">Band xonalar</div><div class="number" id="occupied">2</div></div>
-    <div class="card"><div class="muted">Bugungi bronlar</div><div class="number" id="bookingCount">2</div></div>
-    <div class="card"><div class="muted">Bandlik darajasi</div><div class="number" id="occupancy">40%</div></div>
-  </section>
+<div id="app">
+<div class="card">
+Salom! <b id="userEmail"></b>
+<button class="secondary" id="logout">Chiqish</button>
+</div>
 
-  <nav>
-    <button class="active" onclick="showTab('dashboard',this)">Bosh sahifa</button>
-    <button onclick="showTab('rooms',this)">Xonalar</button>
-    <button onclick="showTab('bookings',this)">Bronlar</button>
-    <button onclick="showTab('add',this)">+ Bron qo‘shish</button>
-  </nav>
+<div class="card">
+<h3>Mehmon uyi qo‘shish</h3>
+<form id="propertyForm">
+<input id="propertyName" placeholder="Mehmon uyi nomi" required>
+<input id="propertyAddress" placeholder="Manzil">
+<button type="submit">Mehmon uyini saqlash</button>
+</form>
+</div>
 
-  <section id="dashboard" class="tab">
-    <div class="panel">
-      <h2>Bugungi holat</h2>
-      <div class="item">🟢 Tizim ishga tayyor</div>
-      <div class="item">📅 Bronlarni boshqarish</div>
-      <div class="item">🏠 Xonalar holatini kuzatish</div>
-      <div class="item">📊 Bandlik ko‘rsatkichlari</div>
-    </div>
-    <div class="panel">
-      <h2>Oxirgi bronlar</h2>
-      <div id="recentBookings"></div>
-    </div>
-  </section>
+<div class="card">
+<h3>Xona qo‘shish</h3>
+<form id="roomForm">
+<select id="propertySelect" required>
+<option value="">Avval mehmon uyini tanlang</option>
+</select>
+<input id="roomName" placeholder="Xona nomi yoki raqami" required>
+<input id="roomType" placeholder="Xona turi (masalan, Double)" required>
+<input id="roomPrice" type="number" min="0" step="0.01" placeholder="Bir kechalik narx" required>
+<button type="submit">Xonani saqlash</button>
+</form>
+</div>
 
-  <section id="rooms" class="tab hidden">
-    <div class="panel">
-      <h2>Xonalar</h2>
-      <div class="item">1-xona <span class="status">Band</span></div>
-      <div class="item">2-xona <span class="status">Band</span></div>
-      <div class="item">3-xona <span class="muted">Bo‘sh</span></div>
-      <div class="item">4-xona <span class="muted">Bo‘sh</span></div>
-      <div class="item">5-xona <span class="muted">Bo‘sh</span></div>
-    </div>
-  </section>
+<div class="card">
+<h3>Bron qo‘shish</h3>
+<form id="bookingForm">
+<select id="roomSelect" required>
+<option value="">Xonani tanlang</option>
+</select>
+<input id="guestName" placeholder="Mehmon ismi" required>
+<input id="guestPhone" placeholder="Telefon raqami">
+<label>Kirish sanasi</label>
+<input id="checkIn" type="date" required>
+<label>Chiqish sanasi</label>
+<input id="checkOut" type="date" required>
+<input id="totalPrice" type="number" min="0" step="0.01" placeholder="Umumiy narx" required>
+<button type="submit">Bronni saqlash</button>
+</form>
+</div>
 
-  <section id="bookings" class="tab hidden">
-    <div class="panel">
-      <h2>Barcha bronlar</h2>
-      <div id="allBookings"></div>
-    </div>
-  </section>
+<div class="card">
+<h3>Mehmon uylarim</h3>
+<div id="propertiesList"></div>
+</div>
 
-  <section id="add" class="tab hidden">
-    <div class="panel">
-      <h2>Yangi bron qo‘shish</h2>
-      <form id="bookingForm">
-        <label>Mehmon ismi</label>
-        <input id="guest" placeholder="Masalan: Ali Karimov" required>
-        <label>Xona</label>
-        <select id="room">
-          <option>1-xona</option><option>2-xona</option>
-          <option>3-xona</option><option>4-xona</option>
-          <option>5-xona</option>
-        </select>
-        <label>Kelish sanasi</label>
-        <input id="arrival" type="date" required>
-        <label>Ketish sanasi</label>
-        <input id="departure" type="date" required>
-        <label>To‘lov (so‘m)</label>
-        <input id="payment" type="number" placeholder="Masalan: 500000">
-        <button class="action primary" type="submit">Bronni saqlash</button>
-      </form>
-    </div>
-  </section>
+<div class="card">
+<h3>Xonalar</h3>
+<div id="roomsList"></div>
+</div>
+
+<div class="card">
+<h3>Bronlar</h3>
+<div id="bookingsList"></div>
+</div>
+</div>
 </main>
 
-<footer>StayPilot © 2026 · Hospitality Management</footer>
-
 <script>
-const today=new Date();
-document.getElementById("today").textContent=
-  today.toLocaleDateString("uz-UZ",{year:"numeric",month:"long",day:"numeric"});
+const SUPABASE_URL = "https://kdvfjgquzixlpskmcheu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iti1U0XAK6ochF4cMuFsIg_X3JVSwDv";
 
-let bookings=JSON.parse(localStorage.getItem("staypilot_bookings")||"[]");
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-if(bookings.length===0){
-  bookings=[
-    {guest:"Namuna mehmon 1",room:"1-xona",arrival:"2026-12-20",departure:"2026-12-22",payment:500000},
-    {guest:"Namuna mehmon 2",room:"2-xona",arrival:"2026-12-20",departure:"2026-12-23",payment:750000}
-  ];
-}
+let currentUser = null;
+let properties = [];
+let rooms = [];
 
-function save(){
-  localStorage.setItem("staypilot_bookings",JSON.stringify(bookings));
-}
+const $ = id => document.getElementById(id);
+const message = text => $("message").textContent = text;
 
-function render(){
-  const list=bookings.map(b=>`
-    <div class="item">
-      <strong>${escapeText(b.guest)}</strong>
-      <div class="muted">${escapeText(b.room)} · ${escapeText(b.arrival)} — ${escapeText(b.departure)}</div>
-      <div class="muted">${Number(b.payment||0).toLocaleString("uz-UZ")} so‘m</div>
-    </div>`).join("") || '<p class="muted">Hozircha bronlar yo‘q.</p>';
+async function loadData(){
+  const p = await db.from("properties")
+    .select("*").order("created_at",{ascending:false});
+  if(p.error) throw p.error;
+  properties = p.data || [];
 
-  document.getElementById("allBookings").innerHTML=list;
-  document.getElementById("recentBookings").innerHTML=list;
-  document.getElementById("bookingCount").textContent=bookings.length;
-  document.getElementById("occupied").textContent=Math.min(bookings.length,5);
-  document.getElementById("occupancy").textContent=
-    Math.round(Math.min(bookings.length,5)/5*100)+"%";
-}
+  const r = await db.from("rooms")
+    .select("*").order("created_at",{ascending:false});
+  if(r.error) throw r.error;
+  rooms = r.data || [];
 
-function escapeText(value){
-  return String(value).replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
+  const b = await db.from("bookings")
+    .select("*").order("created_at",{ascending:false});
+  if(b.error) throw b.error;
 
-function showTab(id,button){
-  document.querySelectorAll(".tab").forEach(el=>el.classList.add("hidden"));
-  document.getElementById(id).classList.remove("hidden");
-  document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));
-  button.classList.add("active");
-}
+  $("propertiesList").replaceChildren();
+  $("roomsList").replaceChildren();
+  $("bookingsList").replaceChildren();
 
-document.getElementById("bookingForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  const arrival=document.getElementById("arrival").value;
-  const departure=document.getElementById("departure").value;
-  if(departure<=arrival){
-    alert("Ketish sanasi kelish sanasidan keyin bo‘lishi kerak.");
-    return;
-  }
-  bookings.push({
-    guest:document.getElementById("guest").value,
-    room:document.getElementById("room").value,
-    arrival,
-    departure,
-    payment:document.getElementById("payment").value
+  properties.forEach(x=>{
+    const el=document.createElement("div");
+    el.className="item";
+    el.textContent=x.name+" — "+(x.address || "Manzil ko‘rsatilmagan");
+    $("propertiesList").append(el);
   });
-  save();
-  render();
-  this.reset();
-  alert("Bron saqlandi!");
-  showTab("bookings",document.querySelectorAll("nav button")[2]);
+
+  rooms.forEach(x=>{
+    const el=document.createElement("div");
+    el.className="item";
+    el.textContent=x.name+" — "+x.room_type+" — "+x.price_per_night;
+    $("roomsList").append(el);
+  });
+
+  b.data.forEach(x=>{
+    const room=rooms.find(y=>y.id===x.room_id);
+    const el=document.createElement("div");
+    el.className="item";
+    el.textContent=x.guest_name+" — "+(room?room.name:"Xona")+
+      " — "+x.check_in+" / "+x.check_out+
+      " — "+x.total_price+" — "+x.status;
+    $("bookingsList").append(el);
+  });
+
+  $("propertySelect").replaceChildren();
+  properties.forEach(x=>{
+    const o=document.createElement("option");
+    o.value=x.id;o.textContent=x.name;
+    $("propertySelect").append(o);
+  });
+
+  $("roomSelect").replaceChildren();
+  rooms.forEach(x=>{
+    const o=document.createElement("option");
+    o.value=x.id;o.textContent=x.name;
+    $("roomSelect").append(o);
+  });
+
+  if(!properties.length){
+    $("propertiesList").textContent="Hozircha mehmon uyi yo‘q.";
+  }
+  if(!rooms.length){
+    $("roomsList").textContent="Hozircha xona yo‘q.";
+  }
+  if(!b.data.length){
+    $("bookingsList").textContent="Hozircha bron yo‘q.";
+  }
+}
+
+async function showApp(user){
+  currentUser=user;
+  $("auth").style.display="none";
+  $("app").style.display="block";
+  $("userEmail").textContent=user.email;
+  try{
+    await loadData();
+  }catch(e){
+    alert("Ma’lumotlarni yuklashda xato: "+e.message);
+  }
+}
+
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  message("Tekshirilmoqda...");
+  const {data,error}=await db.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+  });
+  if(error){message(error.message);return;}
+  await showApp(data.user);
 });
 
-render();
+$("signup").addEventListener("click",async()=>{
+  message("Ro‘yxatdan o‘tkazilmoqda...");
+  const {data,error}=await db.auth.signUp({
+    email:$("email").value.trim(),
+    password:$("password").value
+  });
+  if(error){message(error.message);return;}
+  if(data.session){
+    await showApp(data.user);
+  }else{
+    message("Emailingizga tasdiqlash xabari yuborildi. Emailni tekshiring.");
+  }
+});
+
+$("logout").addEventListener("click",async()=>{
+  const {error}=await db.auth.signOut();
+  if(error){alert(error.message);return;}
+  location.reload();
+});
+
+$("propertyForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("properties").insert({
+    owner_id:currentUser.id,
+    name:$("propertyName").value.trim(),
+    address:$("propertyAddress").value.trim()
+  });
+  if(error){alert(error.message);return;}
+  e.target.reset();
+  await loadData();
+  alert("Mehmon uyi saqlandi.");
+});
+
+$("roomForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.from("rooms").insert({
+    owner_id:currentUser.id,
+    property_id:$("propertySelect").value,
+    name:$("roomName").value.trim(),
+    room_type:$("roomType").value.trim(),
+    price_per_night:Number($("roomPrice").value)
+  });
+  if(error){alert(error.message);return;}
+  e.target.reset();
+  await loadData();
+  alert("Xona saqlandi.");
+});
+
+$("bookingForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const start=$("checkIn").value;
+  const end=$("checkOut").value;
+  if(end<=start){
+    alert("Chiqish sanasi kirish sanasidan keyin bo‘lishi kerak.");
+    return;
+  }
+  const {error}=await db.from("bookings").insert({
+    owner_id:currentUser.id,
+    room_id:$("roomSelect").value,
+    guest_name:$("guestName").value.trim(),
+    guest_phone:$("guestPhone").value.trim(),
+    check_in:start,
+    check_out:end,
+    total_price:Number($("totalPrice").value),
+    status:"confirmed"
+  });
+  if(error){alert(error.message);return;}
+  e.target.reset();
+  await loadData();
+  alert("Bron saqlandi.");
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_IN" && session?.user){
+    showApp(session.user);
+  }
+});
+
+(async()=>{
+  const {data,error}=await db.auth.getSession();
+  if(error){message(error.message);return;}
+  if(data.session) await showApp(data.session.user);
+})();
 </script>
 </body>
 </html>
