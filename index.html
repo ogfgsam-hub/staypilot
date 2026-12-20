@@ -900,13 +900,13 @@ $("bookingForm").addEventListener("submit",async e=>{
 <script>
 // StayPilot multilingual AI chat. Conversation history stays in this browser tab only.
 (()=>{
-  const names={uz:'SAMIRA','uz-Cyrl':'Исломбек',ru:'Ирина',en:'Jonathan',ja:'晋三',tr:'Mehmet'};
+  const names={uz:'SAMIRA','uz-Cyrl':'Исломбек',ru:'Ирина',en:'Jonathan',ja:'真三',tr:'Mehmet'};
   const copy={
     uz:{greet:'Salom! Men Samiraman. StayPilot’dan foydalanishda Sizga qanday yordam bera olaman?',online:'StayPilot virtual yordamchisi',placeholder:'Xabaringizni yozing...',send:'Yuborish',foot:'AI yordamchi. Javoblarni tekshirib oling.',thinking:'Samira javob tayyorlamoqda…',error:'Kechirasiz, hozir javob bera olmadim. Birozdan keyin qayta urinib ko‘ring.',welcome:'Salom! Men Samiraman. Sizga qanday yordam bera olaman?'},
     'uz-Cyrl':{greet:'Салом! Мен Исломбекман. StayPilot’дан фойдаланишда Сизга қандай ёрдам бера оламан?',online:'StayPilot виртуал ёрдамчиси',placeholder:'Хабарингизни ёзинг...',send:'Юбориш',foot:'AI ёрдамчи. Жавобларни текшириб олинг.',thinking:'Исломбек жавоб тайёрламоқда…',error:'Кечирасиз, ҳозир жавоб бера олмадим. Бироздан кейин қайта уриниб кўринг.',welcome:'Салом! Мен Исломбекман. Сизга қандай ёрдам бера оламан?'},
     ru:{greet:'Здравствуйте! Меня зовут Ирина. Чем я могу помочь Вам в работе со StayPilot?',online:'Виртуальный помощник StayPilot',placeholder:'Напишите сообщение...',send:'Отправить',foot:'ИИ-помощник. Проверяйте важную информацию.',thinking:'Ирина готовит ответ…',error:'Извините, сейчас не удалось получить ответ. Попробуйте ещё раз позже.',welcome:'Здравствуйте! Я Ирина. Чем могу Вам помочь?'},
     en:{greet:'Hello! I’m Jonathan. How can I help you with StayPilot today?',online:'StayPilot virtual assistant',placeholder:'Type your message...',send:'Send',foot:'AI assistant. Please verify important information.',thinking:'Jonathan is thinking…',error:'Sorry, I could not respond just now. Please try again shortly.',welcome:'Hello! I’m Jonathan. How can I help you?'},
-    ja:{greet:'こんにちは。晋三です。StayPilotについて、どのようなお手伝いができますか？',online:'StayPilot バーチャルアシスタント',placeholder:'メッセージを入力...',send:'送信',foot:'AIアシスタントです。重要な情報はご確認ください。',thinking:'晋三が回答を作成しています…',error:'申し訳ありません。現在回答できません。少し時間をおいて再度お試しください。',welcome:'こんにちは。晋三です。どのようなお手伝いができますか？'},
+    ja:{greet:'こんにちは。真三です。StayPilotについて、どのようなお手伝いができますか？',online:'StayPilot バーチャルアシスタント',placeholder:'メッセージを入力...',send:'送信',foot:'AIアシスタントです。重要な情報はご確認ください。',thinking:'真三が回答を作成しています…',error:'申し訳ありません。現在回答できません。少し時間をおいて再度お試しください。',welcome:'こんにちは。真三です。どのようなお手伝いができますか？'},
     tr:{greet:'Merhaba! Ben Mehmet. StayPilot kullanımıyla ilgili size nasıl yardımcı olabilirim?',online:'StayPilot sanal asistanı',placeholder:'Mesajınızı yazın...',send:'Gönder',foot:'Yapay zekâ asistanı. Önemli bilgileri doğrulayın.',thinking:'Mehmet yanıt hazırlıyor…',error:'Üzgünüm, şu anda yanıt veremedim. Lütfen biraz sonra tekrar deneyin.',welcome:'Merhaba! Ben Mehmet. Size nasıl yardımcı olabilirim?'}
   };
   const el=id=>document.getElementById(id);
