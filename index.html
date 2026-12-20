@@ -912,7 +912,7 @@ $("bookingForm").addEventListener("submit",async e=>{
   const el=id=>document.getElementById(id);
   const panel=el('staypilot-chat-panel'),launcher=el('staypilot-chat-launcher'),greeting=el('staypilot-chat-greeting');
   const messages=el('staypilot-chat-messages'),input=el('staypilot-chat-input'),send=el('staypilot-chat-send');
-  let history=[],busy=false,opened=false;
+  let history=[],processing=false,queue=[],opened=false;
   const lang=()=>copy[currentLanguage]?currentLanguage:'uz';
   function operatorAvatar(l){
     const female=l==='uz'||l==='ru';
@@ -926,18 +926,40 @@ $("bookingForm").addEventListener("submit",async e=>{
   launcher.addEventListener('click',()=>panel.hidden?openChat():closeChat());
   el('staypilot-chat-close').addEventListener('click',closeChat);
   greeting.addEventListener('click',openChat);greeting.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openChat();}});
-  async function submitMessage(text){
-    const clean=text.trim();if(!clean||busy)return;
-    busy=true;send.disabled=true;input.disabled=true;addMessage('user',clean);el('staypilot-chat-status').textContent=copy[lang()].thinking;
-    const previous=history.slice(-6);
+  // Keep the composer active while the AI is responding. Messages are queued
+  // and sent sequentially so their order and conversation history stay intact.
+  async function processQueue(){
+    if(processing)return;
+    processing=true;
     try{
-      const {data,error}=await db.functions.invoke('staypilot-ai',{body:{message:clean,language:lang(),history:previous}});
-      if(error)throw error;
-      if(!data||!data.success||typeof data.reply!=='string')throw new Error(data?.error||'Invalid AI response');
-      addMessage('assistant',data.reply);
-      history.push({role:'user',text:clean},{role:'model',text:data.reply});history=history.slice(-8);
-    }catch(err){console.error('StayPilot AI chat:',err);addMessage('assistant',copy[lang()].error);}
-    finally{busy=false;send.disabled=false;input.disabled=false;el('staypilot-chat-status').textContent='';input.focus();}
+      while(queue.length){
+        const clean=queue.shift();
+        el('staypilot-chat-status').textContent=copy[lang()].thinking;
+        const previous=history.slice(-6);
+        try{
+          const {data,error}=await db.functions.invoke('staypilot-ai',{body:{message:clean,language:lang(),history:previous}});
+          if(error)throw error;
+          if(!data||!data.success||typeof data.reply!=='string')throw new Error(data?.error||'Invalid AI response');
+          addMessage('assistant',data.reply);
+          history.push({role:'user',text:clean},{role:'model',text:data.reply});history=history.slice(-8);
+        }catch(err){
+          console.error('StayPilot AI chat:',err);
+          addMessage('assistant',copy[lang()].error);
+        }
+      }
+    }finally{
+      processing=false;
+      el('staypilot-chat-status').textContent='';
+      input.focus();
+      // Handle a message added at the instant the previous queue finished.
+      if(queue.length)processQueue();
+    }
+  }
+  function submitMessage(text){
+    const clean=text.trim();if(!clean)return;
+    addMessage('user',clean);
+    queue.push(clean);
+    processQueue();
   }
   el('staypilot-chat-form').addEventListener('submit',e=>{e.preventDefault();const value=input.value;input.value='';submitMessage(value);});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();el('staypilot-chat-form').requestSubmit();}});
