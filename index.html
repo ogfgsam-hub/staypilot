@@ -234,12 +234,39 @@ $("authForm").addEventListener("submit",async e=>{
 });
 
 $("signup").addEventListener("click",async()=>{
+  const email=$("email").value.trim();
+  const password=$("password").value;
+
+  if(!email){
+    message("Email manzilingizni kiriting.");
+    $("email").focus();
+    return;
+  }
+
+  if(!password){
+    message("Parolni kiriting.");
+    $("password").focus();
+    return;
+  }
+
+  if(password.length<6){
+    message("Parol kamida 6 belgidan iborat bo‘lishi kerak.");
+    $("password").focus();
+    return;
+  }
+
   message("Ro‘yxatdan o‘tkazilmoqda...");
+
   const {data,error}=await db.auth.signUp({
-    email:$("email").value.trim(),
-    password:$("password").value
+    email:email,
+    password:password
   });
-  if(error){message(error.message);return;}
+
+  if(error){
+    message(error.message);
+    return;
+  }
+
   if(data.session){
     await showApp(data.user);
   }else{
