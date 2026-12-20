@@ -257,19 +257,48 @@ html[data-theme="dark"] .language-option{color:#e7ecf5}
 #staypilot-snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:15;contain:layout paint}
 .staypilot-snowflake{position:absolute;top:-32px;left:var(--snow-left);color:#8db9e8;opacity:var(--snow-opacity);font-size:var(--snow-size);line-height:1;user-select:none;text-shadow:0 1px 3px #fff9;animation:staypilot-snow-fall var(--snow-duration) linear var(--snow-delay) infinite}
 @keyframes staypilot-snow-fall{0%{transform:translate3d(0,-3vh,0) rotate(0deg)}50%{transform:translate3d(var(--snow-drift),52vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--snow-drift) * -.45),108vh,0) rotate(360deg)}}
-.staypilot-holiday-friends{position:fixed;z-index:16;bottom:9px;display:flex;align-items:center;gap:3px;pointer-events:none;user-select:none;filter:drop-shadow(0 2px 3px #1b35552b);opacity:.9}
-.staypilot-holiday-friends.left{left:12px;font-size:27px}
-.staypilot-holiday-friends.right{right:12px;font-size:25px}
-.staypilot-holiday-friends .snow-maiden{font-size:.9em}
-@media(max-width:700px){.staypilot-holiday-friends.left{left:5px;font-size:21px}.staypilot-holiday-friends.right{right:5px;font-size:20px}.staypilot-snowflake{opacity:calc(var(--snow-opacity) * .8)}}
-@media(prefers-reduced-motion:reduce){.staypilot-snowflake{animation:none;top:var(--snow-static-top);opacity:.28}.staypilot-holiday-friends{opacity:.72}}
+@media(max-width:700px){.staypilot-snowflake{opacity:calc(var(--snow-opacity) * .8)}}
+@media(prefers-reduced-motion:reduce){.staypilot-snowflake{animation:none;top:var(--snow-static-top);opacity:.28}}
+
+
+/* StayPilot multilingual AI assistant */
+#staypilot-chat{position:fixed;right:22px;bottom:22px;z-index:60;font-family:inherit;color:#172033}
+#staypilot-chat-launcher{width:60px;height:60px;border:0;border-radius:50%;background:linear-gradient(145deg,#6388ff,#3154c8);color:#fff;box-shadow:0 10px 28px #3154c84a;display:grid;place-items:center;position:relative}
+#staypilot-chat-launcher svg{width:27px;height:27px}
+#staypilot-chat-launcher:focus-visible,#staypilot-chat button:focus-visible,#staypilot-chat input:focus-visible,#staypilot-chat textarea:focus-visible{outline:3px solid #91b4ff;outline-offset:3px}
+#staypilot-chat .chat-pulse{position:absolute;right:2px;top:2px;width:12px;height:12px;border:2px solid white;background:#22c58b;border-radius:50%}
+#staypilot-chat-greeting{position:absolute;right:72px;bottom:8px;width:min(290px,calc(100vw - 112px));background:#fff;border:1px solid #e3e9f3;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px #17274620;font-size:13px;line-height:1.45;cursor:pointer}
+#staypilot-chat-greeting strong{display:block;margin-bottom:3px;color:#172746}
+#staypilot-chat-panel{position:absolute;right:0;bottom:74px;width:min(370px,calc(100vw - 28px));height:min(550px,calc(100dvh - 120px));min-height:360px;background:#fff;border:1px solid #e3e9f3;border-radius:19px;box-shadow:0 18px 60px #17274630;display:flex;flex-direction:column;overflow:hidden}
+#staypilot-chat-panel[hidden],#staypilot-chat-greeting[hidden]{display:none}
+.staypilot-chat-head{background:linear-gradient(120deg,#101b35,#203c68);color:#fff;padding:15px 16px;display:flex;align-items:center;gap:11px}
+.staypilot-chat-avatar{width:40px;height:40px;border-radius:13px;background:#ffffff20;display:grid;place-items:center;font-size:20px;flex:0 0 auto}
+.staypilot-chat-head-copy{min-width:0;flex:1}.staypilot-chat-head-copy strong{display:block;font-size:14px}.staypilot-chat-head-copy span{font-size:11px;color:#d7e3f8}
+.staypilot-chat-close{border:0;background:#ffffff18;color:#fff;border-radius:9px;width:32px;height:32px;font-size:20px}
+#staypilot-chat-messages{flex:1;overflow:auto;padding:14px;background:#f7f9fd;display:flex;flex-direction:column;gap:10px}
+.staypilot-chat-message{max-width:88%;padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.staypilot-chat-message.assistant{align-self:flex-start;background:#fff;border:1px solid #e7ebf2;border-top-left-radius:4px;color:#27364f}
+.staypilot-chat-message.user{align-self:flex-end;background:#4169e1;color:#fff;border-top-right-radius:4px}
+.staypilot-chat-status{font-size:11px;color:#667085;padding:0 14px 7px;background:#f7f9fd;min-height:18px}
+.staypilot-chat-compose{padding:10px;border-top:1px solid #e7ebf2;background:#fff;display:flex;gap:8px;align-items:flex-end}
+#staypilot-chat-input{flex:1;min-width:0;resize:none;max-height:100px;min-height:42px;border:1px solid #dce3ee;border-radius:12px;padding:10px 11px;font-size:13px;line-height:1.4;color:#172033;background:#fff}
+#staypilot-chat-send{width:42px;height:42px;border:0;border-radius:12px;background:#4169e1;color:#fff;font-size:18px;flex:0 0 auto}
+#staypilot-chat-send:disabled{opacity:.5;cursor:not-allowed}
+.staypilot-chat-footnote{text-align:center;font-size:10px;color:#8a94a6;padding:0 10px 9px;background:#fff}
+html[data-theme="dark"] #staypilot-chat{color:#e7ecf5}
+html[data-theme="dark"] #staypilot-chat-greeting,html[data-theme="dark"] #staypilot-chat-panel{background:#101a2d;border-color:#344663;color:#e7ecf5}
+html[data-theme="dark"] #staypilot-chat-greeting strong{color:#fff}
+html[data-theme="dark"] #staypilot-chat-messages,html[data-theme="dark"] .staypilot-chat-status{background:#0c1525}
+html[data-theme="dark"] .staypilot-chat-message.assistant{background:#17263d;border-color:#344663;color:#e7ecf5}
+html[data-theme="dark"] .staypilot-chat-compose,html[data-theme="dark"] .staypilot-chat-footnote{background:#101a2d;border-color:#344663}
+html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;border-color:#344663}
+@media(max-width:600px){#staypilot-chat{right:14px;bottom:14px}#staypilot-chat-launcher{width:56px;height:56px}#staypilot-chat-panel{bottom:68px;width:calc(100vw - 28px);height:min(560px,calc(100dvh - 100px))}#staypilot-chat-greeting{right:65px;bottom:5px}}
+@media(prefers-reduced-motion:reduce){#staypilot-chat *{scroll-behavior:auto!important;transition:none!important}}
 
 </style>
 </head>
 <body>
 <div id="staypilot-snow-layer" aria-hidden="true"></div>
-<div class="staypilot-holiday-friends left" aria-hidden="true"><span>🎅🏻</span></div>
-<div class="staypilot-holiday-friends right" aria-hidden="true"><span class="snow-maiden">👸🏻❄️</span></div>
 <header class="site-header" id="siteHeader">
   <div class="container nav">
     <a class="brand" href="#home" aria-label="StayPilot home">
@@ -837,6 +866,79 @@ $("bookingForm").addEventListener("submit",async e=>{
     flake.style.setProperty('--snow-drift',(-28+Math.random()*56)+'px');
     layer.appendChild(flake);
   }
+})();
+</script>
+
+
+<div id="staypilot-chat" aria-live="polite">
+  <div id="staypilot-chat-greeting" role="button" tabindex="0" aria-label="Open StayPilot assistant">
+    <strong id="staypilot-chat-greeting-name">SAMIRA</strong>
+    <span id="staypilot-chat-greeting-text">Salom! Sizga qanday yordam bera olaman?</span>
+  </div>
+  <section id="staypilot-chat-panel" aria-label="StayPilot AI assistant" hidden>
+    <header class="staypilot-chat-head">
+      <div class="staypilot-chat-avatar" aria-hidden="true">✦</div>
+      <div class="staypilot-chat-head-copy"><strong id="staypilot-chat-title">SAMIRA</strong><span id="staypilot-chat-online">StayPilot virtual yordamchisi</span></div>
+      <button type="button" class="staypilot-chat-close" id="staypilot-chat-close" aria-label="Close chat">×</button>
+    </header>
+    <div id="staypilot-chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <div class="staypilot-chat-status" id="staypilot-chat-status"></div>
+    <form class="staypilot-chat-compose" id="staypilot-chat-form">
+      <textarea id="staypilot-chat-input" rows="1" maxlength="4000" aria-label="Message" placeholder="Xabaringizni yozing..."></textarea>
+      <button id="staypilot-chat-send" type="submit" aria-label="Send message">➤</button>
+    </form>
+    <div class="staypilot-chat-footnote" id="staypilot-chat-footnote">AI yordamchi. Javoblarni tekshirib oling.</div>
+  </section>
+  <button type="button" id="staypilot-chat-launcher" aria-label="Open StayPilot assistant" aria-expanded="false" aria-controls="staypilot-chat-panel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 0 1 10.5 7H12"/><path d="M16 3v6M13 6h6"/><path d="M7.5 12h.01M11 12h.01M14.5 12h.01"/></svg>
+    <span class="chat-pulse"></span>
+  </button>
+</div>
+<script>
+// StayPilot multilingual AI chat. Conversation history stays in this browser tab only.
+(()=>{
+  const names={uz:'SAMIRA','uz-Cyrl':'Исломбек',ru:'Ирина',en:'Jonathan',ja:'晋三',tr:'Mehmet'};
+  const copy={
+    uz:{greet:'Salom! Men Samiraman. StayPilot’dan foydalanishda Sizga qanday yordam bera olaman?',online:'StayPilot virtual yordamchisi',placeholder:'Xabaringizni yozing...',send:'Yuborish',foot:'AI yordamchi. Javoblarni tekshirib oling.',thinking:'Samira javob tayyorlamoqda…',error:'Kechirasiz, hozir javob bera olmadim. Birozdan keyin qayta urinib ko‘ring.',welcome:'Salom! Men Samiraman. Sizga qanday yordam bera olaman?'},
+    'uz-Cyrl':{greet:'Салом! Мен Исломбекман. StayPilot’дан фойдаланишда Сизга қандай ёрдам бера оламан?',online:'StayPilot виртуал ёрдамчиси',placeholder:'Хабарингизни ёзинг...',send:'Юбориш',foot:'AI ёрдамчи. Жавобларни текшириб олинг.',thinking:'Исломбек жавоб тайёрламоқда…',error:'Кечирасиз, ҳозир жавоб бера олмадим. Бироздан кейин қайта уриниб кўринг.',welcome:'Салом! Мен Исломбекман. Сизга қандай ёрдам бера оламан?'},
+    ru:{greet:'Здравствуйте! Меня зовут Ирина. Чем я могу помочь Вам в работе со StayPilot?',online:'Виртуальный помощник StayPilot',placeholder:'Напишите сообщение...',send:'Отправить',foot:'ИИ-помощник. Проверяйте важную информацию.',thinking:'Ирина готовит ответ…',error:'Извините, сейчас не удалось получить ответ. Попробуйте ещё раз позже.',welcome:'Здравствуйте! Я Ирина. Чем могу Вам помочь?'},
+    en:{greet:'Hello! I’m Jonathan. How can I help you with StayPilot today?',online:'StayPilot virtual assistant',placeholder:'Type your message...',send:'Send',foot:'AI assistant. Please verify important information.',thinking:'Jonathan is thinking…',error:'Sorry, I could not respond just now. Please try again shortly.',welcome:'Hello! I’m Jonathan. How can I help you?'},
+    ja:{greet:'こんにちは。晋三です。StayPilotについて、どのようなお手伝いができますか？',online:'StayPilot バーチャルアシスタント',placeholder:'メッセージを入力...',send:'送信',foot:'AIアシスタントです。重要な情報はご確認ください。',thinking:'晋三が回答を作成しています…',error:'申し訳ありません。現在回答できません。少し時間をおいて再度お試しください。',welcome:'こんにちは。晋三です。どのようなお手伝いができますか？'},
+    tr:{greet:'Merhaba! Ben Mehmet. StayPilot kullanımıyla ilgili size nasıl yardımcı olabilirim?',online:'StayPilot sanal asistanı',placeholder:'Mesajınızı yazın...',send:'Gönder',foot:'Yapay zekâ asistanı. Önemli bilgileri doğrulayın.',thinking:'Mehmet yanıt hazırlıyor…',error:'Üzgünüm, şu anda yanıt veremedim. Lütfen biraz sonra tekrar deneyin.',welcome:'Merhaba! Ben Mehmet. Size nasıl yardımcı olabilirim?'}
+  };
+  const el=id=>document.getElementById(id);
+  const panel=el('staypilot-chat-panel'),launcher=el('staypilot-chat-launcher'),greeting=el('staypilot-chat-greeting');
+  const messages=el('staypilot-chat-messages'),input=el('staypilot-chat-input'),send=el('staypilot-chat-send');
+  let history=[],busy=false,opened=false;
+  const lang=()=>copy[currentLanguage]?currentLanguage:'uz';
+  function localize(){const l=lang(),c=copy[l],n=names[l];el('staypilot-chat-greeting-name').textContent=n;el('staypilot-chat-greeting-text').textContent=c.greet;el('staypilot-chat-title').textContent=n;el('staypilot-chat-online').textContent=c.online;input.placeholder=c.placeholder;input.setAttribute('aria-label',c.placeholder);send.title=c.send;el('staypilot-chat-footnote').textContent=c.foot;if(!opened)el('staypilot-chat-status').textContent='';}
+  function addMessage(role,text){const node=document.createElement('div');node.className='staypilot-chat-message '+role;node.textContent=String(text).replace(/\*\*/g,'');messages.appendChild(node);messages.scrollTop=messages.scrollHeight;}
+  function openChat(){opened=true;panel.hidden=false;greeting.hidden=true;launcher.setAttribute('aria-expanded','true');if(!messages.childElementCount)addMessage('assistant',copy[lang()].welcome);setTimeout(()=>input.focus(),50);}
+  function closeChat(){panel.hidden=true;launcher.setAttribute('aria-expanded','false');opened=false;}
+  launcher.addEventListener('click',()=>panel.hidden?openChat():closeChat());
+  el('staypilot-chat-close').addEventListener('click',closeChat);
+  greeting.addEventListener('click',openChat);greeting.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openChat();}});
+  async function submitMessage(text){
+    const clean=text.trim();if(!clean||busy)return;
+    busy=true;send.disabled=true;input.disabled=true;addMessage('user',clean);el('staypilot-chat-status').textContent=copy[lang()].thinking;
+    const previous=history.slice(-10);
+    try{
+      const {data,error}=await db.functions.invoke('staypilot-ai',{body:{message:clean,language:lang(),history:previous}});
+      if(error)throw error;
+      if(!data||!data.success||typeof data.reply!=='string')throw new Error(data?.error||'Invalid AI response');
+      addMessage('assistant',data.reply);
+      history.push({role:'user',text:clean},{role:'model',text:data.reply});history=history.slice(-12);
+    }catch(err){console.error('StayPilot AI chat:',err);addMessage('assistant',copy[lang()].error);}
+    finally{busy=false;send.disabled=false;input.disabled=false;el('staypilot-chat-status').textContent='';input.focus();}
+  }
+  el('staypilot-chat-form').addEventListener('submit',e=>{e.preventDefault();const value=input.value;input.value='';submitMessage(value);});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();el('staypilot-chat-form').requestSubmit();}});
+  const originalApplyLanguage=window.applyStayPilotChatLanguage;
+  window.applyStayPilotChatLanguage=localize;
+  // applyLanguage() is a lexical function in the main page script; watch language changes via picker clicks.
+  document.querySelectorAll('[data-language-picker] [data-language]').forEach(option=>option.addEventListener('click',()=>setTimeout(localize,0)));
+  localize();
+  setTimeout(()=>{if(!opened)greeting.hidden=false;},2200);
 })();
 </script>
 
