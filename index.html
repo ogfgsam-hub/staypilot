@@ -4,456 +4,684 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StayPilot</title>
+<meta name="theme-color" content="#101b35">
+<meta name="description" content="StayPilot — mehmonxonalar, hostel va mehmon uylari uchun boshqaruv platformasi.">
+<title>StayPilot — Hospitality Management</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style> 
+<style>
+:root{
+  --navy:#101b35;--navy-2:#172746;--blue:#4169e1;--blue-dark:#3154c8;
+  --ink:#172033;--muted:#667085;--line:#e7ebf2;--bg:#f6f8fc;
+  --white:#fff;--green:#15966a;--shadow:0 18px 55px rgba(20,35,70,.10);
+  --radius:18px;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#202938}
-header{background:#172b4d;color:white;padding:18px}
-header h2{margin:0}
-main{max-width:850px;margin:20px auto;padding:12px}
-.card{background:white;padding:18px;margin-bottom:16px;border-radius:12px;box-shadow:0 2px 8px #0001}
-input,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccd2dc;border-radius:7px;font-size:15px}
-button{background:#1769d2;color:white;border:0;font-weight:bold;cursor:pointer}
-button.secondary{background:#526174}
-h3{margin-top:0}
-.item{padding:12px;border-bottom:1px solid #eee}
-small{color:#687386}
-#app{display:none}
-#message{padding:10px;color:#b42318} 
-/* StayPilot professional landing */
-#landing {
-  max-width: 1100px;
-  margin: 35px auto;
-  padding: 42px;
-  border: 1px solid #e5e7eb;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #ffffff 0%, #f1f5ff 100%);
-  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.06);
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.container{width:min(1160px,calc(100% - 40px));margin:auto}
+.site-header{height:76px;display:flex;align-items:center;border-bottom:1px solid rgba(231,235,242,.8);background:rgba(255,255,255,.94);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;letter-spacing:-.7px;color:var(--navy)}
+.brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#6388ff,#3154c8);display:grid;place-items:center;color:white;font-weight:900;box-shadow:0 6px 16px #4169e144}
+.brand-mark svg{width:21px;height:21px}
+.nav-links{display:flex;align-items:center;gap:30px;color:#536078;font-size:14px;font-weight:600}
+.nav-links a:hover{color:var(--blue)}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.language-select{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;color:#344054;max-width:145px;font-size:13px}
+.btn{border:0;border-radius:11px;padding:12px 18px;font-weight:700;font-size:14px;transition:.18s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:var(--blue);color:white;box-shadow:0 7px 18px #4169e133}
+.btn-primary:hover{background:var(--blue-dark);transform:translateY(-1px)}
+.btn-outline{background:#fff;color:var(--navy);border:1px solid #dce2ed}
+.btn-outline:hover{border-color:#aab9df;background:#f8faff}
+.btn-ghost{background:transparent;color:#344054}
+.menu-toggle{display:none;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px;color:var(--navy)}
+.hero{padding:82px 0 76px;overflow:hidden;background:radial-gradient(ellipse at 80% 25%,#edf2ff 0,rgba(237,242,255,0) 40%),linear-gradient(180deg,#fff 0%,#fbfcff 100%)}
+.hero-grid{display:grid;grid-template-columns:1fr 1.04fr;align-items:center;gap:54px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #dfe7ff;background:#f3f6ff;color:#385ac3;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.5px}
+.eyebrow-dot{width:7px;height:7px;border-radius:50%;background:#4f74e8}
+.hero h1{font-size:clamp(38px,5.2vw,60px);line-height:1.07;letter-spacing:-2.6px;color:var(--navy);margin:22px 0 20px;max-width:600px}
+.hero-copy{font-size:17px;line-height:1.75;color:#65718a;max-width:560px;margin:0}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.hero-note{margin-top:18px;color:#8993a7;font-size:12px}
+.product-visual{position:relative;min-width:0}
+.visual-glow{position:absolute;inset:8% -5% -5% 5%;background:#dce6ff;filter:blur(45px);opacity:.7;border-radius:50%}
+.dashboard-window{position:relative;background:#fff;border:1px solid #e4e9f3;border-radius:18px;box-shadow:0 28px 75px rgba(35,55,105,.16);overflow:hidden;transform:perspective(1200px) rotateY(-5deg) rotateX(2deg)}
+.window-top{height:47px;border-bottom:1px solid #edf0f5;display:flex;align-items:center;padding:0 16px;gap:7px}
+.window-dot{width:8px;height:8px;border-radius:50%;background:#d7dce6}
+.window-title{margin-left:8px;font-size:10px;color:#9aa3b3;font-weight:700}
+.mock-body{display:grid;grid-template-columns:112px 1fr;min-height:335px}
+.mock-sidebar{background:#111e3b;padding:17px 11px;color:#c7d2ea}
+.mock-logo{font-size:11px;font-weight:800;color:#fff;margin-bottom:24px}
+.mock-nav{font-size:9px;padding:9px 8px;border-radius:6px;margin:4px 0;color:#aab7d2}
+.mock-nav.active{background:#2c477e;color:#fff}
+.mock-content{padding:20px 19px;background:#fbfcff}
+.mock-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.mock-heading strong{font-size:14px;color:#1a2743}
+.mock-heading span{font-size:8px;color:#71809b;background:#fff;border:1px solid #e8ecf3;padding:6px 8px;border-radius:6px}
+.mock-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:15px}
+.mock-stat{background:#fff;border:1px solid #edf0f5;border-radius:8px;padding:10px}
+.mock-stat small{display:block;color:#8b96a9;font-size:8px}
+.mock-stat b{display:block;color:#172746;font-size:17px;margin-top:5px}
+.mock-stat em{font-style:normal;color:#15966a;font-size:8px}
+.mock-calendar{background:#fff;border:1px solid #edf0f5;border-radius:9px;padding:12px}
+.mock-cal-head{display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:#35435e;margin-bottom:12px}
+.mock-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.mock-day{font-size:7px;color:#9aa3b3;text-align:center;padding:4px 0}
+.mock-cell{height:23px;border-radius:4px;background:#f2f5fa}
+.mock-cell.booked{background:#dce6ff}
+.mock-cell.green{background:#d8f4e9}
+.mock-cell.dark{background:#4169e1}
+.mock-legend{display:flex;gap:12px;margin-top:10px;color:#8792a5;font-size:7px}
+.legend-dot{display:inline-block;width:6px;height:6px;border-radius:2px;margin-right:4px}
+.visual-tag{position:absolute;right:-20px;bottom:23px;background:#fff;border:1px solid #e8edf5;border-radius:12px;padding:12px 15px;box-shadow:var(--shadow);font-size:11px;color:#56627a}
+.visual-tag b{display:block;color:#172746;font-size:14px;margin-bottom:3px}
+.section{padding:78px 0}
+.section-soft{background:#f7f9fd}
+.section-head{text-align:center;max-width:650px;margin:0 auto 38px}
+.section-kicker{color:#4169e1;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.section-head h2{font-size:clamp(28px,3.4vw,39px);letter-spacing:-1.3px;color:var(--navy);margin:12px 0}
+.section-head p{color:var(--muted);line-height:1.7;margin:0}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature-card{padding:27px;border:1px solid var(--line);border-radius:16px;background:#fff;transition:.2s}
+.feature-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:#d7e0f6}
+.feature-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#edf2ff;color:#4169e1;margin-bottom:19px}
+.feature-icon svg{width:22px;height:22px}
+.feature-card h3{margin:0 0 9px;font-size:17px;color:var(--navy)}
+.feature-card p{margin:0;color:#69758b;line-height:1.7;font-size:14px}
+.workflow-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.workflow-copy h2{font-size:36px;line-height:1.15;letter-spacing:-1.3px;color:var(--navy);margin:12px 0 16px}
+.workflow-copy p{color:var(--muted);line-height:1.8}
+.workflow-list{display:grid;gap:13px;margin-top:24px}
+.workflow-item{display:flex;gap:12px;align-items:flex-start;color:#46536b;font-size:14px;line-height:1.6}
+.check{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#e7f7f0;color:#15966a;display:grid;place-items:center;font-size:12px;font-weight:900}
+.workflow-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:23px;box-shadow:var(--shadow)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.panel-head b{font-size:14px;color:var(--navy)}
+.panel-head span{font-size:11px;color:#8490a5}
+.panel-row{display:grid;grid-template-columns:1.2fr 1fr .7fr;gap:10px;padding:13px 0;border-bottom:1px solid #eef1f6;font-size:11px;color:#667085}
+.panel-row.header{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:#9aa3b3;font-weight:800}
+.status{display:inline-block;padding:4px 7px;border-radius:99px;background:#e9f8f1;color:#13845e;font-size:9px;font-weight:700}
+.pricing-note{max-width:700px;margin:auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;text-align:center}
+.pricing-note h3{margin:0 0 9px;color:var(--navy)}
+.pricing-note p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.pricing-note .btn{margin-top:18px}
+.help-band{background:var(--navy);color:#fff;border-radius:20px;padding:38px 42px;display:flex;justify-content:space-between;align-items:center;gap:25px}
+.help-band h2{margin:0 0 8px;font-size:25px;letter-spacing:-.7px}
+.help-band p{margin:0;color:#c2cce0;font-size:14px}
+.help-band .btn{background:#fff;color:var(--navy);white-space:nowrap}
+.site-footer{padding:32px 0;color:#8791a5;font-size:12px}
+.footer-inner{display:flex;justify-content:space-between;gap:20px;align-items:center}
+.footer-brand{font-weight:800;color:var(--navy);font-size:16px}
+#auth{scroll-margin-top:95px}
+.auth-section{background:#f7f9fd;padding:72px 0}
+.auth-card{max-width:470px;margin:auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 16px 45px rgba(20,35,70,.07)}
+.auth-card h2{margin:0 0 7px;color:var(--navy);font-size:25px}
+.auth-subtitle{color:var(--muted);font-size:13px;margin:0 0 22px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#f2f4f8;border-radius:10px;margin-bottom:20px}
+.auth-tab{border:0;border-radius:7px;padding:10px;background:transparent;color:#69758b;font-weight:700;font-size:13px}
+.auth-tab.active{background:#fff;color:var(--navy);box-shadow:0 1px 4px #182b4b18}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;color:#46536b;margin-bottom:7px}
+.field input{width:100%;padding:13px 14px;border:1px solid #dce2eb;border-radius:9px;outline:none;background:#fff;color:var(--ink)}
+.field input:focus{border-color:#7793ef;box-shadow:0 0 0 3px #4169e118}
+.auth-submit{width:100%;margin-top:5px}
+#message{min-height:20px;margin-top:13px;font-size:12px;color:#b42318;line-height:1.5}
+.auth-hint{font-size:11px;color:#929bad;text-align:center;margin-top:14px}
+#app{display:none;min-height:100vh;background:var(--bg)}
+.app-shell{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
+.app-sidebar{background:var(--navy);color:#d7e0f2;padding:24px 16px;display:flex;flex-direction:column}
+.app-sidebar .brand{color:#fff;margin:0 9px 35px}
+.app-nav-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#8797b7;margin:18px 10px 9px}
+.app-nav-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:9px;color:#c4cee1;font-size:13px;margin:2px 0}
+.app-nav-item.active,.app-nav-item:hover{background:#263b64;color:#fff}
+.app-nav-item svg{width:17px;height:17px}
+.sidebar-bottom{margin-top:auto;padding:14px 10px;color:#8fa0c0;font-size:11px;line-height:1.6}
+.app-main{min-width:0}
+.app-topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.app-topbar h1{font-size:18px;margin:0;color:var(--navy)}
+.user-chip{font-size:12px;color:#56627a;background:#f4f6fa;border:1px solid var(--line);padding:9px 12px;border-radius:9px}
+.app-content{padding:28px 30px;max-width:1250px;margin:auto}
+.welcome-row{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.welcome-row h2{font-size:23px;margin:0 0 5px;color:var(--navy)}
+.welcome-row p{margin:0;color:var(--muted);font-size:13px}
+.data-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.data-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:16px}
+.data-card h3{font-size:15px;color:var(--navy);margin:0 0 16px}
+.data-card input,.data-card select{width:100%;padding:11px 12px;border:1px solid #dce2eb;border-radius:8px;margin:5px 0 12px;background:#fff}
+.data-card label{display:block;font-size:11px;color:#667085;font-weight:700;margin-top:6px}
+.data-card button{width:100%}
+.item{padding:12px 4px;border-bottom:1px solid #edf0f5;font-size:12px;color:#4e5b72;line-height:1.6;overflow-wrap:anywhere}
+.item:last-child{border-bottom:0}
+.data-card form{margin:0}
+.data-card .secondary{background:#edf1f7;color:#344054}
+#propertiesList,#roomsList,#bookingsList{max-height:300px;overflow:auto}
+#appMessage{font-size:12px;color:#b42318;margin-top:10px}
+.empty-note{color:#9aa3b3;font-size:12px;padding:10px 0}
+.hidden{display:none!important}
+@media(max-width:900px){
+ .nav-links{gap:17px}.hero-grid{gap:28px}.hero{padding:62px 0}.mock-body{grid-template-columns:90px 1fr}
+ .app-shell{grid-template-columns:205px 1fr}
 }
-
-#landing .hero-label {
-  display: inline-block;
-  padding: 7px 13px;
-  border-radius: 30px;
-  background: #e8efff;
-  color: #2855b7;
-  font-size: 13px;
-  font-weight: 700;
+@media(max-width:700px){
+ .container{width:min(100% - 30px,560px)}
+ .site-header{height:66px}.nav-links{display:none;position:absolute;top:65px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);padding:18px 22px;flex-direction:column;align-items:flex-start;gap:18px}
+ .nav-links.open{display:flex}.nav-actions .btn-outline{display:none}.language-select{max-width:118px}.menu-toggle{display:block}
+ .hero{padding:48px 0 58px}.hero-grid{grid-template-columns:1fr;gap:38px}.hero h1{font-size:42px;letter-spacing:-1.8px}
+ .product-visual{margin:0 5px}.dashboard-window{transform:none}.mock-body{min-height:280px;grid-template-columns:82px 1fr}
+ .mock-content{padding:13px 10px}.mock-sidebar{padding:13px 7px}.mock-stats{gap:5px}.mock-stat{padding:7px}.mock-stat b{font-size:14px}
+ .visual-tag{right:-4px;bottom:-20px}.section{padding:58px 0}.features{grid-template-columns:1fr}.workflow-grid{grid-template-columns:1fr;gap:28px}
+ .workflow-copy h2{font-size:30px}.help-band{padding:27px;display:block}.help-band .btn{margin-top:18px}
+ .footer-inner{align-items:flex-start;flex-direction:column}
+ .app-shell{grid-template-columns:1fr}.app-sidebar{display:none}.app-topbar{height:62px;padding:0 16px}.app-content{padding:18px 14px}
+ .data-grid{grid-template-columns:1fr}.welcome-row{align-items:flex-start;flex-direction:column}
+ .auth-card{padding:23px 18px}
 }
-
-#landing h1 {
-  max-width: 780px;
-  margin: 22px 0 15px;
-  color: #172554;
-  font-size: clamp(30px, 5vw, 48px);
-  line-height: 1.15;
-  letter-spacing: -1.5px;
-}
-
-#landing .hero-description {
-  max-width: 650px;
-  color: #64748b;
-  font-size: 18px;
-  line-height: 1.7;
-}
-
-#landing .hero-button {
-  margin-top: 18px;
-  padding: 14px 24px;
-  border: 0;
-  border-radius: 9px;
-  background: #2457d6;
-  color: white;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-#landing .hero-button:hover {
-  background: #1945b5;
-}
-
-#landing .features-title {
-  margin-top: 55px;
-  margin-bottom: 20px;
-  color: #172554;
-  font-size: 25px;
-}
-
-#landing .features-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-}
-
-#landing .feature-card {
-  padding: 22px;
-  border: 1px solid #e5e7eb;
-  border-radius: 13px;
-  background: white;
-}
-
-#landing .feature-card h3 {
-  margin-top: 0;
-  color: #1e293b;
-}
-
-#landing .feature-card p {
-  margin-bottom: 0;
-  color: #64748b;
-  line-height: 1.6;
-}
-
-@media (max-width: 700px) {
-  #landing {
-    margin: 15px auto;
-    padding: 24px 18px;
-  }
-
-  #landing .features-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
+@media(min-width:701px) and (max-width:1050px){.data-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<header>
-<h2>StayPilot</h2>
-<small style="color:#dce7f7">Hospitality Management</small>
+<header class="site-header" id="siteHeader">
+  <div class="container nav">
+    <a class="brand" href="#home" aria-label="StayPilot home">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19V8l8-4 8 4v11M8 19v-6h8v6M4 10h16"/></svg></span>
+      <span>StayPilot</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#features" data-i18n="navFeatures">Imkoniyatlar</a>
+      <a href="#pricing" data-i18n="navPricing">Narxlar</a>
+      <a href="#help" data-i18n="navHelp">Yordam</a>
+    </nav>
+    <div class="nav-actions">
+      <select class="language-select" id="languageSelect" aria-label="Language">
+        <option value="uz">O‘zbekcha</option>
+        <option value="uz-Cyrl">Ўзбекча</option>
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+        <option value="tr">Türkçe</option>
+        <option value="ja">日本語</option>
+      </select>
+      <a class="btn btn-outline" href="#auth" data-auth-mode="login" data-i18n="login">Kirish</a>
+      <a class="btn btn-primary" href="#auth" data-auth-mode="signup" data-i18n="signup">Ro‘yxatdan o‘tish</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+    </div>
+  </div>
 </header>
 
-<main>
-<section class="card" id="landing">
-
-  <span class="hero-label">STAYPILOT · HOSPITALITY MANAGEMENT</span>
-
-  <h1>Mehmonxona biznesingizni bitta tizimda boshqaring</h1>
-
-  <p class="hero-description">
-    Mehmon uylari, hostel va mehmonxonalar uchun bronlar,
-    xonalar va mehmonlarni boshqarish platformasi.
-    Kundalik ishlaringizni tartibli va qulay boshqaring.
-  </p>
-
-  <button
-    type="button"
-    class="hero-button"
-    onclick="document.getElementById('auth').scrollIntoView({behavior:'smooth'})">
-    Boshlash — bepul ro‘yxatdan o‘tish
-  </button>
-
-  <h2 class="features-title">StayPilot imkoniyatlari</h2>
-
-  <div class="features-grid">
-
-    <div class="feature-card">
-      <h3>Bronlarni boshqarish</h3>
-      <p>Mehmonlar, kelish va ketish sanalari hamda bron ma’lumotlarini bir joyda saqlang.</p>
+<div id="landingPage">
+<main id="home">
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="eyebrow">MEHMONXONALAR UCHUN BOSHQARUV TIZIMI</span></span>
+      <h1 data-i18n="heroTitle">Mehmonxona biznesingizni bitta tizimda boshqaring</h1>
+      <p class="hero-copy" data-i18n="heroText">Bronlar, xonalar va mehmonlar haqidagi ma’lumotlarni bir joyda jamlang. Kundalik ishlarni tartibli va qulay boshqaring.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#auth" data-auth-mode="signup"><span data-i18n="startFree">Bepul boshlash</span> <span aria-hidden="true">→</span></a>
+        <a class="btn btn-outline" href="#features" data-i18n="learnMore">Imkoniyatlarni ko‘rish</a>
+      </div>
+      <div class="hero-note" data-i18n="heroNote">Mehmon uylari, hostel va mehmonxonalar uchun.</div>
     </div>
-
-    <div class="feature-card">
-      <h3>Xonalarni boshqarish</h3>
-      <p>Obyektlaringiz, xonalar va bir kechalik narxlarni boshqaring.</p>
+    <div class="product-visual" aria-label="StayPilot dashboard preview">
+      <div class="visual-glow"></div>
+      <div class="dashboard-window">
+        <div class="window-top"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="window-title">app.staypilot.uz</span></div>
+        <div class="mock-body">
+          <aside class="mock-sidebar">
+            <div class="mock-logo">✦ StayPilot</div>
+            <div class="mock-nav active">▦ &nbsp; Overview</div>
+            <div class="mock-nav">▤ &nbsp; Bookings</div>
+            <div class="mock-nav">▥ &nbsp; Rooms</div>
+            <div class="mock-nav">⌂ &nbsp; Properties</div>
+            <div class="mock-nav">◷ &nbsp; Reports</div>
+          </aside>
+          <div class="mock-content">
+            <div class="mock-heading"><strong data-i18n="previewOverview">Umumiy ko‘rinish</strong><span data-i18n="previewPeriod">Oxirgi 30 kun</span></div>
+            <div class="mock-stats">
+              <div class="mock-stat"><small data-i18n="previewBookings">Bronlar</small><b>128</b><em>↗ 12%</em></div>
+              <div class="mock-stat"><small data-i18n="previewOccupancy">Bandlik</small><b>76%</b><em>↗ 8%</em></div>
+              <div class="mock-stat"><small data-i18n="previewRevenue">Daromad</small><b>$4.8k</b><em>↗ 9%</em></div>
+            </div>
+            <div class="mock-calendar">
+              <div class="mock-cal-head"><span data-i18n="previewCalendar">Bronlar taqvimi</span><span>‹ &nbsp; Dec 2026 &nbsp; ›</span></div>
+              <div class="mock-grid">
+                <div class="mock-day">MON</div><div class="mock-day">TUE</div><div class="mock-day">WED</div><div class="mock-day">THU</div><div class="mock-day">FRI</div><div class="mock-day">SAT</div><div class="mock-day">SUN</div>
+                <div class="mock-cell"></div><div class="mock-cell booked"></div><div class="mock-cell booked"></div><div class="mock-cell"></div><div class="mock-cell green"></div><div class="mock-cell green"></div><div class="mock-cell"></div>
+                <div class="mock-cell booked"></div><div class="mock-cell dark"></div><div class="mock-cell dark"></div><div class="mock-cell booked"></div><div class="mock-cell"></div><div class="mock-cell green"></div><div class="mock-cell green"></div>
+                <div class="mock-cell"></div><div class="mock-cell"></div><div class="mock-cell booked"></div><div class="mock-cell booked"></div><div class="mock-cell booked"></div><div class="mock-cell"></div><div class="mock-cell"></div>
+              </div>
+              <div class="mock-legend"><span><i class="legend-dot" style="background:#4169e1"></i>Reserved</span><span><i class="legend-dot" style="background:#d8f4e9"></i>Available</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="visual-tag"><b data-i18n="previewTagTitle">Barchasi bir joyda</b><span data-i18n="previewTagText">Boshqaruv uchun yagona panel</span><span style="display:block;margin-top:5px;color:#929bad;font-size:9px" data-i18n="sampleDisclaimer">Bu — interfeys namunasi, haqiqiy bronlar emas.</span></div>
     </div>
-
-    <div class="feature-card">
-      <h3>Bir nechta obyekt</h3>
-      <p>Barcha mehmon uylari va mehmonxonalaringizni yagona kabinetda boshqaring.</p>
-    </div>
-
   </div>
-
 </section>
 
-<div id="auth" class="card">
-<h3>StayPilot — Kirish</h3>
-<form id="authForm">
-<input id="email" type="email" placeholder="Email" required>
-<input id="password" type="password" placeholder="Parol (kamida 6 belgi)" required>
-<button type="submit">Kirish</button>
-</form>
-<button class="secondary" id="signup">Ro‘yxatdan o‘tish</button>
-<div id="message"></div>
-</div>
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker" data-i18n="featuresKicker">IMKONIYATLAR</span>
+      <h2 data-i18n="featuresTitle">Mehmonxona boshqaruvi — soddaroq</h2>
+      <p data-i18n="featuresIntro">Asosiy kundalik jarayonlarni bitta boshqaruv panelida tartibga soling.</p>
+    </div>
+    <div class="features">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3M8 17h7"/></svg></div>
+        <h3 data-i18n="featureBookings">Bronlarni boshqarish</h3>
+        <p data-i18n="featureBookingsText">Mehmonlar, kelish va ketish sanalari hamda bron ma’lumotlarini bir joyda saqlang.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V7l9-4 9 4v14M7 21v-7h10v7M3 10h18"/></svg></div>
+        <h3 data-i18n="featureRooms">Xonalarni boshqarish</h3>
+        <p data-i18n="featureRoomsText">Xonalar, xona turlari va bir kechalik narxlarni boshqaring.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v15M2 20h20M8 7h8M8 11h8M8 15h5"/></svg></div>
+        <h3 data-i18n="featureProperties">Bir nechta obyekt</h3>
+        <p data-i18n="featurePropertiesText">Barcha mehmon uylari va mehmonxonalaringizni yagona kabinetda boshqaring.</p>
+      </article>
+    </div>
+  </div>
+</section>
 
-<div id="app">
-<div class="card">
-Salom! <b id="userEmail"></b>
-<button class="secondary" id="logout">Chiqish</button>
-</div>
+<section class="section section-soft">
+  <div class="container workflow-grid">
+    <div class="workflow-copy">
+      <span class="section-kicker" data-i18n="workflowKicker">YAGONA BOSHQARUV</span>
+      <h2 data-i18n="workflowTitle">Kundalik ishlaringiz uchun yagona ish maydoni</h2>
+      <p data-i18n="workflowText">Obyektlaringiz, xonalar va bronlar haqidagi ma’lumotlar bitta kabinetda jamlanadi. Jamoangiz bilan bir xil ma’lumot asosida ishlang.</p>
+      <div class="workflow-list">
+        <div class="workflow-item"><span class="check">✓</span><span data-i18n="workflowOne">Obyekt va xonalar ma’lumotlarini bir joyda saqlash.</span></div>
+        <div class="workflow-item"><span class="check">✓</span><span data-i18n="workflowTwo">Mehmon va bron ma’lumotlarini tartibli yuritish.</span></div>
+        <div class="workflow-item"><span class="check">✓</span><span data-i18n="workflowThree">Istalgan qurilmadan kabinetga kirish.</span></div>
+      </div>
+    </div>
+    <div class="workflow-panel">
+      <div class="panel-head"><b data-i18n="sampleBookings">Bronlar namunasi</b><span data-i18n="sampleData">Namuna ma’lumotlar</span></div>
+      <div class="panel-row header"><span data-i18n="guest">Mehmon</span><span data-i18n="room">Xona</span><span data-i18n="state">Holat</span></div>
+      <div class="panel-row"><span>Alex Morgan</span><span>Deluxe 02</span><span><i class="status">Confirmed</i></span></div>
+      <div class="panel-row"><span>Yuki Tanaka</span><span>Standard 04</span><span><i class="status">Confirmed</i></span></div>
+      <div class="panel-row"><span>Anna Petrova</span><span>Family 01</span><span><i class="status">Confirmed</i></span></div>
+      <div style="font-size:10px;color:#a0a8b7;margin-top:13px" data-i18n="sampleDisclaimer">Bu — interfeys namunasi, haqiqiy bronlar emas.</div>
+    </div>
+  </div>
+</section>
 
-<div class="card">
-<h3>Mehmon uyi qo‘shish</h3>
-<form id="propertyForm">
-<input id="propertyName" placeholder="Mehmon uyi nomi" required>
-<input id="propertyAddress" placeholder="Manzil">
-<button type="submit">Mehmon uyini saqlash</button>
-</form>
-</div>
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker" data-i18n="pricingKicker">NARXLAR</span>
+      <h2 data-i18n="pricingTitle">Sizga mos tariflar</h2>
+      <p data-i18n="pricingIntro">Tariflar va obuna shartlari tayyorlanmoqda. Hozir StayPilot’dan foydalanishni boshlash uchun ro‘yxatdan o‘ting.</p>
+    </div>
+    <div class="pricing-note">
+      <h3 data-i18n="pricingComing">Tariflar tez orada e’lon qilinadi</h3>
+      <p data-i18n="pricingText">Dastlabki foydalanuvchilar uchun takliflar haqida ma’lumot olish uchun biz bilan bog‘laning.</p>
+      <a class="btn btn-primary" href="#auth" data-auth-mode="signup" data-i18n="createAccount">Hisob yaratish</a>
+    </div>
+  </div>
+</section>
 
-<div class="card">
-<h3>Xona qo‘shish</h3>
-<form id="roomForm">
-<select id="propertySelect" required>
-<option value="">Avval mehmon uyini tanlang</option>
-</select>
-<input id="roomName" placeholder="Xona nomi yoki raqami" required>
-<input id="roomType" placeholder="Xona turi (masalan, Double)" required>
-<input id="roomPrice" type="number" min="0" step="0.01" placeholder="Bir kechalik narx" required>
-<button type="submit">Xonani saqlash</button>
-</form>
-</div>
-
-<div class="card">
-<h3>Bron qo‘shish</h3>
-<form id="bookingForm">
-<select id="roomSelect" required>
-<option value="">Xonani tanlang</option>
-</select>
-<input id="guestName" placeholder="Mehmon ismi" required>
-<input id="guestPhone" placeholder="Telefon raqami">
-<label>Kirish sanasi</label>
-<input id="checkIn" type="date" required>
-<label>Chiqish sanasi</label>
-<input id="checkOut" type="date" required>
-<input id="totalPrice" type="number" min="0" step="0.01" placeholder="Umumiy narx" required>
-<button type="submit">Bronni saqlash</button>
-</form>
-</div>
-
-<div class="card">
-<h3>Mehmon uylarim</h3>
-<div id="propertiesList"></div>
-</div>
-
-<div class="card">
-<h3>Xonalar</h3>
-<div id="roomsList"></div>
-</div>
-
-<div class="card">
-<h3>Bronlar</h3>
-<div id="bookingsList"></div>
-</div>
-</div>
+<section class="section section-soft" id="help">
+  <div class="container">
+    <div class="help-band">
+      <div><h2 data-i18n="helpTitle">StayPilot bo‘yicha savolingiz bormi?</h2><p data-i18n="helpText">Yordam va hamkorlik masalalari bo‘yicha biz bilan bog‘laning.</p></div>
+      <a class="btn" href="#auth" data-auth-mode="signup" data-i18n="startFree">Bepul boshlash</a>
+    </div>
+  </div>
+</section>
 </main>
 
+<section class="auth-section" id="auth">
+  <div class="container">
+    <div class="auth-card">
+      <h2 data-i18n="authTitle">StayPilot’ga xush kelibsiz</h2>
+      <p class="auth-subtitle" data-i18n="authSubtitle">Kabinetga kirish yoki yangi hisob yaratish.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab" type="button" data-mode="login" data-i18n="login">Kirish</button>
+        <button class="auth-tab" id="signupTab" type="button" data-mode="signup" data-i18n="signup">Ro‘yxatdan o‘tish</button>
+      </div>
+      <form id="authForm">
+        <div class="field"><label for="email" data-i18n="emailLabel">Email manzil</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com" required></div>
+        <div class="field"><label for="password" data-i18n="passwordLabel">Parol</label><input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Kamida 6 belgi" required></div>
+        <button class="btn btn-primary auth-submit" id="authSubmit" type="submit" data-i18n="login">Kirish</button>
+      </form>
+      <div id="message" role="status" aria-live="polite"></div>
+      <div class="auth-hint" data-i18n="authHint">Ro‘yxatdan o‘tishda emailingizni tasdiqlash talab qilinishi mumkin.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-inner"><div><div class="footer-brand">StayPilot</div><div>© <span id="year"></span> StayPilot. <span data-i18n="rights">Barcha huquqlar himoyalangan.</span></div></div><div data-i18n="footerTagline">Hospitality Management Platform</div></div>
+</footer>
+</div>
+
+<section id="app">
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <a class="brand" href="#"><span class="brand-mark">✦</span><span>StayPilot</span></a>
+      <div class="app-nav-label" data-i18n="workspace">Ish maydoni</div>
+      <a class="app-nav-item active" href="#dashboard"><span>▦</span><span data-i18n="dashboard">Boshqaruv paneli</span></a>
+      <a class="app-nav-item" href="#bookingsArea"><span>▤</span><span data-i18n="bookings">Bronlar</span></a>
+      <a class="app-nav-item" href="#roomsArea"><span>▥</span><span data-i18n="rooms">Xonalar</span></a>
+      <a class="app-nav-item" href="#propertiesArea"><span>⌂</span><span data-i18n="properties">Obyektlar</span></a>
+      <div class="sidebar-bottom">StayPilot<br><span data-i18n="workspaceCaption">Mehmondo‘stlik boshqaruvi</span></div>
+    </aside>
+    <div class="app-main">
+      <div class="app-topbar"><h1 data-i18n="dashboard">Boshqaruv paneli</h1><div style="display:flex;align-items:center;gap:10px"><span class="user-chip" id="userEmail"></span><button class="btn btn-outline" id="logout" type="button" data-i18n="logout">Chiqish</button></div></div>
+      <div class="app-content" id="dashboard">
+        <div class="welcome-row"><div><h2 data-i18n="welcome">Xush kelibsiz!</h2><p data-i18n="workspaceIntro">Mehmonxona faoliyatingizni shu yerdan boshqaring.</p></div></div>
+        <div class="data-grid">
+          <section class="data-card" id="propertiesArea">
+            <h3 data-i18n="addProperty">Obyekt qo‘shish</h3>
+            <form id="propertyForm">
+              <input id="propertyName" data-i18n-placeholder="propertyNamePlaceholder" placeholder="Obyekt nomi" required>
+              <input id="propertyAddress" data-i18n-placeholder="addressPlaceholder" placeholder="Manzil">
+              <button class="btn btn-primary" type="submit" data-i18n="saveProperty">Obyektni saqlash</button>
+            </form>
+            <div id="propertiesList"></div>
+          </section>
+          <section class="data-card" id="roomsArea">
+            <h3 data-i18n="addRoom">Xona qo‘shish</h3>
+            <form id="roomForm">
+              <label for="propertySelect" data-i18n="selectProperty">Obyektni tanlang</label>
+              <select id="propertySelect" required><option value="" data-i18n="chooseProperty">Avval obyekt qo‘shing</option></select>
+              <input id="roomName" data-i18n-placeholder="roomNamePlaceholder" placeholder="Xona nomi yoki raqami" required>
+              <input id="roomType" data-i18n-placeholder="roomTypePlaceholder" placeholder="Xona turi (masalan, Double)" required>
+              <input id="roomPrice" type="number" min="0" step="0.01" data-i18n-placeholder="roomPricePlaceholder" placeholder="Bir kechalik narx" required>
+              <button class="btn btn-primary" type="submit" data-i18n="saveRoom">Xonani saqlash</button>
+            </form>
+            <div id="roomsList"></div>
+          </section>
+          <section class="data-card" id="bookingsArea">
+            <h3 data-i18n="addBooking">Bron qo‘shish</h3>
+            <form id="bookingForm">
+              <label for="roomSelect" data-i18n="selectRoom">Xonani tanlang</label>
+              <select id="roomSelect" required><option value="" data-i18n="chooseRoom">Xonani tanlang</option></select>
+              <input id="guestName" data-i18n-placeholder="guestNamePlaceholder" placeholder="Mehmon ismi" required>
+              <input id="guestPhone" data-i18n-placeholder="phonePlaceholder" placeholder="Telefon raqami">
+              <label for="checkIn" data-i18n="checkIn">Kirish sanasi</label><input id="checkIn" type="date" required>
+              <label for="checkOut" data-i18n="checkOut">Chiqish sanasi</label><input id="checkOut" type="date" required>
+              <input id="totalPrice" type="number" min="0" step="0.01" data-i18n-placeholder="totalPricePlaceholder" placeholder="Umumiy narx" required>
+              <button class="btn btn-primary" type="submit" data-i18n="saveBooking">Bronni saqlash</button>
+            </form>
+            <div id="bookingsList"></div>
+          </section>
+        </div>
+        <div id="appMessage" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <script>
+/* Supabase: publishable key is intended for browser use; protect all tables with RLS. */
 const SUPABASE_URL = "https://kdvfjgquzixlpskmcheu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_iti1U0XAK6ochF4cMuFsIg_X3JVSwDv";
-
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+const translations = {
+uz:{
+ navFeatures:"Imkoniyatlar",navPricing:"Narxlar",navHelp:"Yordam",login:"Kirish",signup:"Ro‘yxatdan o‘tish",
+ eyebrow:"MEHMONXONALAR UCHUN BOSHQARUV TIZIMI",heroTitle:"Mehmonxona biznesingizni bitta tizimda boshqaring",
+ heroText:"Bronlar, xonalar va mehmonlar haqidagi ma’lumotlarni bir joyda jamlang. Kundalik ishlarni tartibli va qulay boshqaring.",
+ startFree:"Bepul boshlash",learnMore:"Imkoniyatlarni ko‘rish",heroNote:"Mehmon uylari, hostel va mehmonxonalar uchun.",
+ previewOverview:"Umumiy ko‘rinish",previewPeriod:"Oxirgi 30 kun",previewBookings:"Bronlar",previewOccupancy:"Bandlik",previewRevenue:"Daromad",previewCalendar:"Bronlar taqvimi",previewTagTitle:"Barchasi bir joyda",previewTagText:"Boshqaruv uchun yagona panel",
+ featuresKicker:"IMKONIYATLAR",featuresTitle:"Mehmonxona boshqaruvi — soddaroq",featuresIntro:"Asosiy kundalik jarayonlarni bitta boshqaruv panelida tartibga soling.",
+ featureBookings:"Bronlarni boshqarish",featureBookingsText:"Mehmonlar, kelish va ketish sanalari hamda bron ma’lumotlarini bir joyda saqlang.",
+ featureRooms:"Xonalarni boshqarish",featureRoomsText:"Xonalar, xona turlari va bir kechalik narxlarni boshqaring.",
+ featureProperties:"Bir nechta obyekt",featurePropertiesText:"Barcha mehmon uylari va mehmonxonalaringizni yagona kabinetda boshqaring.",
+ workflowKicker:"YAGONA BOSHQARUV",workflowTitle:"Kundalik ishlaringiz uchun yagona ish maydoni",workflowText:"Obyektlaringiz, xonalar va bronlar haqidagi ma’lumotlar bitta kabinetda jamlanadi. Jamoangiz bilan bir xil ma’lumot asosida ishlang.",
+ workflowOne:"Obyekt va xonalar ma’lumotlarini bir joyda saqlash.",workflowTwo:"Mehmon va bron ma’lumotlarini tartibli yuritish.",workflowThree:"Istalgan qurilmadan kabinetga kirish.",
+ sampleBookings:"Bronlar namunasi",sampleData:"Namuna ma’lumotlar",guest:"Mehmon",room:"Xona",state:"Holat",sampleDisclaimer:"Bu — interfeys namunasi, haqiqiy bronlar emas.",
+ pricingKicker:"NARXLAR",pricingTitle:"Sizga mos tariflar",pricingIntro:"Tariflar va obuna shartlari tayyorlanmoqda. Hozir StayPilot’dan foydalanishni boshlash uchun ro‘yxatdan o‘ting.",
+ pricingComing:"Tariflar tez orada e’lon qilinadi",pricingText:"Dastlabki foydalanuvchilar uchun takliflar haqida ma’lumot olish uchun biz bilan bog‘laning.",createAccount:"Hisob yaratish",
+ helpTitle:"StayPilot bo‘yicha savolingiz bormi?",helpText:"Yordam va hamkorlik masalalari bo‘yicha biz bilan bog‘laning.",contactSupport:"Yordam bilan bog‘lanish",
+ authTitle:"StayPilot’ga xush kelibsiz",authSubtitle:"Kabinetga kirish yoki yangi hisob yaratish.",emailLabel:"Email manzil",passwordLabel:"Parol",authHint:"Ro‘yxatdan o‘tishda emailingizni tasdiqlash talab qilinishi mumkin.",
+ rights:"Barcha huquqlar himoyalangan.",footerTagline:"Hospitality Management Platform",workspace:"Ish maydoni",dashboard:"Boshqaruv paneli",bookings:"Bronlar",rooms:"Xonalar",properties:"Obyektlar",workspaceCaption:"Mehmondo‘stlik boshqaruvi",logout:"Chiqish",welcome:"Xush kelibsiz!",workspaceIntro:"Mehmonxona faoliyatingizni shu yerdan boshqaring.",
+ addProperty:"Obyekt qo‘shish",propertyNamePlaceholder:"Obyekt nomi",addressPlaceholder:"Manzil",saveProperty:"Obyektni saqlash",addRoom:"Xona qo‘shish",selectProperty:"Obyektni tanlang",chooseProperty:"Avval obyekt qo‘shing",roomNamePlaceholder:"Xona nomi yoki raqami",roomTypePlaceholder:"Xona turi (masalan, Double)",roomPricePlaceholder:"Bir kechalik narx",saveRoom:"Xonani saqlash",addBooking:"Bron qo‘shish",selectRoom:"Xonani tanlang",chooseRoom:"Xonani tanlang",guestNamePlaceholder:"Mehmon ismi",phonePlaceholder:"Telefon raqami",checkIn:"Kirish sanasi",checkOut:"Chiqish sanasi",totalPricePlaceholder:"Umumiy narx",saveBooking:"Bronni saqlash",
+ noProperties:"Hozircha obyekt yo‘q.",noRooms:"Hozircha xona yo‘q.",noBookings:"Hozircha bron yo‘q.",noAddress:"Manzil ko‘rsatilmagan",propertySaved:"Obyekt saqlandi.",roomSaved:"Xona saqlandi.",bookingSaved:"Bron saqlandi.",dateError:"Chiqish sanasi kirish sanasidan keyin bo‘lishi kerak.",loading:"Yuklanmoqda...",loginError:"Kirishda xatolik: ",signupError:"Ro‘yxatdan o‘tishda xatolik: ",emailRequired:"Email manzilingizni kiriting.",passwordRequired:"Parolni kiriting.",passwordShort:"Parol kamida 6 belgidan iborat bo‘lishi kerak.",confirmEmail:"Emailingizga tasdiqlash xabari yuborildi. Emailni tekshiring.",dataError:"Ma’lumotlarni yuklashda xato: ",unknownError:"Noma’lum xatolik."
+},
+"uz-Cyrl":{
+ navFeatures:"Имкониятлар",navPricing:"Нархлар",navHelp:"Ёрдам",login:"Кириш",signup:"Рўйхатдан ўтиш",eyebrow:"МЕҲМОНХОНАЛАР УЧУН БОШҚАРУВ ТИЗИМИ",heroTitle:"Меҳмонхона бизнесингизни битта тизимда бошқаринг",
+ heroText:"Бронлар, хоналар ва меҳмонлар ҳақидаги маълумотларни бир жойда жамланг. Кундалик ишларни тартибли ва қулай бошқаринг.",startFree:"Бепул бошлаш",learnMore:"Имкониятларни кўриш",heroNote:"Меҳмон уйлари, хостел ва меҳмонхоналар учун.",
+ previewOverview:"Умумий кўриниш",previewPeriod:"Охирги 30 кун",previewBookings:"Бронлар",previewOccupancy:"Бандлик",previewRevenue:"Даромад",previewCalendar:"Бронлар тақвими",previewTagTitle:"Барчаси бир жойда",previewTagText:"Бошқарув учун ягона панель",
+ featuresKicker:"ИМКОНИЯТЛАР",featuresTitle:"Меҳмонхона бошқаруви — соддароқ",featuresIntro:"Асосий кундалик жараёнларни битта бошқарув панелида тартибга солинг.",featureBookings:"Бронларни бошқариш",featureBookingsText:"Меҳмонлар, келиш ва кетиш саналари ҳамда брон маълумотларини бир жойда сақланг.",featureRooms:"Хоналарни бошқариш",featureRoomsText:"Хоналар, хона турлари ва бир кечалик нархларни бошқаринг.",featureProperties:"Бир нечта объект",featurePropertiesText:"Барча меҳмон уйлари ва меҳмонхоналарингизни ягона кабинетда бошқаринг.",
+ workflowKicker:"ЯГОНА БОШҚАРУВ",workflowTitle:"Кундалик ишларингиз учун ягона иш майдони",workflowText:"Объектларингиз, хоналар ва бронлар ҳақидаги маълумотлар битта кабинетда жамланади. Жамоангиз билан бир хил маълумот асосида ишланг.",workflowOne:"Объект ва хоналар маълумотларини бир жойда сақлаш.",workflowTwo:"Меҳмон ва брон маълумотларини тартибли юритиш.",workflowThree:"Исталган қурилмадан кабинетга кириш.",sampleBookings:"Бронлар намунаси",sampleData:"Намуна маълумотлар",guest:"Меҳмон",room:"Хона",state:"Ҳолат",sampleDisclaimer:"Бу — интерфейс намунаси, ҳақиқий бронлар эмас.",
+ pricingKicker:"НАРХЛАР",pricingTitle:"Сизга мос тарифлар",pricingIntro:"Тарифлар ва обуна шартлари тайёрланмоқда. Ҳозир StayPilot’дан фойдаланишни бошлаш учун рўйхатдан ўтинг.",pricingComing:"Тарифлар тез орада эълон қилинади",pricingText:"Дастлабки фойдаланувчилар учун таклифлар ҳақида маълумот олиш учун биз билан боғланинг.",createAccount:"Ҳисоб яратиш",helpTitle:"StayPilot бўйича саволингиз борми?",helpText:"Ёрдам ва ҳамкорлик масалалари бўйича биз билан боғланинг.",contactSupport:"Ёрдам билан боғланиш",
+ authTitle:"StayPilot’га хуш келибсиз",authSubtitle:"Кабинетга кириш ёки янги ҳисоб яратиш.",emailLabel:"Email манзил",passwordLabel:"Парол",authHint:"Рўйхатдан ўтишда emailingизни тасдиқлаш талаб қилиниши мумкин.",rights:"Барча ҳуқуқлар ҳимояланган.",footerTagline:"Hospitality Management Platform",workspace:"Иш майдони",dashboard:"Бошқарув панели",bookings:"Бронлар",rooms:"Хоналар",properties:"Объектлар",workspaceCaption:"Меҳмондўстлик бошқаруви",logout:"Чиқиш",welcome:"Хуш келибсиз!",workspaceIntro:"Меҳмонхона фаолиятингизни шу ердан бошқаринг.",
+ addProperty:"Объект қўшиш",propertyNamePlaceholder:"Объект номи",addressPlaceholder:"Манзил",saveProperty:"Объектни сақлаш",addRoom:"Хона қўшиш",selectProperty:"Объектни танланг",chooseProperty:"Аввал объект қўшинг",roomNamePlaceholder:"Хона номи ёки рақами",roomTypePlaceholder:"Хона тури (масалан, Double)",roomPricePlaceholder:"Бир кечалик нарх",saveRoom:"Хонани сақлаш",addBooking:"Брон қўшиш",selectRoom:"Хонани танланг",chooseRoom:"Хонани танланг",guestNamePlaceholder:"Меҳмон исми",phonePlaceholder:"Телефон рақами",checkIn:"Кириш санаси",checkOut:"Чиқиш санаси",totalPricePlaceholder:"Умумий нарх",saveBooking:"Бронни сақлаш",noProperties:"Ҳозирча объект йўқ.",noRooms:"Ҳозирча хона йўқ.",noBookings:"Ҳозирча брон йўқ.",noAddress:"Манзил кўрсатилмаган",propertySaved:"Объект сақланди.",roomSaved:"Хона сақланди.",bookingSaved:"Брон сақланди.",dateError:"Чиқиш санаси кириш санасидан кейин бўлиши керак.",loading:"Юкланмоқда...",loginError:"Киришда хато: ",signupError:"Рўйхатдан ўтишда хато: ",emailRequired:"Email манзилингизни киритинг.",passwordRequired:"Паролни киритинг.",passwordShort:"Парол камида 6 белгидан иборат бўлиши керак.",confirmEmail:"Emailингизга тасдиқлаш хабари юборилди. Emailни текширинг.",dataError:"Маълумотларни юклашда хато: ",unknownError:"Номаълум хато."
+},
+ru:{
+ navFeatures:"Возможности",navPricing:"Цены",navHelp:"Помощь",login:"Войти",signup:"Регистрация",eyebrow:"СИСТЕМА УПРАВЛЕНИЯ ГОСТИНИЦЕЙ",heroTitle:"Управляйте гостиничным бизнесом в одной системе",
+ heroText:"Объедините бронирования, номера и данные гостей в одном месте. Управляйте ежедневными задачами удобно и организованно.",startFree:"Начать бесплатно",learnMore:"Посмотреть возможности",heroNote:"Для гостевых домов, хостелов и гостиниц.",
+ previewOverview:"Обзор",previewPeriod:"Последние 30 дней",previewBookings:"Бронирования",previewOccupancy:"Загрузка",previewRevenue:"Доход",previewCalendar:"Календарь бронирований",previewTagTitle:"Всё в одном месте",previewTagText:"Единая панель управления",
+ featuresKicker:"ВОЗМОЖНОСТИ",featuresTitle:"Управлять гостиницей проще",featuresIntro:"Организуйте основные ежедневные процессы в одной панели управления.",featureBookings:"Управление бронированиями",featureBookingsText:"Храните данные гостей, даты заезда и выезда, а также сведения о бронированиях в одном месте.",featureRooms:"Управление номерами",featureRoomsText:"Управляйте номерами, категориями и стоимостью проживания за ночь.",featureProperties:"Несколько объектов",featurePropertiesText:"Управляйте всеми гостевыми домами и гостиницами из одного кабинета.",
+ workflowKicker:"ЕДИНОЕ УПРАВЛЕНИЕ",workflowTitle:"Единое рабочее пространство на каждый день",workflowText:"Данные об объектах, номерах и бронированиях собраны в одном кабинете. Работайте с командой на основе общей информации.",workflowOne:"Хранение данных об объектах и номерах в одном месте.",workflowTwo:"Удобное ведение информации о гостях и бронированиях.",workflowThree:"Доступ к кабинету с любого устройства.",sampleBookings:"Пример бронирований",sampleData:"Демонстрационные данные",guest:"Гость",room:"Номер",state:"Статус",sampleDisclaimer:"Это пример интерфейса, а не реальные бронирования.",
+ pricingKicker:"ЦЕНЫ",pricingTitle:"Тарифы для вашего бизнеса",pricingIntro:"Тарифы и условия подписки готовятся. Зарегистрируйтесь, чтобы начать пользоваться StayPilot.",pricingComing:"Тарифы будут опубликованы позже",pricingText:"Свяжитесь с нами, чтобы узнать о предложениях для первых пользователей.",createAccount:"Создать аккаунт",helpTitle:"Есть вопросы о StayPilot?",helpText:"Свяжитесь с нами по вопросам поддержки и сотрудничества.",contactSupport:"Связаться с поддержкой",
+ authTitle:"Добро пожаловать в StayPilot",authSubtitle:"Войдите в кабинет или создайте новый аккаунт.",emailLabel:"Электронная почта",passwordLabel:"Пароль",authHint:"При регистрации может потребоваться подтверждение электронной почты.",rights:"Все права защищены.",footerTagline:"Платформа управления гостиничным бизнесом",workspace:"Рабочее пространство",dashboard:"Панель управления",bookings:"Бронирования",rooms:"Номера",properties:"Объекты",workspaceCaption:"Управление гостеприимством",logout:"Выйти",welcome:"Добро пожаловать!",workspaceIntro:"Управляйте работой вашего объекта здесь.",
+ addProperty:"Добавить объект",propertyNamePlaceholder:"Название объекта",addressPlaceholder:"Адрес",saveProperty:"Сохранить объект",addRoom:"Добавить номер",selectProperty:"Выберите объект",chooseProperty:"Сначала добавьте объект",roomNamePlaceholder:"Название или номер комнаты",roomTypePlaceholder:"Тип номера (например, Double)",roomPricePlaceholder:"Цена за ночь",saveRoom:"Сохранить номер",addBooking:"Добавить бронирование",selectRoom:"Выберите номер",chooseRoom:"Выберите номер",guestNamePlaceholder:"Имя гостя",phonePlaceholder:"Номер телефона",checkIn:"Дата заезда",checkOut:"Дата выезда",totalPricePlaceholder:"Общая стоимость",saveBooking:"Сохранить бронирование",noProperties:"Пока нет объектов.",noRooms:"Пока нет номеров.",noBookings:"Пока нет бронирований.",noAddress:"Адрес не указан",propertySaved:"Объект сохранён.",roomSaved:"Номер сохранён.",bookingSaved:"Бронирование сохранено.",dateError:"Дата выезда должна быть позже даты заезда.",loading:"Загрузка...",loginError:"Ошибка входа: ",signupError:"Ошибка регистрации: ",emailRequired:"Введите электронную почту.",passwordRequired:"Введите пароль.",passwordShort:"Пароль должен содержать не менее 6 символов.",confirmEmail:"Письмо для подтверждения отправлено. Проверьте почту.",dataError:"Ошибка загрузки данных: ",unknownError:"Неизвестная ошибка."
+},
+en:{
+ navFeatures:"Features",navPricing:"Pricing",navHelp:"Help",login:"Log in",signup:"Sign up",eyebrow:"HOSPITALITY MANAGEMENT SYSTEM",heroTitle:"Run your hospitality business in one place",
+ heroText:"Bring bookings, rooms, and guest information together. Keep everyday operations organized and easy to manage.",startFree:"Get started free",learnMore:"Explore features",heroNote:"For guesthouses, hostels, and hotels.",
+ previewOverview:"Overview",previewPeriod:"Last 30 days",previewBookings:"Bookings",previewOccupancy:"Occupancy",previewRevenue:"Revenue",previewCalendar:"Booking calendar",previewTagTitle:"Everything in one place",previewTagText:"One workspace for your property",
+ featuresKicker:"FEATURES",featuresTitle:"Hotel management, made simpler",featuresIntro:"Organize your essential day-to-day operations in one workspace.",featureBookings:"Booking management",featureBookingsText:"Keep guest details, arrival and departure dates, and booking information together.",featureRooms:"Room management",featureRoomsText:"Manage rooms, room types, and nightly rates.",featureProperties:"Multiple properties",featurePropertiesText:"Manage all your guesthouses and hotels from one account.",
+ workflowKicker:"ONE WORKSPACE",workflowTitle:"One workspace for everyday operations",workflowText:"Keep property, room, and booking information together in one account. Give your team a shared view of day-to-day activity.",workflowOne:"Keep property and room details in one place.",workflowTwo:"Organize guest and booking information.",workflowThree:"Access your workspace from any device.",sampleBookings:"Booking preview",sampleData:"Sample data",guest:"Guest",room:"Room",state:"Status",sampleDisclaimer:"This is an interface preview, not real booking data.",
+ pricingKicker:"PRICING",pricingTitle:"Plans for your business",pricingIntro:"Plans and subscription terms are being prepared. Sign up to get started with StayPilot.",pricingComing:"Pricing will be announced soon",pricingText:"Contact us to learn about offers for early users.",createAccount:"Create an account",helpTitle:"Have a question about StayPilot?",helpText:"Contact us for support and partnership enquiries.",contactSupport:"Contact support",
+ authTitle:"Welcome to StayPilot",authSubtitle:"Log in or create a new account.",emailLabel:"Email address",passwordLabel:"Password",authHint:"Email confirmation may be required when you sign up.",rights:"All rights reserved.",footerTagline:"Hospitality Management Platform",workspace:"Workspace",dashboard:"Dashboard",bookings:"Bookings",rooms:"Rooms",properties:"Properties",workspaceCaption:"Hospitality management",logout:"Log out",welcome:"Welcome!",workspaceIntro:"Manage your property operations from here.",
+ addProperty:"Add property",propertyNamePlaceholder:"Property name",addressPlaceholder:"Address",saveProperty:"Save property",addRoom:"Add room",selectProperty:"Select property",chooseProperty:"Add a property first",roomNamePlaceholder:"Room name or number",roomTypePlaceholder:"Room type (e.g. Double)",roomPricePlaceholder:"Nightly rate",saveRoom:"Save room",addBooking:"Add booking",selectRoom:"Select room",chooseRoom:"Select a room",guestNamePlaceholder:"Guest name",phonePlaceholder:"Phone number",checkIn:"Check-in date",checkOut:"Check-out date",totalPricePlaceholder:"Total price",saveBooking:"Save booking",noProperties:"No properties yet.",noRooms:"No rooms yet.",noBookings:"No bookings yet.",noAddress:"Address not provided",propertySaved:"Property saved.",roomSaved:"Room saved.",bookingSaved:"Booking saved.",dateError:"Check-out must be after check-in.",loading:"Loading...",loginError:"Login error: ",signupError:"Sign-up error: ",emailRequired:"Enter your email address.",passwordRequired:"Enter your password.",passwordShort:"Password must be at least 6 characters.",confirmEmail:"A confirmation email has been sent. Please check your inbox.",dataError:"Error loading data: ",unknownError:"Unknown error."
+},
+tr:{
+ navFeatures:"Özellikler",navPricing:"Fiyatlar",navHelp:"Yardım",login:"Giriş",signup:"Kayıt ol",eyebrow:"KONAKLAMA YÖNETİM SİSTEMİ",heroTitle:"Konaklama işletmenizi tek bir yerden yönetin",
+ heroText:"Rezervasyonları, odaları ve misafir bilgilerini tek yerde toplayın. Günlük işleri düzenli ve kolay yönetin.",startFree:"Ücretsiz başlayın",learnMore:"Özellikleri keşfedin",heroNote:"Pansiyonlar, hosteller ve oteller için.",
+ previewOverview:"Genel bakış",previewPeriod:"Son 30 gün",previewBookings:"Rezervasyonlar",previewOccupancy:"Doluluk",previewRevenue:"Gelir",previewCalendar:"Rezervasyon takvimi",previewTagTitle:"Her şey tek yerde",previewTagText:"İşletmeniz için tek yönetim paneli",
+ featuresKicker:"ÖZELLİKLER",featuresTitle:"Otel yönetimi artık daha kolay",featuresIntro:"Günlük temel süreçlerinizi tek bir yönetim panelinde düzenleyin.",featureBookings:"Rezervasyon yönetimi",featureBookingsText:"Misafir bilgilerini, giriş ve çıkış tarihlerini ve rezervasyon ayrıntılarını tek yerde saklayın.",featureRooms:"Oda yönetimi",featureRoomsText:"Odaları, oda türlerini ve gecelik fiyatları yönetin.",featureProperties:"Birden fazla tesis",featurePropertiesText:"Tüm pansiyon ve otellerinizi tek hesaptan yönetin.",
+ workflowKicker:"TEK MERKEZDEN YÖNETİM",workflowTitle:"Günlük işleriniz için tek çalışma alanı",workflowText:"Tesis, oda ve rezervasyon bilgilerini tek hesapta bir araya getirin. Ekibinizle aynı bilgiler üzerinden çalışın.",workflowOne:"Tesis ve oda bilgilerini tek yerde saklayın.",workflowTwo:"Misafir ve rezervasyon bilgilerini düzenli tutun.",workflowThree:"Hesabınıza dilediğiniz cihazdan erişin.",sampleBookings:"Rezervasyon örneği",sampleData:"Örnek veriler",guest:"Misafir",room:"Oda",state:"Durum",sampleDisclaimer:"Bu bir arayüz örneğidir, gerçek rezervasyon değildir.",
+ pricingKicker:"FİYATLAR",pricingTitle:"İşletmenize uygun planlar",pricingIntro:"Planlar ve abonelik koşulları hazırlanıyor. StayPilot'ı kullanmaya başlamak için kayıt olun.",pricingComing:"Fiyatlar yakında açıklanacak",pricingText:"İlk kullanıcılar için sunulan teklifler hakkında bilgi almak için bize ulaşın.",createAccount:"Hesap oluştur",helpTitle:"StayPilot hakkında sorunuz mu var?",helpText:"Destek ve iş birliği için bizimle iletişime geçin.",contactSupport:"Destekle iletişime geç",
+ authTitle:"StayPilot'a hoş geldiniz",authSubtitle:"Hesabınıza giriş yapın veya yeni hesap oluşturun.",emailLabel:"E-posta adresi",passwordLabel:"Şifre",authHint:"Kayıt sırasında e-posta doğrulaması gerekebilir.",rights:"Tüm hakları saklıdır.",footerTagline:"Konaklama Yönetim Platformu",workspace:"Çalışma alanı",dashboard:"Kontrol paneli",bookings:"Rezervasyonlar",rooms:"Odalar",properties:"Tesisler",workspaceCaption:"Konaklama yönetimi",logout:"Çıkış",welcome:"Hoş geldiniz!",workspaceIntro:"İşletmenizi buradan yönetin.",
+ addProperty:"Tesis ekle",propertyNamePlaceholder:"Tesis adı",addressPlaceholder:"Adres",saveProperty:"Tesisi kaydet",addRoom:"Oda ekle",selectProperty:"Tesis seçin",chooseProperty:"Önce tesis ekleyin",roomNamePlaceholder:"Oda adı veya numarası",roomTypePlaceholder:"Oda türü (ör. Double)",roomPricePlaceholder:"Gecelik fiyat",saveRoom:"Odayı kaydet",addBooking:"Rezervasyon ekle",selectRoom:"Oda seçin",chooseRoom:"Oda seçin",guestNamePlaceholder:"Misafir adı",phonePlaceholder:"Telefon numarası",checkIn:"Giriş tarihi",checkOut:"Çıkış tarihi",totalPricePlaceholder:"Toplam fiyat",saveBooking:"Rezervasyonu kaydet",noProperties:"Henüz tesis yok.",noRooms:"Henüz oda yok.",noBookings:"Henüz rezervasyon yok.",noAddress:"Adres belirtilmedi",propertySaved:"Tesis kaydedildi.",roomSaved:"Oda kaydedildi.",bookingSaved:"Rezervasyon kaydedildi.",dateError:"Çıkış tarihi giriş tarihinden sonra olmalıdır.",loading:"Yükleniyor...",loginError:"Giriş hatası: ",signupError:"Kayıt hatası: ",emailRequired:"E-posta adresinizi girin.",passwordRequired:"Şifrenizi girin.",passwordShort:"Şifre en az 6 karakter olmalıdır.",confirmEmail:"Doğrulama e-postası gönderildi. Gelen kutunuzu kontrol edin.",dataError:"Veri yükleme hatası: ",unknownError:"Bilinmeyen hata."
+},
+ja:{
+ navFeatures:"機能",navPricing:"料金",navHelp:"ヘルプ",login:"ログイン",signup:"新規登録",eyebrow:"宿泊施設向け管理システム",heroTitle:"宿泊施設の運営をひとつのシステムで管理",
+ heroText:"予約、客室、ゲスト情報を一か所にまとめ、日々の業務を整理して簡単に管理できます。",startFree:"無料で始める",learnMore:"機能を見る",heroNote:"ゲストハウス、ホステル、ホテル向け。",
+ previewOverview:"概要",previewPeriod:"過去30日間",previewBookings:"予約",previewOccupancy:"稼働率",previewRevenue:"売上",previewCalendar:"予約カレンダー",previewTagTitle:"すべてを一か所に",previewTagText:"施設運営のための管理画面",
+ featuresKicker:"機能",featuresTitle:"ホテル管理をもっとシンプルに",featuresIntro:"日々の主要な業務をひとつの管理画面で整理できます。",featureBookings:"予約管理",featureBookingsText:"ゲスト情報、チェックイン・チェックアウト日、予約情報を一か所に保存します。",featureRooms:"客室管理",featureRoomsText:"客室、部屋タイプ、1泊あたりの料金を管理します。",featureProperties:"複数施設の管理",featurePropertiesText:"複数のゲストハウスやホテルをひとつのアカウントで管理できます。",
+ workflowKicker:"一元管理",workflowTitle:"日々の業務をひとつのワークスペースで",workflowText:"施設、客室、予約の情報をひとつのアカウントにまとめ、チームで同じ情報を共有できます。",workflowOne:"施設と客室の情報を一か所に保存。",workflowTwo:"ゲストと予約の情報を整理して管理。",workflowThree:"どのデバイスからでもアクセス。",sampleBookings:"予約のサンプル",sampleData:"サンプルデータ",guest:"ゲスト",room:"客室",state:"状態",sampleDisclaimer:"これは画面イメージであり、実際の予約データではありません。",
+ pricingKicker:"料金",pricingTitle:"ビジネスに合ったプラン",pricingIntro:"料金プランとサブスクリプション条件を準備中です。StayPilotの利用を始めるにはご登録ください。",pricingComing:"料金プランは近日公開",pricingText:"初期ユーザー向けのご案内についてはお問い合わせください。",createAccount:"アカウントを作成",helpTitle:"StayPilotについてご質問がありますか？",helpText:"サポートや提携についてお気軽にお問い合わせください。",contactSupport:"サポートに連絡",
+ authTitle:"StayPilotへようこそ",authSubtitle:"ログインするか、新しいアカウントを作成してください。",emailLabel:"メールアドレス",passwordLabel:"パスワード",authHint:"登録時にメールアドレスの確認が必要な場合があります。",rights:"無断転載を禁じます。",footerTagline:"宿泊施設管理プラットフォーム",workspace:"ワークスペース",dashboard:"ダッシュボード",bookings:"予約",rooms:"客室",properties:"施設",workspaceCaption:"宿泊施設管理",logout:"ログアウト",welcome:"ようこそ！",workspaceIntro:"こちらから施設の運営を管理できます。",
+ addProperty:"施設を追加",propertyNamePlaceholder:"施設名",addressPlaceholder:"住所",saveProperty:"施設を保存",addRoom:"客室を追加",selectProperty:"施設を選択",chooseProperty:"先に施設を追加してください",roomNamePlaceholder:"客室名または番号",roomTypePlaceholder:"部屋タイプ（例：Double）",roomPricePlaceholder:"1泊あたりの料金",saveRoom:"客室を保存",addBooking:"予約を追加",selectRoom:"客室を選択",chooseRoom:"客室を選択",guestNamePlaceholder:"ゲスト名",phonePlaceholder:"電話番号",checkIn:"チェックイン日",checkOut:"チェックアウト日",totalPricePlaceholder:"合計金額",saveBooking:"予約を保存",noProperties:"施設はまだありません。",noRooms:"客室はまだありません。",noBookings:"予約はまだありません。",noAddress:"住所未設定",propertySaved:"施設を保存しました。",roomSaved:"客室を保存しました。",bookingSaved:"予約を保存しました。",dateError:"チェックアウト日はチェックイン日より後にしてください。",loading:"読み込み中...",loginError:"ログインエラー：",signupError:"登録エラー：",emailRequired:"メールアドレスを入力してください。",passwordRequired:"パスワードを入力してください。",passwordShort:"パスワードは6文字以上にしてください。",confirmEmail:"確認メールを送信しました。受信トレイをご確認ください。",dataError:"データ読み込みエラー：",unknownError:"不明なエラー。"
+}
+};
+
+const $ = id => document.getElementById(id);
 let currentUser = null;
 let properties = [];
 let rooms = [];
+let currentMode = "login";
+let currentLanguage = "uz";
+let loadingData = false;
 
-const $ = id => document.getElementById(id);
-const message = text => $("message").textContent = text;
+function t(key){return (translations[currentLanguage] && translations[currentLanguage][key]) || translations.uz[key] || key;}
+function setMessage(text,isError=true){$("message").textContent=text;$("message").style.color=isError?"#b42318":"#15966a";}
+function setAppMessage(text,isError=true){$("appMessage").textContent=text;$("appMessage").style.color=isError?"#b42318":"#15966a";}
 
-async function loadData(){
-  const p = await db.from("properties")
-    .select("*").order("created_at",{ascending:false});
-  if(p.error) throw p.error;
-  properties = p.data || [];
-
-  const r = await db.from("rooms")
-    .select("*").order("created_at",{ascending:false});
-  if(r.error) throw r.error;
-  rooms = r.data || [];
-
-  const b = await db.from("bookings")
-    .select("*").order("created_at",{ascending:false});
-  if(b.error) throw b.error;
-
-  $("propertiesList").replaceChildren();
-  $("roomsList").replaceChildren();
-  $("bookingsList").replaceChildren();
-
-  properties.forEach(x=>{
-    const el=document.createElement("div");
-    el.className="item";
-    el.textContent=x.name+" — "+(x.address || "Manzil ko‘rsatilmagan");
-    $("propertiesList").append(el);
-  });
-
-  rooms.forEach(x=>{
-    const el=document.createElement("div");
-    el.className="item";
-    el.textContent=x.name+" — "+x.room_type+" — "+x.price_per_night;
-    $("roomsList").append(el);
-  });
-
-  b.data.forEach(x=>{
-    const room=rooms.find(y=>y.id===x.room_id);
-    const el=document.createElement("div");
-    el.className="item";
-    el.textContent=x.guest_name+" — "+(room?room.name:"Xona")+
-      " — "+x.check_in+" / "+x.check_out+
-      " — "+x.total_price+" — "+x.status;
-    $("bookingsList").append(el);
-  });
-
-  $("propertySelect").replaceChildren();
-  properties.forEach(x=>{
-    const o=document.createElement("option");
-    o.value=x.id;o.textContent=x.name;
-    $("propertySelect").append(o);
-  });
-
-  $("roomSelect").replaceChildren();
-  rooms.forEach(x=>{
-    const o=document.createElement("option");
-    o.value=x.id;o.textContent=x.name;
-    $("roomSelect").append(o);
-  });
-
-  if(!properties.length){
-    $("propertiesList").textContent="Hozircha mehmon uyi yo‘q.";
-  }
-  if(!rooms.length){
-    $("roomsList").textContent="Hozircha xona yo‘q.";
-  }
-  if(!b.data.length){
-    $("bookingsList").textContent="Hozircha bron yo‘q.";
-  }
+function applyLanguage(lang){
+  currentLanguage = translations[lang] ? lang : "uz";
+  document.documentElement.lang = currentLanguage;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);});
+  $("languageSelect").value=currentLanguage;
+  $("authSubmit").textContent=t(currentMode);
+  $("loginTab").classList.toggle("active",currentMode==="login");
+  $("signupTab").classList.toggle("active",currentMode==="signup");
+  $("password").autocomplete=currentMode==="login"?"current-password":"new-password";
+  try{localStorage.setItem("staypilot-language",currentLanguage);}catch(e){}
+}
+function setAuthMode(mode,scroll=false){
+  currentMode=mode==="signup"?"signup":"login";
+  $("loginTab").classList.toggle("active",currentMode==="login");
+  $("signupTab").classList.toggle("active",currentMode==="signup");
+  $("authSubmit").textContent=t(currentMode);
+  $("password").autocomplete=currentMode==="login"?"current-password":"new-password";
+  setMessage("");
+  if(scroll)$("auth").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-async function showApp(user){
-  currentUser=user;
-  $("landing").style.display="none";
-  $("auth").style.display="none";
-  $("app").style.display="block";
-  $("userEmail").textContent=user.email;
+document.querySelectorAll("[data-auth-mode]").forEach(el=>{
+  el.addEventListener("click",()=>setAuthMode(el.dataset.authMode));
+});
+document.querySelectorAll("[data-mode]").forEach(el=>{
+  el.addEventListener("click",()=>setAuthMode(el.dataset.mode));
+});
+$("languageSelect").addEventListener("change",e=>applyLanguage(e.target.value));
+$("menuToggle").addEventListener("click",()=>$("navLinks").classList.toggle("open"));
+document.querySelectorAll("#navLinks a").forEach(a=>a.addEventListener("click",()=>$("navLinks").classList.remove("open")));
+$("year").textContent=new Date().getFullYear();
+
+function detectLanguage(){
   try{
-    await loadData();
-  }catch(e){
-    alert("Ma’lumotlarni yuklashda xato: "+e.message);
-  }
+    const saved=localStorage.getItem("staypilot-language");
+    if(saved && translations[saved]) return saved;
+  }catch(e){}
+  const browser=(navigator.languages && navigator.languages[0]) || navigator.language || "uz";
+  if(browser.toLowerCase().startsWith("ja"))return "ja";
+  if(browser.toLowerCase().startsWith("tr"))return "tr";
+  if(browser.toLowerCase().startsWith("ru"))return "ru";
+  if(browser.toLowerCase().startsWith("uz"))return browser.toLowerCase().includes("cyrl")?"uz-Cyrl":"uz";
+  if(browser.toLowerCase().startsWith("en"))return "en";
+  return "uz";
+}
+applyLanguage(detectLanguage());
+
+function addOption(select,value,label){
+  const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);
+}
+async function loadData(){
+  if(loadingData)return;
+  loadingData=true;
+  try{
+    const [p,r,b]=await Promise.all([
+      db.from("properties").select("*").order("created_at",{ascending:false}),
+      db.from("rooms").select("*").order("created_at",{ascending:false}),
+      db.from("bookings").select("*").order("created_at",{ascending:false})
+    ]);
+    if(p.error)throw p.error;if(r.error)throw r.error;if(b.error)throw b.error;
+    properties=p.data||[];rooms=r.data||[];
+    $("propertiesList").replaceChildren();$("roomsList").replaceChildren();$("bookingsList").replaceChildren();
+    properties.forEach(x=>{
+      const el=document.createElement("div");el.className="item";
+      el.textContent=x.name+" — "+(x.address||t("noAddress"));$("propertiesList").append(el);
+    });
+    rooms.forEach(x=>{
+      const property=properties.find(p=>p.id===x.property_id);
+      const el=document.createElement("div");el.className="item";
+      el.textContent=(property?property.name+" / ":"")+x.name+" — "+x.room_type+" — "+x.price_per_night;
+      $("roomsList").append(el);
+    });
+    b.data.forEach(x=>{
+      const room=rooms.find(y=>y.id===x.room_id);
+      const el=document.createElement("div");el.className="item";
+      el.textContent=x.guest_name+" — "+(room?room.name:t("rooms"))+" — "+x.check_in+" / "+x.check_out+" — "+x.total_price+" — "+x.status;
+      $("bookingsList").append(el);
+    });
+    $("propertySelect").replaceChildren();addOption($("propertySelect"),"",t("chooseProperty"));
+    properties.forEach(x=>addOption($("propertySelect"),x.id,x.name));
+    $("roomSelect").replaceChildren();addOption($("roomSelect"),"",t("chooseRoom"));
+    const selectedProperty=$("propertySelect").value;
+    rooms.filter(x=>!selectedProperty||x.property_id===selectedProperty).forEach(x=>addOption($("roomSelect"),x.id,x.name));
+    if(!properties.length)$("propertiesList").innerHTML='<div class="empty-note">'+t("noProperties")+'</div>';
+    if(!rooms.length)$("roomsList").innerHTML='<div class="empty-note">'+t("noRooms")+'</div>';
+    if(!b.data.length)$("bookingsList").innerHTML='<div class="empty-note">'+t("noBookings")+'</div>';
+  }finally{loadingData=false;}
+}
+$("propertySelect").addEventListener("change",()=>{
+  const propertyId=$("propertySelect").value;
+  $("roomSelect").replaceChildren();addOption($("roomSelect"),"",t("chooseRoom"));
+  rooms.filter(x=>!propertyId||x.property_id===propertyId).forEach(x=>addOption($("roomSelect"),x.id,x.name));
+});
+
+async function showApp(user){
+  if(!user)return;
+  currentUser=user;
+  $("landingPage").style.display="none";
+  $("siteHeader").style.display="none";
+  $("app").style.display="block";
+  $("userEmail").textContent=user.email||"";
+  try{await loadData();setAppMessage("");}
+  catch(e){setAppMessage(t("dataError")+(e.message||t("unknownError")));}
 }
 
 $("authForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  message("Tekshirilmoqda...");
-  const {data,error}=await db.auth.signInWithPassword({
-    email:$("email").value.trim(),
-    password:$("password").value
-  });
-  if(error){message(error.message);return;}
-  await showApp(data.user);
-});
-
-$("signup").addEventListener("click",async()=>{
-  const email=$("email").value.trim();
-  const password=$("password").value;
-
-  if(!email){
-    message("Email manzilingizni kiriting.");
-    $("email").focus();
-    return;
-  }
-
-  if(!password){
-    message("Parolni kiriting.");
-    $("password").focus();
-    return;
-  }
-
-  if(password.length<6){
-    message("Parol kamida 6 belgidan iborat bo‘lishi kerak.");
-    $("password").focus();
-    return;
-  }
-
-  message("Ro‘yxatdan o‘tkazilmoqda...");
-
-  const {data,error}=await db.auth.signUp({
-    email:email,
-    password:password
-  });
-
-  if(error){
-    message(error.message);
-    return;
-  }
-
-  if(data.session){
-    await showApp(data.user);
-  }else{
-    message("Emailingizga tasdiqlash xabari yuborildi. Emailni tekshiring.");
-  }
+  const email=$("email").value.trim(),password=$("password").value;
+  if(!email){setMessage(t("emailRequired"));return;}
+  if(!password){setMessage(t("passwordRequired"));return;}
+  if(password.length<6){setMessage(t("passwordShort"));return;}
+  $("authSubmit").disabled=true;
+  $("authSubmit").textContent=t("loading");
+  try{
+    if(currentMode==="login"){
+      const {data,error}=await db.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      await showApp(data.user);
+    }else{
+      const {data,error}=await db.auth.signUp({email,password});
+      if(error)throw error;
+      if(data.session){await showApp(data.user);}
+      else{setMessage(t("confirmEmail"),false);$("authForm").reset();}
+    }
+  }catch(error){setMessage((currentMode==="login"?t("loginError"):t("signupError"))+(error.message||t("unknownError")));}
+  finally{$("authSubmit").disabled=false;$("authSubmit").textContent=t(currentMode);}
 });
 
 $("logout").addEventListener("click",async()=>{
+  $("logout").disabled=true;
   const {error}=await db.auth.signOut();
-  if(error){alert(error.message);return;}
-  location.reload();
+  if(error){setAppMessage(error.message);$("logout").disabled=false;return;}
+  currentUser=null;location.reload();
 });
 
 $("propertyForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const {error}=await db.from("properties").insert({
-    owner_id:currentUser.id,
-    name:$("propertyName").value.trim(),
-    address:$("propertyAddress").value.trim()
-  });
-  if(error){alert(error.message);return;}
-  e.target.reset();
-  await loadData();
-  alert("Mehmon uyi saqlandi.");
+  e.preventDefault();if(!currentUser)return;
+  const button=e.submitter;button.disabled=true;
+  try{
+    const {error}=await db.from("properties").insert({owner_id:currentUser.id,name:$("propertyName").value.trim(),address:$("propertyAddress").value.trim()});
+    if(error)throw error;e.target.reset();await loadData();setAppMessage(t("propertySaved"),false);
+  }catch(error){setAppMessage(error.message||t("unknownError"));}
+  finally{button.disabled=false;}
 });
-
 $("roomForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const {error}=await db.from("rooms").insert({
-    owner_id:currentUser.id,
-    property_id:$("propertySelect").value,
-    name:$("roomName").value.trim(),
-    room_type:$("roomType").value.trim(),
-    price_per_night:Number($("roomPrice").value)
-  });
-  if(error){alert(error.message);return;}
-  e.target.reset();
-  await loadData();
-  alert("Xona saqlandi.");
+  e.preventDefault();if(!currentUser)return;
+  const button=e.submitter;button.disabled=true;
+  try{
+    const {error}=await db.from("rooms").insert({owner_id:currentUser.id,property_id:$("propertySelect").value,name:$("roomName").value.trim(),room_type:$("roomType").value.trim(),price_per_night:Number($("roomPrice").value)});
+    if(error)throw error;e.target.reset();await loadData();setAppMessage(t("roomSaved"),false);
+  }catch(error){setAppMessage(error.message||t("unknownError"));}
+  finally{button.disabled=false;}
 });
-
 $("bookingForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const start=$("checkIn").value;
-  const end=$("checkOut").value;
-  if(end<=start){
-    alert("Chiqish sanasi kirish sanasidan keyin bo‘lishi kerak.");
-    return;
-  }
-  const {error}=await db.from("bookings").insert({
-    owner_id:currentUser.id,
-    room_id:$("roomSelect").value,
-    guest_name:$("guestName").value.trim(),
-    guest_phone:$("guestPhone").value.trim(),
-    check_in:start,
-    check_out:end,
-    total_price:Number($("totalPrice").value),
-    status:"confirmed"
-  });
-  if(error){alert(error.message);return;}
-  e.target.reset();
-  await loadData();
-  alert("Bron saqlandi.");
-});
-
-db.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_IN" && session?.user){
-    showApp(session.user);
-  }
+  e.preventDefault();if(!currentUser)return;
+  const start=$("checkIn").value,end=$("checkOut").value;
+  if(end<=start){setAppMessage(t("dateError"));return;}
+  const button=e.submitter;button.disabled=true;
+  try{
+    const {error}=await db.from("bookings").insert({owner_id:currentUser.id,room_id:$("roomSelect").value,guest_name:$("guestName").value.trim(),guest_phone:$("guestPhone").value.trim(),check_in:start,check_out:end,total_price:Number($("totalPrice").value),status:"confirmed"});
+    if(error)throw error;e.target.reset();await loadData();setAppMessage(t("bookingSaved"),false);
+  }catch(error){setAppMessage(error.message||t("unknownError"));}
+  finally{button.disabled=false;}
 });
 
 (async()=>{
   const {data,error}=await db.auth.getSession();
-  if(error){message(error.message);return;}
-  if(data.session) await showApp(data.session.user);
+  if(error){setMessage(error.message);return;}
+  if(data.session?.user){initialAuthHandled=true;await showApp(data.session.user);}
 })();
 </script>
 </body>
