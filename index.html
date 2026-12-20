@@ -20,23 +20,23 @@ body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI"
 button,input,select{font:inherit}
 button{cursor:pointer}
 a{color:inherit;text-decoration:none}
-.container{width:min(1160px,calc(100% - 40px));margin:auto}
+.container{width:min(1400px,calc(100% - 64px));margin-inline:auto}
 .site-header{height:76px;display:flex;align-items:center;border-bottom:1px solid rgba(231,235,242,.8);background:rgba(255,255,255,.94);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:24px}
-.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;letter-spacing:-.7px;color:var(--navy)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:clamp(14px,2vw,30px);min-width:0;width:100%}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;letter-spacing:-.7px;color:var(--navy);flex:0 0 auto;white-space:nowrap}
 .brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#6388ff,#3154c8);display:grid;place-items:center;color:white;font-weight:900;box-shadow:0 6px 16px #4169e144}
 .brand-mark svg{width:21px;height:21px}
-.nav-links{display:flex;align-items:center;gap:30px;color:#536078;font-size:14px;font-weight:600}
+.nav-links{display:flex;align-items:center;gap:clamp(16px,2.2vw,30px);color:#536078;font-size:14px;font-weight:600;min-width:0}
 .nav-links a:hover{color:var(--blue)}
-.nav-actions{display:flex;align-items:center;gap:10px}
-.language-select{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;color:#344054;max-width:145px;font-size:13px}
+.nav-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.language-select{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;color:#344054;width:145px;max-width:100%;font-size:13px;min-width:0}
 .btn{border:0;border-radius:11px;padding:12px 18px;font-weight:700;font-size:14px;transition:.18s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn-primary{background:var(--blue);color:white;box-shadow:0 7px 18px #4169e133}
 .btn-primary:hover{background:var(--blue-dark);transform:translateY(-1px)}
 .btn-outline{background:#fff;color:var(--navy);border:1px solid #dce2ed}
 .btn-outline:hover{border-color:#aab9df;background:#f8faff}
 .btn-ghost{background:transparent;color:#344054}
-.menu-toggle{display:none;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px;color:var(--navy)}
+.menu-toggle{display:none;width:42px;height:42px;flex:0 0 42px;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0;color:var(--navy);font-size:21px;line-height:1}
 .hero{padding:82px 0 76px;overflow:hidden;background:radial-gradient(ellipse at 80% 25%,#edf2ff 0,rgba(237,242,255,0) 40%),linear-gradient(180deg,#fff 0%,#fbfcff 100%)}
 .hero-grid{display:grid;grid-template-columns:1fr 1.04fr;align-items:center;gap:54px}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #dfe7ff;background:#f3f6ff;color:#385ac3;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.5px}
@@ -160,14 +160,17 @@ a{color:inherit;text-decoration:none}
 #appMessage{font-size:12px;color:#b42318;margin-top:10px}
 .empty-note{color:#9aa3b3;font-size:12px;padding:10px 0}
 .hidden{display:none!important}
-@media(max-width:900px){
- .nav-links{gap:17px}.hero-grid{gap:28px}.hero{padding:62px 0}.mock-body{grid-template-columns:90px 1fr}
+@media(max-width:1100px){
+ .nav-links{display:none;position:absolute;top:calc(100% + 1px);left:0;right:0;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 18px 28px rgba(20,35,70,.10);padding:20px max(24px,calc((100vw - 900px)/2));flex-direction:column;align-items:stretch;gap:0;z-index:30}
+ .nav-links.open{display:flex}.nav-links>a{padding:13px 0;border-bottom:1px solid #f0f2f6}
+ .mobile-nav-auth{display:flex!important;gap:10px;padding-top:16px;flex-wrap:wrap}.mobile-nav-auth .btn{flex:1}
+ .menu-toggle{display:inline-flex}.nav-actions>.btn{display:none}
+ .hero-grid{gap:28px}.hero{padding:62px 0}.mock-body{grid-template-columns:90px 1fr}
  .app-shell{grid-template-columns:205px 1fr}
 }
 @media(max-width:700px){
- .container{width:min(100% - 30px,560px)}
- .site-header{height:66px}.nav-links{display:none;position:absolute;top:65px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);padding:18px 22px;flex-direction:column;align-items:flex-start;gap:18px}
- .nav-links.open{display:flex}.nav-actions .btn-outline{display:none}.language-select{max-width:118px}.menu-toggle{display:block}
+ .container{width:calc(100% - 32px);max-width:560px}
+ .site-header{height:66px}.nav{gap:8px}.brand{font-size:19px;gap:8px}.brand-mark{width:33px;height:33px}.nav-actions{gap:7px}.language-select{width:clamp(92px,29vw,122px);font-size:12px;padding:9px 7px}.menu-toggle{width:40px;height:40px;flex-basis:40px}.nav-links{top:65px;left:0;right:0;padding:14px 20px 20px}.mobile-nav-auth{display:flex!important}
  .hero{padding:48px 0 58px}.hero-grid{grid-template-columns:1fr;gap:38px}.hero h1{font-size:42px;letter-spacing:-1.8px}
  .product-visual{margin:0 5px}.dashboard-window{transform:none}.mock-body{min-height:280px;grid-template-columns:82px 1fr}
  .mock-content{padding:13px 10px}.mock-sidebar{padding:13px 7px}.mock-stats{gap:5px}.mock-stat{padding:7px}.mock-stat b{font-size:14px}
@@ -192,6 +195,10 @@ a{color:inherit;text-decoration:none}
       <a href="#features" data-i18n="navFeatures">Imkoniyatlar</a>
       <a href="#pricing" data-i18n="navPricing">Narxlar</a>
       <a href="#help" data-i18n="navHelp">Yordam</a>
+      <div class="mobile-nav-auth" style="display:none">
+        <a class="btn btn-outline" href="#auth" data-auth-mode="login" data-i18n="login">Kirish</a>
+        <a class="btn btn-primary" href="#auth" data-auth-mode="signup" data-i18n="signup">Ro‘yxatdan o‘tish</a>
+      </div>
     </nav>
     <div class="nav-actions">
       <select class="language-select" id="languageSelect" aria-label="Language">
@@ -204,7 +211,7 @@ a{color:inherit;text-decoration:none}
       </select>
       <a class="btn btn-outline" href="#auth" data-auth-mode="login" data-i18n="login">Kirish</a>
       <a class="btn btn-primary" href="#auth" data-auth-mode="signup" data-i18n="signup">Ro‘yxatdan o‘tish</a>
-      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false">☰</button>
     </div>
   </div>
 </header>
@@ -540,8 +547,8 @@ document.querySelectorAll("[data-mode]").forEach(el=>{
   el.addEventListener("click",()=>setAuthMode(el.dataset.mode));
 });
 $("languageSelect").addEventListener("change",e=>applyLanguage(e.target.value));
-$("menuToggle").addEventListener("click",()=>$("navLinks").classList.toggle("open"));
-document.querySelectorAll("#navLinks a").forEach(a=>a.addEventListener("click",()=>$("navLinks").classList.remove("open")));
+$("menuToggle").addEventListener("click",()=>{const open=$("navLinks").classList.toggle("open");$("menuToggle").setAttribute("aria-expanded",String(open));$("menuToggle").setAttribute("aria-label",open?"Close menu":"Open menu");$("menuToggle").textContent=open?"×":"☰";});
+document.querySelectorAll("#navLinks a").forEach(a=>a.addEventListener("click",()=>{$("navLinks").classList.remove("open");$("menuToggle").setAttribute("aria-expanded","false");$("menuToggle").setAttribute("aria-label","Open menu");$("menuToggle").textContent="☰";}));
 $("year").textContent=new Date().getFullYear();
 
 function detectLanguage(){
