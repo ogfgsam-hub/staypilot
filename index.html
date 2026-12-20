@@ -298,6 +298,26 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
 @media(max-width:600px){#staypilot-chat{right:14px;bottom:14px}#staypilot-chat-launcher{width:56px;height:56px}#staypilot-chat-panel{bottom:68px;width:calc(100vw - 28px);height:min(560px,calc(100dvh - 100px))}#staypilot-chat-greeting{right:65px;bottom:5px;width:min(300px,calc(100vw - 95px));padding:8px 9px;font-size:12px}#staypilot-chat-greeting-art{width:48px;height:62px;flex-basis:48px}}
 @media(prefers-reduced-motion:reduce){#staypilot-chat *{scroll-behavior:auto!important;transition:none!important}}
 
+
+.help-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.staypilot-support-modal[hidden]{display:none!important}
+.staypilot-support-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px}
+.staypilot-support-backdrop{position:absolute;inset:0;background:rgba(12,22,42,.62);backdrop-filter:blur(3px)}
+.staypilot-support-dialog{position:relative;z-index:1;width:min(560px,100%);max-height:min(90vh,850px);overflow:auto;background:#fff;border-radius:20px;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,.24)}
+.staypilot-support-dialog h2{margin:0 40px 8px 0;color:var(--navy);font-size:24px}
+.staypilot-support-dialog p{color:var(--muted);line-height:1.55}
+.staypilot-support-dialog label{display:block;margin:14px 0 6px;font-size:13px;font-weight:700;color:#344054}
+.staypilot-support-dialog input,.staypilot-support-dialog textarea{width:100%;border:1px solid #d7deea;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}
+.staypilot-support-dialog input:focus,.staypilot-support-dialog textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4169e11c}
+.staypilot-support-contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.staypilot-support-close{position:absolute;right:16px;top:12px;border:0;background:transparent;color:#667085;font-size:30px;line-height:1;padding:4px 8px}
+.staypilot-turnstile{margin:16px 0;min-height:65px}
+.staypilot-support-status{min-height:22px;margin:8px 0;font-size:13px}
+.staypilot-support-status.error{color:#b42318}
+.staypilot-support-status.success{color:#067647}
+.staypilot-support-dialog button[type=submit]{width:100%}
+.staypilot-support-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+@media(max-width:600px){.staypilot-support-dialog{padding:22px 18px}.staypilot-support-contact-grid{grid-template-columns:1fr}.help-actions{width:100%}.help-actions .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -466,11 +486,46 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
   <div class="container">
     <div class="help-band">
       <div><h2 data-i18n="helpTitle">StayPilot bo‘yicha savolingiz bormi?</h2><p data-i18n="helpText">Yordam va hamkorlik masalalari bo‘yicha biz bilan bog‘laning.</p></div>
-      <a class="btn" href="#auth" data-auth-mode="signup" data-i18n="startFree">Bepul boshlash</a>
+      <div class="help-actions">
+        <button class="btn btn-outline" type="button" id="staypilot-support-open">Yordamga murojaat</button>
+        <a class="btn" href="#auth" data-auth-mode="signup" data-i18n="startFree">Bepul boshlash</a>
+      </div>
     </div>
   </div>
 </section>
 </main>
+
+<div id="staypilot-support-modal" class="staypilot-support-modal" hidden>
+  <div class="staypilot-support-backdrop" data-support-close></div>
+  <section class="staypilot-support-dialog" role="dialog" aria-modal="true" aria-labelledby="staypilot-support-title">
+    <button type="button" class="staypilot-support-close" data-support-close aria-label="Close">×</button>
+    <h2 id="staypilot-support-title">StayPilot yordam markazi</h2>
+    <p id="staypilot-support-intro">Savolingizni yuboring. Siz bilan bog‘lanishimiz uchun email yoki telefon raqamingizdan kamida bittasini kiriting.</p>
+    <form id="staypilot-support-form">
+      <label for="staypilot-support-name" id="staypilot-support-name-label">Ismingiz (ixtiyoriy)</label>
+      <input id="staypilot-support-name" name="guest_name" type="text" maxlength="120" autocomplete="name">
+      <div class="staypilot-support-contact-grid">
+        <div>
+          <label for="staypilot-support-email" id="staypilot-support-email-label">Email (email yoki telefon)</label>
+          <input id="staypilot-support-email" name="email" type="email" maxlength="254" autocomplete="email">
+        </div>
+        <div>
+          <label for="staypilot-support-phone" id="staypilot-support-phone-label">Telefon (email yoki telefon)</label>
+          <input id="staypilot-support-phone" name="phone" type="tel" maxlength="30" autocomplete="tel">
+        </div>
+      </div>
+      <label for="staypilot-support-message" id="staypilot-support-message-label">Xabaringiz</label>
+      <textarea id="staypilot-support-message" name="message" rows="4" maxlength="3000" required></textarea>
+      <div class="staypilot-support-honeypot" aria-hidden="true">
+        <label for="staypilot-support-website">Website</label>
+        <input id="staypilot-support-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <div id="staypilot-turnstile-container" class="staypilot-turnstile"></div>
+      <p id="staypilot-support-status" class="staypilot-support-status" role="status" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary" id="staypilot-support-submit">Murojaatni yuborish</button>
+    </form>
+  </section>
+</div>
 
 <section class="auth-section" id="auth">
   <div class="container">
@@ -912,7 +967,7 @@ $("bookingForm").addEventListener("submit",async e=>{
   const el=id=>document.getElementById(id);
   const panel=el('staypilot-chat-panel'),launcher=el('staypilot-chat-launcher'),greeting=el('staypilot-chat-greeting');
   const messages=el('staypilot-chat-messages'),input=el('staypilot-chat-input'),send=el('staypilot-chat-send');
-  let history=[],processing=false,queue=[],opened=false;
+  let history=[],processing=false,opened=false;const messageQueue=[];
   const lang=()=>copy[currentLanguage]?currentLanguage:'uz';
   function operatorAvatar(l){
     const female=l==='uz'||l==='ru';
@@ -926,15 +981,14 @@ $("bookingForm").addEventListener("submit",async e=>{
   launcher.addEventListener('click',()=>panel.hidden?openChat():closeChat());
   el('staypilot-chat-close').addEventListener('click',closeChat);
   greeting.addEventListener('click',openChat);greeting.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openChat();}});
-  // Keep the composer active while the AI is responding. Messages are queued
-  // and sent sequentially so their order and conversation history stay intact.
-  async function processQueue(){
+  async function processMessageQueue(){
     if(processing)return;
     processing=true;
+    send.disabled=true;
+    el('staypilot-chat-status').textContent=copy[lang()].thinking;
     try{
-      while(queue.length){
-        const clean=queue.shift();
-        el('staypilot-chat-status').textContent=copy[lang()].thinking;
+      while(messageQueue.length){
+        const clean=messageQueue.shift();
         const previous=history.slice(-6);
         try{
           const {data,error}=await db.functions.invoke('staypilot-ai',{body:{message:clean,language:lang(),history:previous}});
@@ -942,26 +996,24 @@ $("bookingForm").addEventListener("submit",async e=>{
           if(!data||!data.success||typeof data.reply!=='string')throw new Error(data?.error||'Invalid AI response');
           addMessage('assistant',data.reply);
           history.push({role:'user',text:clean},{role:'model',text:data.reply});history=history.slice(-8);
-        }catch(err){
-          console.error('StayPilot AI chat:',err);
-          addMessage('assistant',copy[lang()].error);
-        }
+        }catch(err){console.error('StayPilot AI chat:',err);addMessage('assistant',copy[lang()].error);}
       }
     }finally{
       processing=false;
+      send.disabled=!input.value.trim();
       el('staypilot-chat-status').textContent='';
       input.focus();
-      // Handle a message added at the instant the previous queue finished.
-      if(queue.length)processQueue();
     }
   }
   function submitMessage(text){
     const clean=text.trim();if(!clean)return;
+    messageQueue.push(clean);
     addMessage('user',clean);
-    queue.push(clean);
-    processQueue();
+    send.disabled=true;
+    processMessageQueue();
   }
-  el('staypilot-chat-form').addEventListener('submit',e=>{e.preventDefault();const value=input.value;input.value='';submitMessage(value);});
+  el('staypilot-chat-form').addEventListener('submit',e=>{e.preventDefault();const value=input.value;input.value='';send.disabled=true;submitMessage(value);});
+  input.addEventListener('input',()=>{send.disabled=processing||!input.value.trim();});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();el('staypilot-chat-form').requestSubmit();}});
   const originalApplyLanguage=window.applyStayPilotChatLanguage;
   window.applyStayPilotChatLanguage=localize;
@@ -969,6 +1021,107 @@ $("bookingForm").addEventListener("submit",async e=>{
   document.querySelectorAll('[data-language-picker] [data-language]').forEach(option=>option.addEventListener('click',()=>setTimeout(localize,0)));
   localize();
   setTimeout(()=>{if(!opened)greeting.hidden=false;},2200);
+})();
+</script>
+
+
+<script>
+// StayPilot human-support request form with Cloudflare Turnstile verification.
+(()=>{
+  const SITE_KEY='0x4AAAAAAG5QFeRJvbpbT92F';
+  const $=id=>document.getElementById(id);
+  const modal=$('staypilot-support-modal');
+  const form=$('staypilot-support-form');
+  if(!modal||!form)return;
+  const text={
+    uz:{open:'Yordamga murojaat',title:'StayPilot yordam markazi',intro:'Savolingizni yuboring. Siz bilan bog‘lanishimiz uchun email yoki telefon raqamingizdan kamida bittasini kiriting.',name:'Ismingiz (ixtiyoriy)',email:'Email (email yoki telefon)',phone:'Telefon (email yoki telefon)',message:'Xabaringiz',placeholder:'Savolingiz yoki muammoingizni yozing...',submit:'Murojaatni yuborish',sending:'Murojaat yuborilmoqda…',success:'Murojaatingiz qabul qilindi. Rahmat!',contact:'Email yoki telefon raqamingizdan kamida bittasini kiriting.',captcha:'Iltimos, CAPTCHA tekshiruvini bajaring.',failed:'Murojaat yuborilmadi. Qayta urinib ko‘ring.',close:'Yopish'},
+    'uz-Cyrl':{open:'Ёрдамга мурожаат',title:'StayPilot ёрдам маркази',intro:'Саволингизни юборинг. Сиз билан боғланишимиз учун email ёки телефон рақамингиздан камида биттасини киритинг.',name:'Исмингиз (ихтиёрий)',email:'Email (email ёки телефон)',phone:'Телефон (email ёки телефон)',message:'Хабарингиз',placeholder:'Саволингиз ёки муаммоингизни ёзинг...',submit:'Мурожаатни юбориш',sending:'Мурожаат юборилмоқда…',success:'Мурожаатингиз қабул қилинди. Раҳмат!',contact:'Email ёки телефон рақамингиздан камида биттасини киритинг.',captcha:'Илтимос, CAPTCHA текширувидан ўтинг.',failed:'Мурожаат юборилмади. Қайта уриниб кўринг.',close:'Ёпиш'},
+    ru:{open:'Обратиться в поддержку',title:'Центр поддержки StayPilot',intro:'Опишите вопрос. Чтобы мы могли связаться с Вами, укажите хотя бы email или номер телефона.',name:'Ваше имя (необязательно)',email:'Email (email или телефон)',phone:'Телефон (email или телефон)',message:'Ваше сообщение',placeholder:'Опишите вопрос или проблему...',submit:'Отправить обращение',sending:'Отправка обращения…',success:'Ваше обращение принято. Спасибо!',contact:'Укажите email или номер телефона.',captcha:'Пожалуйста, пройдите проверку CAPTCHA.',failed:'Не удалось отправить обращение. Попробуйте ещё раз.',close:'Закрыть'},
+    en:{open:'Contact support',title:'StayPilot Support',intro:'Send us your question. Please provide at least one way to reach you: email or phone.',name:'Your name (optional)',email:'Email (email or phone)',phone:'Phone (email or phone)',message:'Your message',placeholder:'Describe your question or issue...',submit:'Send request',sending:'Sending your request…',success:'Your request has been received. Thank you!',contact:'Please provide an email address or phone number.',captcha:'Please complete the CAPTCHA check.',failed:'Could not send your request. Please try again.',close:'Close'},
+    ja:{open:'サポートに連絡',title:'StayPilot サポート',intro:'お問い合わせ内容を入力してください。返信のため、メールアドレスまたは電話番号のいずれかを入力してください。',name:'お名前（任意）',email:'メールアドレス（メールまたは電話）',phone:'電話番号（メールまたは電話）',message:'お問い合わせ内容',placeholder:'ご質問や問題の内容を入力してください…',submit:'送信する',sending:'送信中…',success:'お問い合わせを受け付けました。ありがとうございます。',contact:'メールアドレスまたは電話番号を入力してください。',captcha:'CAPTCHA認証を完了してください。',failed:'送信できませんでした。もう一度お試しください。',close:'閉じる'},
+    tr:{open:'Destekle iletişime geç',title:'StayPilot Destek',intro:'Sorunuzu gönderin. Size ulaşabilmemiz için e-posta veya telefon numaranızdan en az birini girin.',name:'Adınız (isteğe bağlı)',email:'E-posta (e-posta veya telefon)',phone:'Telefon (e-posta veya telefon)',message:'Mesajınız',placeholder:'Sorunuzu veya yaşadığınız problemi açıklayın...',submit:'Talep gönder',sending:'Talebiniz gönderiliyor…',success:'Talebiniz alındı. Teşekkür ederiz!',contact:'Lütfen e-posta adresi veya telefon numarası girin.',captcha:'Lütfen CAPTCHA doğrulamasını tamamlayın.',failed:'Talep gönderilemedi. Lütfen tekrar deneyin.',close:'Kapat'}
+  };
+  const current=()=>text[document.documentElement.lang]||text.uz;
+  let turnstileWidget=null,turnstileToken='',turnstilePromise=null;
+  function localizeSupport(){
+    const t=current();
+    $('staypilot-support-open').textContent=t.open;
+    $('staypilot-support-title').textContent=t.title;
+    $('staypilot-support-intro').textContent=t.intro;
+    $('staypilot-support-name-label').textContent=t.name;
+    $('staypilot-support-email-label').textContent=t.email;
+    $('staypilot-support-phone-label').textContent=t.phone;
+    $('staypilot-support-message-label').textContent=t.message;
+    $('staypilot-support-message').placeholder=t.placeholder;
+    $('staypilot-support-submit').textContent=t.submit;
+    $('staypilot-support-close-label')?.setAttribute('aria-label',t.close);
+  }
+  function loadTurnstile(){
+    if(window.turnstile)return Promise.resolve();
+    if(turnstilePromise)return turnstilePromise;
+    turnstilePromise=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async=true;script.defer=true;
+      script.onload=()=>window.turnstile?resolve():reject(new Error('Turnstile did not initialize'));
+      script.onerror=()=>reject(new Error('Turnstile script failed to load'));
+      document.head.appendChild(script);
+    });
+    return turnstilePromise;
+  }
+  async function mountCaptcha(){
+    await loadTurnstile();
+    if(turnstileWidget!==null){window.turnstile.reset(turnstileWidget);turnstileToken='';return;}
+    turnstileWidget=window.turnstile.render('#staypilot-turnstile-container',{
+      sitekey:SITE_KEY,
+      callback:token=>{turnstileToken=token;},
+      'expired-callback':()=>{turnstileToken='';},
+      'error-callback':()=>{turnstileToken='';}
+    });
+  }
+  function setStatus(message,kind=''){
+    const node=$('staypilot-support-status');node.textContent=message;node.className='staypilot-support-status '+kind;
+  }
+  function openModal(){
+    localizeSupport();modal.hidden=false;document.body.style.overflow='hidden';
+    setStatus('');
+    mountCaptcha().catch(err=>{console.error('Turnstile load error:',err);setStatus(current().captcha,'error');});
+    $('staypilot-support-name').focus();
+  }
+  function closeModal(){modal.hidden=true;document.body.style.overflow='';}
+  $('staypilot-support-open').addEventListener('click',openModal);
+  modal.querySelectorAll('[data-support-close]').forEach(node=>node.addEventListener('click',closeModal));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal();});
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const t=current();
+    const guest_name=$('staypilot-support-name').value.trim();
+    const email=$('staypilot-support-email').value.trim();
+    const phone=$('staypilot-support-phone').value.trim();
+    const message=$('staypilot-support-message').value.trim();
+    const website=$('staypilot-support-website').value;
+    if(!email&&!phone){setStatus(t.contact,'error');return;}
+    if(!turnstileToken){setStatus(t.captcha,'error');return;}
+    const button=$('staypilot-support-submit');button.disabled=true;setStatus(t.sending);
+    try{
+      const pageLang=document.documentElement.lang||'uz';
+      const language=pageLang==='uz-Cyrl'?'uz':pageLang;
+      const {data,error}=await db.functions.invoke('support-create',{body:{guest_name,email,phone,message,website,language,turnstile_token:turnstileToken}});
+      if(error)throw error;
+      if(!data||data.success!==true)throw new Error(data?.error||'Request failed');
+      setStatus(t.success,'success');
+      form.reset();
+      turnstileToken='';
+      if(window.turnstile&&turnstileWidget!==null)window.turnstile.reset(turnstileWidget);
+    }catch(err){
+      console.error('StayPilot support request:',err);
+      setStatus(t.failed,'error');
+      turnstileToken='';
+      if(window.turnstile&&turnstileWidget!==null)window.turnstile.reset(turnstileWidget);
+    }finally{button.disabled=false;}
+  });
+  document.querySelectorAll('[data-language-picker] [data-language]').forEach(option=>option.addEventListener('click',()=>setTimeout(localizeSupport,0)));
+  localizeSupport();
 })();
 </script>
 
