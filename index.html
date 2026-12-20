@@ -29,7 +29,32 @@ small{color:#687386}
 <small style="color:#dce7f7">Hospitality Management</small>
 </header>
 
-<main>
+<main> <section class="card" id="landing">
+  <h1>Mehmonxona, hostel va mehmon uylari uchun PMS va bron boshqaruvi</h1>
+
+  <p>Bronlar, xonalar va mehmonlarni bitta kabinetda boshqaring.</p>
+
+  <button type="button" onclick="document.getElementById('auth').scrollIntoView({behavior:'smooth'})">
+    Kirish / Ro‘yxatdan o‘tish
+  </button>
+
+  <h2>Imkoniyatlar</h2>
+
+  <div class="item">
+    <strong>Bronlar</strong>
+    <p>Bronlarni yarating va ularning ro‘yxatini kuzating.</p>
+  </div>
+
+  <div class="item">
+    <strong>Xonalar</strong>
+    <p>Xonalar va bir kechalik narxlarni boshqaring.</p>
+  </div>
+
+  <div class="item">
+    <strong>Mehmon uylari</strong>
+    <p>Barcha obyektlaringizni bitta kabinetda saqlang.</p>
+  </div>
+</section>
 <div id="auth" class="card">
 <h3>StayPilot — Kirish</h3>
 <form id="authForm">
@@ -186,6 +211,7 @@ async function loadData(){
 
 async function showApp(user){
   currentUser=user;
+  $("landing").style.display="none";
   $("auth").style.display="none";
   $("app").style.display="block";
   $("userEmail").textContent=user.email;
