@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StayPilot</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
+<style> 
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#202938}
 header{background:#172b4d;color:white;padding:18px}
@@ -20,7 +20,102 @@ h3{margin-top:0}
 .item{padding:12px;border-bottom:1px solid #eee}
 small{color:#687386}
 #app{display:none}
-#message{padding:10px;color:#b42318}
+#message{padding:10px;color:#b42318} 
+/* StayPilot professional landing */
+#landing {
+  max-width: 1100px;
+  margin: 35px auto;
+  padding: 42px;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f5ff 100%);
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.06);
+}
+
+#landing .hero-label {
+  display: inline-block;
+  padding: 7px 13px;
+  border-radius: 30px;
+  background: #e8efff;
+  color: #2855b7;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#landing h1 {
+  max-width: 780px;
+  margin: 22px 0 15px;
+  color: #172554;
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+}
+
+#landing .hero-description {
+  max-width: 650px;
+  color: #64748b;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+#landing .hero-button {
+  margin-top: 18px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 9px;
+  background: #2457d6;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#landing .hero-button:hover {
+  background: #1945b5;
+}
+
+#landing .features-title {
+  margin-top: 55px;
+  margin-bottom: 20px;
+  color: #172554;
+  font-size: 25px;
+}
+
+#landing .features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+#landing .feature-card {
+  padding: 22px;
+  border: 1px solid #e5e7eb;
+  border-radius: 13px;
+  background: white;
+}
+
+#landing .feature-card h3 {
+  margin-top: 0;
+  color: #1e293b;
+}
+
+#landing .feature-card p {
+  margin-bottom: 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  #landing {
+    margin: 15px auto;
+    padding: 24px 18px;
+  }
+
+  #landing .features-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -29,32 +124,49 @@ small{color:#687386}
 <small style="color:#dce7f7">Hospitality Management</small>
 </header>
 
-<main> <section class="card" id="landing">
-  <h1>Mehmonxona, hostel va mehmon uylari uchun PMS va bron boshqaruvi</h1>
+<main>
+<section class="card" id="landing">
 
-  <p>Bronlar, xonalar va mehmonlarni bitta kabinetda boshqaring.</p>
+  <span class="hero-label">STAYPILOT · HOSPITALITY MANAGEMENT</span>
 
-  <button type="button" onclick="document.getElementById('auth').scrollIntoView({behavior:'smooth'})">
-    Kirish / Ro‘yxatdan o‘tish
+  <h1>Mehmonxona biznesingizni bitta tizimda boshqaring</h1>
+
+  <p class="hero-description">
+    Mehmon uylari, hostel va mehmonxonalar uchun bronlar,
+    xonalar va mehmonlarni boshqarish platformasi.
+    Kundalik ishlaringizni tartibli va qulay boshqaring.
+  </p>
+
+  <button
+    type="button"
+    class="hero-button"
+    onclick="document.getElementById('auth').scrollIntoView({behavior:'smooth'})">
+    Boshlash — bepul ro‘yxatdan o‘tish
   </button>
 
-  <h2>Imkoniyatlar</h2>
+  <h2 class="features-title">StayPilot imkoniyatlari</h2>
 
-  <div class="item">
-    <strong>Bronlar</strong>
-    <p>Bronlarni yarating va ularning ro‘yxatini kuzating.</p>
+  <div class="features-grid">
+
+    <div class="feature-card">
+      <h3>Bronlarni boshqarish</h3>
+      <p>Mehmonlar, kelish va ketish sanalari hamda bron ma’lumotlarini bir joyda saqlang.</p>
+    </div>
+
+    <div class="feature-card">
+      <h3>Xonalarni boshqarish</h3>
+      <p>Obyektlaringiz, xonalar va bir kechalik narxlarni boshqaring.</p>
+    </div>
+
+    <div class="feature-card">
+      <h3>Bir nechta obyekt</h3>
+      <p>Barcha mehmon uylari va mehmonxonalaringizni yagona kabinetda boshqaring.</p>
+    </div>
+
   </div>
 
-  <div class="item">
-    <strong>Xonalar</strong>
-    <p>Xonalar va bir kechalik narxlarni boshqaring.</p>
-  </div>
-
-  <div class="item">
-    <strong>Mehmon uylari</strong>
-    <p>Barcha obyektlaringizni bitta kabinetda saqlang.</p>
-  </div>
 </section>
+
 <div id="auth" class="card">
 <h3>StayPilot — Kirish</h3>
 <form id="authForm">
