@@ -185,9 +185,91 @@ a{color:inherit;text-decoration:none}
  .auth-card{padding:23px 18px}
 }
 @media(min-width:701px) and (max-width:1050px){.data-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* Shared accessibility and appearance controls */
+html{font-size:calc(16px * var(--font-scale,1))}
+body{font-size:1rem}
+body :is(p,a,button,label,input,select,textarea,li,.item,.user-chip){font-size:calc(1em * var(--font-scale,1))}
+body :is(h1,h2,h3){font-size:calc(1em * var(--font-scale,1))}
+.preference-controls{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.preference-btn{min-width:34px;height:36px;padding:0 7px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#344054;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.preference-btn:hover{border-color:#9aace0;background:#f4f7ff}
+.theme-toggle{font-size:16px;min-width:36px}
+.mobile-preferences{display:none}
+.app-topbar-actions{display:flex;align-items:center;gap:9px;min-width:0}
+.app-language-select{width:142px}
+/* Dark appearance applies consistently to landing, authentication and workspace. */
+html[data-theme="dark"] body{background:#0d1424;color:#e7ecf5}
+html[data-theme="dark"] #app{background:#0d1424}
+html[data-theme="dark"] .site-header{background:rgba(15,24,42,.96);border-color:#293650}
+html[data-theme="dark"] .brand,html[data-theme="dark"] .hero h1,html[data-theme="dark"] .section-head h2,html[data-theme="dark"] .workflow-copy h2,html[data-theme="dark"] .feature-card h3,html[data-theme="dark"] .pricing-note h3,html[data-theme="dark"] .auth-card h2,html[data-theme="dark"] .app-topbar h1,html[data-theme="dark"] .welcome-row h2{color:#edf2ff}
+html[data-theme="dark"] .hero{background:radial-gradient(ellipse at 80% 25%,#1b2b4c 0,rgba(27,43,76,0) 42%),linear-gradient(180deg,#0d1424 0%,#111b2e 100%)}
+html[data-theme="dark"] .section-soft,html[data-theme="dark"] .auth-section{background:#111b2e}
+html[data-theme="dark"] .feature-card,html[data-theme="dark"] .workflow-panel,html[data-theme="dark"] .pricing-note,html[data-theme="dark"] .auth-card,html[data-theme="dark"] .dashboard-window,html[data-theme="dark"] .mock-content,html[data-theme="dark"] .mock-calendar,html[data-theme="dark"] .mock-stat,html[data-theme="dark"] .app-topbar,html[data-theme="dark"] .data-card{background:#17243a;border-color:#2a3a56;color:#e7ecf5}
+html[data-theme="dark"] .feature-card p,html[data-theme="dark"] .section-head p,html[data-theme="dark"] .workflow-copy p,html[data-theme="dark"] .hero-copy,html[data-theme="dark"] .auth-subtitle,html[data-theme="dark"] .workflow-item,html[data-theme="dark"] .pricing-note p,html[data-theme="dark"] .welcome-row p{color:#b4c0d5}
+html[data-theme="dark"] .field input,html[data-theme="dark"] .data-card input,html[data-theme="dark"] .data-card select,html[data-theme="dark"] .language-select,html[data-theme="dark"] .preference-btn{background:#101a2d;color:#e7ecf5;border-color:#344663}
+html[data-theme="dark"] .field label,html[data-theme="dark"] .data-card label,html[data-theme="dark"] .item{color:#c3cde0}
+html[data-theme="dark"] .btn-outline{background:#17243a;color:#e7ecf5;border-color:#40516e}
+html[data-theme="dark"] .auth-tabs{background:#101a2d}
+html[data-theme="dark"] .auth-tab{color:#bdc9dc}
+html[data-theme="dark"] .auth-tab.active{background:#263653;color:#fff}
+html[data-theme="dark"] .mock-heading strong,html[data-theme="dark"] .mock-stat b,html[data-theme="dark"] .panel-head b{color:#e7ecf5}
+html[data-theme="dark"] .mock-calendar,html[data-theme="dark"] .mock-stat{border-color:#2d3d59}
+html[data-theme="dark"] .panel-row,html[data-theme="dark"] .item{border-color:#2b3b56}
+html[data-theme="dark"] .user-chip{background:#101a2d;color:#d7e0ef;border-color:#344663}
+html[data-theme="dark"] .site-footer{color:#9eacc3}
+html[data-theme="dark"] .mobile-preferences .language-select{background:#101a2d;color:#e7ecf5}
+@media(max-width:1100px){
+ .mobile-preferences{display:flex;align-items:center;gap:7px;padding:14px 0 4px;border-top:1px solid var(--line);margin-top:7px}
+ .mobile-preferences .language-select{width:155px}
+ html[data-theme="dark"] .nav-links{background:#142139;border-color:#2b3b56}
+}
+@media(max-width:700px){
+ .header-preferences,.header-font-controls{display:none}
+ .app-topbar{height:auto;min-height:62px;padding:10px 12px;align-items:flex-start;gap:8px;flex-direction:column}
+ .app-topbar-actions{width:100%;flex-wrap:wrap;gap:7px}
+ .app-topbar-actions .user-chip{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .app-language-select{width:125px}
+ .app-topbar-actions #logout{padding:9px 12px}
+}
+@media(min-width:701px) and (max-width:1100px){.app-topbar{padding:0 18px}.app-topbar-actions{gap:6px}.app-language-select{width:130px}}
+
+
+.language-picker{position:relative;width:145px;flex:0 0 auto;color:#344054;font-size:13px;z-index:30}
+.language-trigger{width:100%;min-height:39px;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;text-align:left;font-weight:600}
+.language-trigger img,.language-option img{width:22px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px #00000012;flex:0 0 auto}
+.language-current-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.language-chevron{margin-left:auto;color:#667085}
+.language-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:280px;overflow:auto;padding:5px;background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #101b3526}
+.language-menu[hidden]{display:none}
+.language-option{width:100%;display:flex;align-items:center;gap:9px;padding:9px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;font-size:13px}
+.language-option:hover,.language-option[aria-selected="true"]{background:var(--bg)}
+html[data-theme="dark"] .language-trigger{background:#101a2d;color:#e7ecf5;border-color:#344663}
+html[data-theme="dark"] .language-menu{background:#101a2d;border-color:#344663}
+html[data-theme="dark"] .language-option{color:#e7ecf5}
+@media(max-width:1100px){.language-picker-desktop{width:140px}}
+@media(max-width:700px){.language-picker-desktop{width:clamp(100px,31vw,130px)}.language-picker-mobile{width:155px}}
+@media(min-width:701px) and (max-width:1100px){.language-picker-app{width:130px}}
+@media(max-width:700px){.language-picker-app{width:125px}}
+
+
+/* Subtle New Year atmosphere: decorative only, never blocks interaction. */
+#staypilot-snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:15;contain:layout paint}
+.staypilot-snowflake{position:absolute;top:-32px;left:var(--snow-left);color:#8db9e8;opacity:var(--snow-opacity);font-size:var(--snow-size);line-height:1;user-select:none;text-shadow:0 1px 3px #fff9;animation:staypilot-snow-fall var(--snow-duration) linear var(--snow-delay) infinite}
+@keyframes staypilot-snow-fall{0%{transform:translate3d(0,-3vh,0) rotate(0deg)}50%{transform:translate3d(var(--snow-drift),52vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--snow-drift) * -.45),108vh,0) rotate(360deg)}}
+.staypilot-holiday-friends{position:fixed;z-index:16;bottom:9px;display:flex;align-items:center;gap:3px;pointer-events:none;user-select:none;filter:drop-shadow(0 2px 3px #1b35552b);opacity:.9}
+.staypilot-holiday-friends.left{left:12px;font-size:27px}
+.staypilot-holiday-friends.right{right:12px;font-size:25px}
+.staypilot-holiday-friends .snow-maiden{font-size:.9em}
+@media(max-width:700px){.staypilot-holiday-friends.left{left:5px;font-size:21px}.staypilot-holiday-friends.right{right:5px;font-size:20px}.staypilot-snowflake{opacity:calc(var(--snow-opacity) * .8)}}
+@media(prefers-reduced-motion:reduce){.staypilot-snowflake{animation:none;top:var(--snow-static-top);opacity:.28}.staypilot-holiday-friends{opacity:.72}}
+
 </style>
 </head>
 <body>
+<div id="staypilot-snow-layer" aria-hidden="true"></div>
+<div class="staypilot-holiday-friends left" aria-hidden="true"><span>🎅🏻</span></div>
+<div class="staypilot-holiday-friends right" aria-hidden="true"><span class="snow-maiden">👸🏻❄️</span></div>
 <header class="site-header" id="siteHeader">
   <div class="container nav">
     <a class="brand" href="#home" aria-label="StayPilot home">
@@ -195,23 +277,35 @@ a{color:inherit;text-decoration:none}
       <span>StayPilot</span>
     </a>
     <nav class="nav-links" id="navLinks">
+      <div class="preference-controls header-font-controls" aria-label="Text size">
+        <button class="preference-btn font-down" type="button" data-font="down" aria-label="Decrease text size" title="Decrease text size">A−</button>
+        <button class="preference-btn font-up" type="button" data-font="up" aria-label="Increase text size" title="Increase text size">A+</button>
+      </div>
       <a href="#features" data-i18n="navFeatures">Imkoniyatlar</a>
       <a href="#pricing" data-i18n="navPricing">Narxlar</a>
       <a href="#help" data-i18n="navHelp">Yordam</a>
+      <div class="mobile-preferences preference-controls" aria-label="Display preferences">
+        <button class="preference-btn font-down" type="button" data-font="down" aria-label="Decrease text size" title="Decrease text size">A−</button>
+        <button class="preference-btn font-up" type="button" data-font="up" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button class="preference-btn theme-toggle" type="button" aria-label="Change colour theme" title="Change colour theme" data-theme-toggle>☀️</button>
+        <div class="language-picker language-picker-mobile" data-language-picker>
+      <button type="button" class="language-trigger" aria-haspopup="listbox" aria-expanded="false"><img class="language-current-flag" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjMzIiBmaWxsPSIjMWViNWU1Ii8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjY3IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzMiIGZpbGw9IiMxZWI1ZTUiLz48cGF0aCBkPSJNMCAxMi42SDYwTTAgMjcuNEg2MCIgc3Ryb2tlPSIjY2UxMTI2IiBzdHJva2Utd2lkdGg9IjEuMSIvPjxjaXJjbGUgY3g9IjEwIiBjeT0iNi42IiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSI1LjQiIHI9IjMuNSIgZmlsbD0iIzFlYjVlNSIvPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik0yMiAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yOCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0zNCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yMiA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48cGF0aCBkPSJNMjggOGwuOCAxLjcgMS44LjItMS4zIDEuMi40IDEuOC0xLjctLjktMS42LjkuMy0xLjgtMS4zLTEuMiAxLjgtLjJ6Ii8+PHBhdGggZD0iTTM0IDhsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik00MCA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48L2c+PC9zdmc+" alt=""><span class="language-current-label">O‘zbekcha</span><span class="language-chevron" aria-hidden="true">▾</span></button>
+      <div class="language-menu" role="listbox" hidden><button type="button" class="language-option" data-language="uz" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjMzIiBmaWxsPSIjMWViNWU1Ii8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjY3IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzMiIGZpbGw9IiMxZWI1ZTUiLz48cGF0aCBkPSJNMCAxMi42SDYwTTAgMjcuNEg2MCIgc3Ryb2tlPSIjY2UxMTI2IiBzdHJva2Utd2lkdGg9IjEuMSIvPjxjaXJjbGUgY3g9IjEwIiBjeT0iNi42IiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSI1LjQiIHI9IjMuNSIgZmlsbD0iIzFlYjVlNSIvPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik0yMiAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yOCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0zNCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yMiA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48cGF0aCBkPSJNMjggOGwuOCAxLjcgMS44LjItMS4zIDEuMi40IDEuOC0xLjctLjktMS42LjkuMy0xLjgtMS4zLTEuMiAxLjgtLjJ6Ii8+PHBhdGggZD0iTTM0IDhsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik00MCA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48L2c+PC9zdmc+" alt="" loading="lazy"><span>O‘zbekcha</span></button><button type="button" class="language-option" data-language="uz-Cyrl" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjMzIiBmaWxsPSIjMWViNWU1Ii8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjY3IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzMiIGZpbGw9IiMxZWI1ZTUiLz48cGF0aCBkPSJNMCAxMi42SDYwTTAgMjcuNEg2MCIgc3Ryb2tlPSIjY2UxMTI2IiBzdHJva2Utd2lkdGg9IjEuMSIvPjxjaXJjbGUgY3g9IjEwIiBjeT0iNi42IiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSI1LjQiIHI9IjMuNSIgZmlsbD0iIzFlYjVlNSIvPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik0yMiAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yOCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0zNCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yMiA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48cGF0aCBkPSJNMjggOGwuOCAxLjcgMS44LjItMS4zIDEuMi40IDEuOC0xLjctLjktMS42LjkuMy0xLjgtMS4zLTEuMiAxLjgtLjJ6Ii8+PHBhdGggZD0iTTM0IDhsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik00MCA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48L2c+PC9zdmc+" alt="" loading="lazy"><span>Ўзбекча</span></button><button type="button" class="language-option" data-language="ru" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjM0IiBmaWxsPSIjZmZmIi8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iIzAwMzlhNiIvPjxyZWN0IHk9IjI2LjY2IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzQiIGZpbGw9IiNkNTJiMWUiLz48L3N2Zz4=" alt="" loading="lazy"><span>Русский</span></button><button type="button" class="language-option" data-language="en" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDEyMTY5Ii8+PHBhdGggZD0iTTAgMEw2MCA0ME02MCAwTDAgNDAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI5Ii8+PHBhdGggZD0iTTAgMEw2MCA0ME02MCAwTDAgNDAiIHN0cm9rZT0iI2M4MTAyZSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHBhdGggZD0iTTMwIDBWNDBNMCAyMEg2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjE0Ii8+PHBhdGggZD0iTTMwIDBWNDBNMCAyMEg2MCIgc3Ryb2tlPSIjYzgxMDJlIiBzdHJva2Utd2lkdGg9IjgiLz48L3N2Zz4=" alt="" loading="lazy"><span>English</span></button><button type="button" class="language-option" data-language="tr" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZTMwYTE3Ii8+PGNpcmNsZSBjeD0iMjMiIGN5PSIyMCIgcj0iMTAiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIyNiIgY3k9IjE4IiByPSI4IiBmaWxsPSIjZTMwYTE3Ii8+PHBhdGggZD0iTTM3IDEybDIuNCA1LjEgNS42LjctNC4xIDMuOCAxLjEgNS41LTUtMi44LTUgMi44IDEuMS01LjUtNC4xLTMuOCA1LjYtLjd6IiBmaWxsPSIjZmZmIi8+PC9zdmc+" alt="" loading="lazy"><span>Türkçe</span></button><button type="button" class="language-option" data-language="ja" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIyMCIgcj0iMTEiIGZpbGw9IiNiYzAwMmQiLz48L3N2Zz4=" alt="" loading="lazy"><span>日本語</span></button></div>
+    </div>
+      </div>
       <div class="mobile-nav-auth" style="display:none">
         <a class="btn btn-outline" href="#auth" data-auth-mode="login" data-i18n="login">Kirish</a>
         <a class="btn btn-primary" href="#auth" data-auth-mode="signup" data-i18n="signup">Ro‘yxatdan o‘tish</a>
       </div>
     </nav>
     <div class="nav-actions">
-      <select class="language-select" id="languageSelect" aria-label="Language">
-        <option value="uz">O‘zbekcha</option>
-        <option value="uz-Cyrl">Ўзбекча</option>
-        <option value="ru">Русский</option>
-        <option value="en">English</option>
-        <option value="tr">Türkçe</option>
-        <option value="ja">日本語</option>
-      </select>
+      <div class="preference-controls header-preferences" aria-label="Colour theme">
+        <button class="preference-btn theme-toggle" type="button" aria-label="Change colour theme" title="Change colour theme" data-theme-toggle>☀️</button>
+      </div>
+      <div class="language-picker language-picker-desktop" data-language-picker>
+      <button type="button" class="language-trigger" aria-haspopup="listbox" aria-expanded="false"><img class="language-current-flag" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjMzIiBmaWxsPSIjMWViNWU1Ii8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjY3IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzMiIGZpbGw9IiMxZWI1ZTUiLz48cGF0aCBkPSJNMCAxMi42SDYwTTAgMjcuNEg2MCIgc3Ryb2tlPSIjY2UxMTI2IiBzdHJva2Utd2lkdGg9IjEuMSIvPjxjaXJjbGUgY3g9IjEwIiBjeT0iNi42IiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSI1LjQiIHI9IjMuNSIgZmlsbD0iIzFlYjVlNSIvPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik0yMiAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yOCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0zNCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yMiA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48cGF0aCBkPSJNMjggOGwuOCAxLjcgMS44LjItMS4zIDEuMi40IDEuOC0xLjctLjktMS42LjkuMy0xLjgtMS4zLTEuMiAxLjgtLjJ6Ii8+PHBhdGggZD0iTTM0IDhsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik00MCA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48L2c+PC9zdmc+" alt=""><span class="language-current-label">O‘zbekcha</span><span class="language-chevron" aria-hidden="true">▾</span></button>
+      <div class="language-menu" role="listbox" hidden><button type="button" class="language-option" data-language="uz" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjMzIiBmaWxsPSIjMWViNWU1Ii8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjY3IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzMiIGZpbGw9IiMxZWI1ZTUiLz48cGF0aCBkPSJNMCAxMi42SDYwTTAgMjcuNEg2MCIgc3Ryb2tlPSIjY2UxMTI2IiBzdHJva2Utd2lkdGg9IjEuMSIvPjxjaXJjbGUgY3g9IjEwIiBjeT0iNi42IiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSI1LjQiIHI9IjMuNSIgZmlsbD0iIzFlYjVlNSIvPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik0yMiAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yOCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0zNCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yMiA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48cGF0aCBkPSJNMjggOGwuOCAxLjcgMS44LjItMS4zIDEuMi40IDEuOC0xLjctLjktMS42LjkuMy0xLjgtMS4zLTEuMiAxLjgtLjJ6Ii8+PHBhdGggZD0iTTM0IDhsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik00MCA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48L2c+PC9zdmc+" alt="" loading="lazy"><span>O‘zbekcha</span></button><button type="button" class="language-option" data-language="uz-Cyrl" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjMzIiBmaWxsPSIjMWViNWU1Ii8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjY3IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzMiIGZpbGw9IiMxZWI1ZTUiLz48cGF0aCBkPSJNMCAxMi42SDYwTTAgMjcuNEg2MCIgc3Ryb2tlPSIjY2UxMTI2IiBzdHJva2Utd2lkdGg9IjEuMSIvPjxjaXJjbGUgY3g9IjEwIiBjeT0iNi42IiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSI1LjQiIHI9IjMuNSIgZmlsbD0iIzFlYjVlNSIvPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik0yMiAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yOCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0zNCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yMiA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48cGF0aCBkPSJNMjggOGwuOCAxLjcgMS44LjItMS4zIDEuMi40IDEuOC0xLjctLjktMS42LjkuMy0xLjgtMS4zLTEuMiAxLjgtLjJ6Ii8+PHBhdGggZD0iTTM0IDhsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik00MCA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48L2c+PC9zdmc+" alt="" loading="lazy"><span>Ўзбекча</span></button><button type="button" class="language-option" data-language="ru" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjM0IiBmaWxsPSIjZmZmIi8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iIzAwMzlhNiIvPjxyZWN0IHk9IjI2LjY2IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzQiIGZpbGw9IiNkNTJiMWUiLz48L3N2Zz4=" alt="" loading="lazy"><span>Русский</span></button><button type="button" class="language-option" data-language="en" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDEyMTY5Ii8+PHBhdGggZD0iTTAgMEw2MCA0ME02MCAwTDAgNDAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI5Ii8+PHBhdGggZD0iTTAgMEw2MCA0ME02MCAwTDAgNDAiIHN0cm9rZT0iI2M4MTAyZSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHBhdGggZD0iTTMwIDBWNDBNMCAyMEg2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjE0Ii8+PHBhdGggZD0iTTMwIDBWNDBNMCAyMEg2MCIgc3Ryb2tlPSIjYzgxMDJlIiBzdHJva2Utd2lkdGg9IjgiLz48L3N2Zz4=" alt="" loading="lazy"><span>English</span></button><button type="button" class="language-option" data-language="tr" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZTMwYTE3Ii8+PGNpcmNsZSBjeD0iMjMiIGN5PSIyMCIgcj0iMTAiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIyNiIgY3k9IjE4IiByPSI4IiBmaWxsPSIjZTMwYTE3Ii8+PHBhdGggZD0iTTM3IDEybDIuNCA1LjEgNS42LjctNC4xIDMuOCAxLjEgNS41LTUtMi44LTUgMi44IDEuMS01LjUtNC4xLTMuOCA1LjYtLjd6IiBmaWxsPSIjZmZmIi8+PC9zdmc+" alt="" loading="lazy"><span>Türkçe</span></button><button type="button" class="language-option" data-language="ja" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIyMCIgcj0iMTEiIGZpbGw9IiNiYzAwMmQiLz48L3N2Zz4=" alt="" loading="lazy"><span>日本語</span></button></div>
+    </div>
       <a class="btn btn-outline" href="#auth" data-auth-mode="login" data-i18n="login">Kirish</a>
       <a class="btn btn-primary" href="#auth" data-auth-mode="signup" data-i18n="signup">Ro‘yxatdan o‘tish</a>
       <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false">☰</button>
@@ -383,7 +477,10 @@ a{color:inherit;text-decoration:none}
       <div class="sidebar-bottom">StayPilot<br><span data-i18n="workspaceCaption">Mehmondo‘stlik boshqaruvi</span></div>
     </aside>
     <div class="app-main">
-      <div class="app-topbar"><h1 data-i18n="dashboard">Boshqaruv paneli</h1><div style="display:flex;align-items:center;gap:10px"><span class="user-chip" id="userEmail"></span><button class="btn btn-outline" id="logout" type="button" data-i18n="logout">Chiqish</button></div></div>
+      <div class="app-topbar"><h1 data-i18n="dashboard">Boshqaruv paneli</h1><div class="app-topbar-actions"><div class="preference-controls" aria-label="Display preferences"><button class="preference-btn font-down" type="button" data-font="down" aria-label="Decrease text size" title="Decrease text size">A−</button><button class="preference-btn font-up" type="button" data-font="up" aria-label="Increase text size" title="Increase text size">A+</button><button class="preference-btn theme-toggle" type="button" aria-label="Change colour theme" title="Change colour theme" data-theme-toggle>☀️</button></div><div class="language-picker language-picker-app" data-language-picker>
+      <button type="button" class="language-trigger" aria-haspopup="listbox" aria-expanded="false"><img class="language-current-flag" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjMzIiBmaWxsPSIjMWViNWU1Ii8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjY3IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzMiIGZpbGw9IiMxZWI1ZTUiLz48cGF0aCBkPSJNMCAxMi42SDYwTTAgMjcuNEg2MCIgc3Ryb2tlPSIjY2UxMTI2IiBzdHJva2Utd2lkdGg9IjEuMSIvPjxjaXJjbGUgY3g9IjEwIiBjeT0iNi42IiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSI1LjQiIHI9IjMuNSIgZmlsbD0iIzFlYjVlNSIvPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik0yMiAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yOCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0zNCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yMiA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48cGF0aCBkPSJNMjggOGwuOCAxLjcgMS44LjItMS4zIDEuMi40IDEuOC0xLjctLjktMS42LjkuMy0xLjgtMS4zLTEuMiAxLjgtLjJ6Ii8+PHBhdGggZD0iTTM0IDhsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik00MCA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48L2c+PC9zdmc+" alt=""><span class="language-current-label">O‘zbekcha</span><span class="language-chevron" aria-hidden="true">▾</span></button>
+      <div class="language-menu" role="listbox" hidden><button type="button" class="language-option" data-language="uz" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjMzIiBmaWxsPSIjMWViNWU1Ii8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjY3IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzMiIGZpbGw9IiMxZWI1ZTUiLz48cGF0aCBkPSJNMCAxMi42SDYwTTAgMjcuNEg2MCIgc3Ryb2tlPSIjY2UxMTI2IiBzdHJva2Utd2lkdGg9IjEuMSIvPjxjaXJjbGUgY3g9IjEwIiBjeT0iNi42IiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSI1LjQiIHI9IjMuNSIgZmlsbD0iIzFlYjVlNSIvPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik0yMiAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yOCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0zNCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yMiA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48cGF0aCBkPSJNMjggOGwuOCAxLjcgMS44LjItMS4zIDEuMi40IDEuOC0xLjctLjktMS42LjkuMy0xLjgtMS4zLTEuMiAxLjgtLjJ6Ii8+PHBhdGggZD0iTTM0IDhsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik00MCA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48L2c+PC9zdmc+" alt="" loading="lazy"><span>O‘zbekcha</span></button><button type="button" class="language-option" data-language="uz-Cyrl" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjMzIiBmaWxsPSIjMWViNWU1Ii8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjY3IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzMiIGZpbGw9IiMxZWI1ZTUiLz48cGF0aCBkPSJNMCAxMi42SDYwTTAgMjcuNEg2MCIgc3Ryb2tlPSIjY2UxMTI2IiBzdHJva2Utd2lkdGg9IjEuMSIvPjxjaXJjbGUgY3g9IjEwIiBjeT0iNi42IiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSI1LjQiIHI9IjMuNSIgZmlsbD0iIzFlYjVlNSIvPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik0yMiAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yOCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0zNCAyLjJsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik0yMiA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48cGF0aCBkPSJNMjggOGwuOCAxLjcgMS44LjItMS4zIDEuMi40IDEuOC0xLjctLjktMS42LjkuMy0xLjgtMS4zLTEuMiAxLjgtLjJ6Ii8+PHBhdGggZD0iTTM0IDhsLjggMS43IDEuOC4yLTEuMyAxLjIuNCAxLjgtMS43LS45LTEuNi45LjMtMS44LTEuMy0xLjIgMS44LS4yeiIvPjxwYXRoIGQ9Ik00MCA4bC44IDEuNyAxLjguMi0xLjMgMS4yLjQgMS44LTEuNy0uOS0xLjYuOS4zLTEuOC0xLjMtMS4yIDEuOC0uMnoiLz48L2c+PC9zdmc+" alt="" loading="lazy"><span>Ўзбекча</span></button><button type="button" class="language-option" data-language="ru" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjM0IiBmaWxsPSIjZmZmIi8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iIzAwMzlhNiIvPjxyZWN0IHk9IjI2LjY2IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzQiIGZpbGw9IiNkNTJiMWUiLz48L3N2Zz4=" alt="" loading="lazy"><span>Русский</span></button><button type="button" class="language-option" data-language="en" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDEyMTY5Ii8+PHBhdGggZD0iTTAgMEw2MCA0ME02MCAwTDAgNDAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI5Ii8+PHBhdGggZD0iTTAgMEw2MCA0ME02MCAwTDAgNDAiIHN0cm9rZT0iI2M4MTAyZSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHBhdGggZD0iTTMwIDBWNDBNMCAyMEg2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjE0Ii8+PHBhdGggZD0iTTMwIDBWNDBNMCAyMEg2MCIgc3Ryb2tlPSIjYzgxMDJlIiBzdHJva2Utd2lkdGg9IjgiLz48L3N2Zz4=" alt="" loading="lazy"><span>English</span></button><button type="button" class="language-option" data-language="tr" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZTMwYTE3Ii8+PGNpcmNsZSBjeD0iMjMiIGN5PSIyMCIgcj0iMTAiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIyNiIgY3k9IjE4IiByPSI4IiBmaWxsPSIjZTMwYTE3Ii8+PHBhdGggZD0iTTM3IDEybDIuNCA1LjEgNS42LjctNC4xIDMuOCAxLjEgNS41LTUtMi44LTUgMi44IDEuMS01LjUtNC4xLTMuOCA1LjYtLjd6IiBmaWxsPSIjZmZmIi8+PC9zdmc+" alt="" loading="lazy"><span>Türkçe</span></button><button type="button" class="language-option" data-language="ja" role="option"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIyMCIgcj0iMTEiIGZpbGw9IiNiYzAwMmQiLz48L3N2Zz4=" alt="" loading="lazy"><span>日本語</span></button></div>
+    </div><span class="user-chip" id="userEmail"></span><button class="btn btn-outline" id="logout" type="button" data-i18n="logout">Chiqish</button></div></div>
       <div class="app-content" id="dashboard">
         <div class="welcome-row"><div><h2 data-i18n="welcome">Xush kelibsiz!</h2><p data-i18n="workspaceIntro">Mehmonxona faoliyatingizni shu yerdan boshqaring.</p></div></div>
         <div class="data-grid">
@@ -526,7 +623,15 @@ function applyLanguage(lang){
   document.documentElement.lang = currentLanguage;
   document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
   document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);});
-  $("languageSelect").value=currentLanguage;
+  document.querySelectorAll("[data-language-picker]").forEach(picker=>{
+    const selected=picker.querySelector(`[data-language="${currentLanguage}"]`) || picker.querySelector('[data-language="uz"]');
+    if(selected){
+      const img=selected.querySelector('img'), label=selected.querySelector('span');
+      picker.querySelector('.language-current-flag').src=img.src;
+      picker.querySelector('.language-current-label').textContent=label.textContent;
+      picker.querySelectorAll('.language-option').forEach(option=>option.setAttribute('aria-selected',String(option===selected)));
+    }
+  });
   $("authSubmit").textContent=t(currentMode);
   $("loginTab").classList.toggle("active",currentMode==="login");
   $("signupTab").classList.toggle("active",currentMode==="signup");
@@ -549,7 +654,25 @@ document.querySelectorAll("[data-auth-mode]").forEach(el=>{
 document.querySelectorAll("[data-mode]").forEach(el=>{
   el.addEventListener("click",()=>setAuthMode(el.dataset.mode));
 });
-$("languageSelect").addEventListener("change",e=>applyLanguage(e.target.value));
+document.querySelectorAll("[data-language-picker]").forEach(picker=>{
+  const trigger=picker.querySelector('.language-trigger'), menu=picker.querySelector('.language-menu');
+  trigger.addEventListener('click',()=>{const open=trigger.getAttribute('aria-expanded')==='true';document.querySelectorAll('[data-language-picker] .language-menu').forEach(m=>m.hidden=true);document.querySelectorAll('[data-language-picker] .language-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));menu.hidden=open;trigger.setAttribute('aria-expanded',String(!open));});
+  picker.querySelectorAll('[data-language]').forEach(option=>option.addEventListener('click',()=>{applyLanguage(option.dataset.language);menu.hidden=true;trigger.setAttribute('aria-expanded','false');}));
+});
+document.addEventListener('click',event=>{if(!event.target.closest('[data-language-picker]')){document.querySelectorAll('[data-language-picker] .language-menu').forEach(m=>m.hidden=true);document.querySelectorAll('[data-language-picker] .language-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){document.querySelectorAll('[data-language-picker] .language-menu').forEach(m=>m.hidden=true);document.querySelectorAll('[data-language-picker] .language-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));}});
+let fontScale=1;
+try{fontScale=Math.min(1.3,Math.max(1,Number(localStorage.getItem("staypilot-font-scale"))||1));}catch(e){}
+function applyFontScale(){document.documentElement.style.setProperty("--font-scale",String(fontScale));try{localStorage.setItem("staypilot-font-scale",String(fontScale));}catch(e){}}
+applyFontScale();
+document.querySelectorAll("[data-font]").forEach(button=>button.addEventListener("click",()=>{fontScale=Math.min(1.3,Math.max(0.9,fontScale+(button.dataset.font==="up"?0.1:-0.1)));fontScale=Math.round(fontScale*10)/10;applyFontScale();}));
+let themeMode="auto";
+try{themeMode=localStorage.getItem("staypilot-theme")||"auto";}catch(e){}
+const systemDark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)");
+function applyTheme(){const dark=themeMode==="dark"||(themeMode==="auto"&&systemDark&&systemDark.matches);document.documentElement.dataset.theme=dark?"dark":"light";document.querySelectorAll("[data-theme-toggle]").forEach(button=>{button.textContent=themeMode==="auto"?"◐":themeMode==="dark"?"🌙":"☀️";button.title=themeMode==="auto"?"Appearance: automatic":themeMode==="dark"?"Appearance: dark":"Appearance: light";button.setAttribute("aria-label",button.title);});try{localStorage.setItem("staypilot-theme",themeMode);}catch(e){}}
+document.querySelectorAll("[data-theme-toggle]").forEach(button=>button.addEventListener("click",()=>{themeMode=themeMode==="auto"?"dark":themeMode==="dark"?"light":"auto";applyTheme();}));
+if(systemDark){if(systemDark.addEventListener)systemDark.addEventListener("change",()=>{if(themeMode==="auto")applyTheme();});else if(systemDark.addListener)systemDark.addListener(()=>{if(themeMode==="auto")applyTheme();});}
+applyTheme();
 $("menuToggle").addEventListener("click",()=>{const open=$("navLinks").classList.toggle("open");$("menuToggle").setAttribute("aria-expanded",String(open));$("menuToggle").setAttribute("aria-label",open?"Close menu":"Open menu");$("menuToggle").textContent=open?"×":"☰";});
 document.querySelectorAll("#navLinks a").forEach(a=>a.addEventListener("click",()=>{$("navLinks").classList.remove("open");$("menuToggle").setAttribute("aria-expanded","false");$("menuToggle").setAttribute("aria-label","Open menu");$("menuToggle").textContent="☰";}));
 $("year").textContent=new Date().getFullYear();
@@ -693,5 +816,29 @@ $("bookingForm").addEventListener("submit",async e=>{
   if(data.session?.user){initialAuthHandled=true;await showApp(data.session.user);}
 })();
 </script>
+
+<script>
+// Lightweight seasonal snow overlay. It is decorative and respects reduced-motion settings.
+(()=>{
+  const layer=document.getElementById('staypilot-snow-layer');
+  if(!layer || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const symbols=['❄','❅','❆','·'];
+  const count=30;
+  for(let i=0;i<count;i++){
+    const flake=document.createElement('span');
+    flake.className='staypilot-snowflake';
+    flake.textContent=symbols[i%symbols.length];
+    const duration=11+Math.random()*13;
+    flake.style.setProperty('--snow-left',(Math.random()*100)+'%');
+    flake.style.setProperty('--snow-size',(9+Math.random()*13)+'px');
+    flake.style.setProperty('--snow-duration',duration+'s');
+    flake.style.setProperty('--snow-delay',(-Math.random()*duration)+'s');
+    flake.style.setProperty('--snow-opacity',(0.22+Math.random()*0.38).toFixed(2));
+    flake.style.setProperty('--snow-drift',(-28+Math.random()*56)+'px');
+    layer.appendChild(flake);
+  }
+})();
+</script>
+
 </body>
 </html>
