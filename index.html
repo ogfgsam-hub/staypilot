@@ -21,6 +21,8 @@ button,input,select{font:inherit}
 button{cursor:pointer}
 a{color:inherit;text-decoration:none}
 .container{width:min(1400px,calc(100% - 64px));margin-inline:auto}
+/* Keep the header logo and right-side actions comfortably inset from the screen edges. */
+.site-header>.container{width:min(1400px,calc(100% - 96px))}
 .site-header{height:76px;display:flex;align-items:center;border-bottom:1px solid rgba(231,235,242,.8);background:rgba(255,255,255,.94);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:clamp(14px,2vw,30px);min-width:0;width:100%}
 .brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;letter-spacing:-.7px;color:var(--navy);flex:0 0 auto;white-space:nowrap}
@@ -170,6 +172,7 @@ a{color:inherit;text-decoration:none}
 }
 @media(max-width:700px){
  .container{width:calc(100% - 32px);max-width:560px}
+ .site-header>.container{width:calc(100% - 32px)}
  .site-header{height:66px}.nav{gap:8px}.brand{font-size:19px;gap:8px}.brand-mark{width:33px;height:33px}.nav-actions{gap:7px}.language-select{width:clamp(92px,29vw,122px);font-size:12px;padding:9px 7px}.menu-toggle{width:40px;height:40px;flex-basis:40px}.nav-links{top:65px;left:0;right:0;padding:14px 20px 20px}.mobile-nav-auth{display:flex!important}
  .hero{padding:48px 0 58px}.hero-grid{grid-template-columns:1fr;gap:38px}.hero h1{font-size:42px;letter-spacing:-1.8px}
  .product-visual{margin:0 5px}.dashboard-window{transform:none}.mock-body{min-height:280px;grid-template-columns:82px 1fr}
