@@ -1007,9 +1007,12 @@ $("bookingForm").addEventListener("submit",async e=>{
         try{
           const {data,error}=await db.functions.invoke('staypilot-ai',{body:{message:clean,language:lang(),history:previous}});
           if(error)throw error;
-          if(!data||!data.success||typeof data.reply!=='string')throw new Error(data?.error||'Invalid AI response');
-          addMessage('assistant',data.reply);
-          history.push({role:'user',text:clean},{role:'model',text:data.reply});history=history.slice(-8);
+          const payload=typeof data==='string'?(()=>{try{return JSON.parse(data);}catch{return data;}})():data;
+          const replyText=payload?.reply??payload?.response??payload?.message??payload?.text??payload?.data?.reply??(typeof payload==='string'?payload:null);
+          if(!replyText||typeof replyText!=='string'||!replyText.trim())throw new Error(payload?.error||'Invalid AI response');
+          const cleanReply=replyText.trim();
+          addMessage('assistant',cleanReply);
+          history.push({role:'user',text:clean},{role:'model',text:cleanReply});history=history.slice(-8);
         }catch(err){console.error('StayPilot AI chat:',err);addMessage('assistant',copy[lang()].error);}
       }
     }finally{
