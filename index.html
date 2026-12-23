@@ -762,16 +762,257 @@ let bookings = [];
 function addOption(select,value,label){const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);}
 function renderEmpty(container,key){const el=document.createElement("div");el.className="empty-note";el.textContent=t(key);container.replaceChildren(el);}
 function populateRoomSelect(propertyId=""){const roomSelect=$("roomSelect");roomSelect.replaceChildren();addOption(roomSelect,"",t("chooseRoom"));rooms.filter(x=>!propertyId||x.property_id===propertyId).forEach(x=>{const property=properties.find(p=>p.id===x.property_id);addOption(roomSelect,x.id,(property?property.name+" / ":"")+x.name);});}
-function hasDateOverlap(roomId,start,end){return bookings.some(b=>b.room_id===roomId&&b.status!=="cancelled"&&b.check_in<end&&b.check_out>start);}
+function makeActionBtn(label, onClick, variant = "edit") {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn-sm btn-" + variant;
+  btn.textContent = label;
+  btn.addEventListener("click", onClick);
+  return btn;
+}
 
-function makeActionBtn(label,onClick,variant="edit"){const btn=document.createElement("button");btn.type="button";btn.className="btn-sm btn-"+variant;btn.textContent=label;btn.addEventListener("click",onClick);return btn;}
-function hasDateOverlap(roomId,start,end,ignoreBookingId=null){return bookings.some(b=>b.id!==ignoreBookingId&&b.room_id===roomId&&b.status!=="cancelled"&&b.check_in<end&&b.check_out>start);}
-async function deleteRecord(table,id,confirmText){if(!confirm(confirmText))return;const {error}=await db.from(table).delete().eq("id",id);if(error){setAppMessage(error.message||t("unknownError"));return;}await loadData();setAppMessage("O‘chirildi.",false);}
-async function editProperty(x){const name=prompt("Obyekt nomi:",x.name);if(name===null||!name.trim())return;const address=prompt("Manzil:",x.address||"");if(address===null)return;const {error}=await db.from("properties").update({name:name.trim(),address:address.trim()}).eq("id",x.id);if(error){setAppMessage(error.message||t("unknownError"));return;}await loadData();setAppMessage("Obyekt yangilandi.",false);}
-async function editRoom(x){const name=prompt("Xona nomi:",x.name);if(name===null||!name.trim())return;const roomType=prompt("Xona turi:",x.room_type);if(roomType===null||!roomType.trim())return;const priceRaw=prompt("Bir kechalik narx:",String(x.price_per_night));if(priceRaw===null)return;const price=Number(priceRaw);if(Number.isNaN(price)||price<0){setAppMessage("Narx noto‘g‘ri.");return;}const {error}=await db.from("rooms").update({name:name.trim(),room_type:roomType.trim(),price_per_night:price}).eq("id",x.id);if(error){setAppMessage(error.message||t("unknownError"));return;}await loadData();setAppMessage("Xona yangilandi.",false);}
-async function editBooking(x){const guestName=prompt("Mehmon ismi:",x.guest_name);if(guestName===null||!guestName.trim())return;const start=prompt("Kirish sanasi (YYYY-MM-DD):",x.check_in);if(start===null||!start.trim())return;const end=prompt("Chiqish sanasi (YYYY-MM-DD):",x.check_out);if(end===null||!end.trim())return;if(end<=start){setAppMessage(t("dateError"));return;}if(x.status!=="cancelled"&&hasDateOverlap(x.room_id,start,end,x.id)){setAppMessage("Tanlangan sanalarda bu xona allaqachon band.");return;}const priceRaw=prompt("Umumiy narx:",String(x.total_price));if(priceRaw===null)return;const totalPrice=Number(priceRaw);if(Number.isNaN(totalPrice)||totalPrice<0){setAppMessage("Narx noto‘g‘ri.");return;}const {error}=await db.from("bookings").update({guest_name:guestName.trim(),check_in:start.trim(),check_out:end.trim(),total_price:totalPrice}).eq("id",x.id);if(error){setAppMessage(error.message||t("unknownError"));return;}await loadData();setAppMessage("Bron yangilandi.",false);}
-async function cancelBooking(x){if(!confirm("Bronni bekor qilasizmi?"))return;const {error}=await db.from("bookings").update({status:"cancelled"}).eq("id",x.id);if(error){setAppMessage(error.message||t("unknownError"));return;}await loadData();setAppMessage("Bron bekor qilindi.",false);}
-async function loadData(){
+function hasDateOverlap(roomId, start, end, ignoreBookingId = null) {
+  return bookings.some(
+    (b) =>
+      b.id !== ignoreBookingId &&
+      b.room_id === roomId &&
+      b.status !== "cancelled" &&
+      b.check_in < end &&
+      b.check_out > start
+  );
+}
+
+async function deleteRecord(table, id, confirmText) {
+  if (!confirm(confirmText)) return;
+  const { error } = await db.from(table).delete().eq("id", id);
+  if (error) {
+    setAppMessage(error.message || t("unknownError"));
+    return;
+  }
+  await loadData();
+  setAppMessage("O‘chirildi.", false);
+}
+
+async function editProperty(x) {
+  const name = prompt("Obyekt nomi:", x.name);
+  if (name === null || !name.trim()) return;
+  const address = prompt("Manzil:", x.address || "");
+  if (address === null) return;
+  const { error } = await db
+    .from("properties")
+    .update({ name: name.trim(), address: address.trim() })
+    .eq("id", x.id);
+  if (error) {
+    setAppMessage(error.message || t("unknownError"));
+    return;
+  }
+  await loadData();
+  setAppMessage("Obyekt yangilandi.", false);
+}
+
+async function editRoom(x) {
+  const name = prompt("Xona nomi:", x.name);
+  if (name === null || !name.trim()) return;
+  const roomType = prompt("Xona turi:", x.room_type);
+  if (roomType === null || !roomType.trim()) return;
+  const priceRaw = prompt("Bir kechalik narx:", String(x.price_per_night));
+  if (priceRaw === null) return;
+  const price = Number(priceRaw);
+  if (Number.isNaN(price) || price < 0) {
+    setAppMessage("Narx noto‘g‘ri.");
+    return;
+  }
+  const { error } = await db
+    .from("rooms")
+    .update({
+      name: name.trim(),
+      room_type: roomType.trim(),
+      price_per_night: price,
+    })
+    .eq("id", x.id);
+  if (error) {
+    setAppMessage(error.message || t("unknownError"));
+    return;
+  }
+  await loadData();
+  setAppMessage("Xona yangilandi.", false);
+}
+
+async function editBooking(x) {
+  const guestName = prompt("Mehmon ismi:", x.guest_name);
+  if (guestName === null || !guestName.trim()) return;
+  const start = prompt("Kirish sanasi (YYYY-MM-DD):", x.check_in);
+  if (start === null || !start.trim()) return;
+  const end = prompt("Chiqish sanasi (YYYY-MM-DD):", x.check_out);
+  if (end === null || !end.trim()) return;
+  if (end <= start) {
+    setAppMessage(t("dateError"));
+    return;
+  }
+  if (x.status !== "cancelled" && hasDateOverlap(x.room_id, start, end, x.id)) {
+    setAppMessage("Tanlangan sanalarda bu xona allaqachon band.");
+    return;
+  }
+  const priceRaw = prompt("Umumiy narx:", String(x.total_price));
+  if (priceRaw === null) return;
+  const totalPrice = Number(priceRaw);
+  if (Number.isNaN(totalPrice) || totalPrice < 0) {
+    setAppMessage("Narx noto‘g‘ri.");
+    return;
+  }
+  const { error } = await db
+    .from("bookings")
+    .update({
+      guest_name: guestName.trim(),
+      check_in: start.trim(),
+      check_out: end.trim(),
+      total_price: totalPrice,
+    })
+    .eq("id", x.id);
+  if (error) {
+    setAppMessage(error.message || t("unknownError"));
+    return;
+  }
+  await loadData();
+  setAppMessage("Bron yangilandi.", false);
+}
+
+async function cancelBooking(x) {
+  if (!confirm("Bronni bekor qilasizmi?")) return;
+  const { error } = await db
+    .from("bookings")
+    .update({ status: "cancelled" })
+    .eq("id", x.id);
+  if (error) {
+    setAppMessage(error.message || t("unknownError"));
+    return;
+  }
+  await loadData();
+  setAppMessage("Bron bekor qilindi.", false);
+}
+
+async function loadData() {
+  if (loadingData) return;
+  loadingData = true;
+  try {
+    const previousPropertyId = $("propertySelect").value;
+    const [p, r, b] = await Promise.all([
+      db.from("properties").select("*").order("created_at", { ascending: false }),
+      db.from("rooms").select("*").order("created_at", { ascending: false }),
+      db.from("bookings").select("*").order("created_at", { ascending: false }),
+    ]);
+    if (p.error) throw p.error;
+    if (r.error) throw r.error;
+    if (b.error) throw b.error;
+
+    properties = p.data || [];
+    rooms = r.data || [];
+    bookings = b.data || [];
+
+    $("propertiesList").replaceChildren();
+    $("roomsList").replaceChildren();
+    $("bookingsList").replaceChildren();
+
+    properties.forEach((x) => {
+      const el = document.createElement("div");
+      el.className = "item";
+      const text = document.createElement("span");
+      text.className = "item-text";
+      text.textContent = x.name + " — " + (x.address || t("noAddress"));
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+      actions.append(
+        makeActionBtn("Tahrirlash", () => editProperty(x), "edit"),
+        makeActionBtn(
+          "O‘chirish",
+          () => deleteRecord("properties", x.id, "Obyektni o‘chirasizmi?"),
+          "danger"
+        )
+      );
+      el.append(text, actions);
+      $("propertiesList").append(el);
+    });
+
+    rooms.forEach((x) => {
+      const property = properties.find((p) => p.id === x.property_id);
+      const el = document.createElement("div");
+      el.className = "item";
+      const text = document.createElement("span");
+      text.className = "item-text";
+      text.textContent =
+        (property ? property.name + " / " : "") +
+        x.name +
+        " — " +
+        x.room_type +
+        " — " +
+        x.price_per_night;
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+      actions.append(
+        makeActionBtn("Tahrirlash", () => editRoom(x), "edit"),
+        makeActionBtn(
+          "O‘chirish",
+          () => deleteRecord("rooms", x.id, "Xonani o‘chirasizmi?"),
+          "danger"
+        )
+      );
+      el.append(text, actions);
+      $("roomsList").append(el);
+    });
+
+    bookings.forEach((x) => {
+      const room = rooms.find((y) => y.id === x.room_id);
+      const property = room ? properties.find((p) => p.id === room.property_id) : null;
+      const roomLabel = room ? (property ? property.name + " / " : "") + room.name : t("rooms");
+      const el = document.createElement("div");
+      el.className = "item";
+      const text = document.createElement("span");
+      text.className = "item-text";
+      text.textContent =
+        x.guest_name +
+        " — " +
+        roomLabel +
+        " — " +
+        x.check_in +
+        " / " +
+        x.check_out +
+        " — " +
+        x.total_price +
+        " — " +
+        x.status;
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+      actions.append(makeActionBtn("Tahrirlash", () => editBooking(x), "edit"));
+      if (x.status !== "cancelled") {
+        actions.append(makeActionBtn("Bekor qilish", () => cancelBooking(x), "warn"));
+      }
+      actions.append(
+        makeActionBtn(
+          "O‘chirish",
+          () => deleteRecord("bookings", x.id, "Bronni o‘chirasizmi?"),
+          "danger"
+        )
+      );
+      el.append(text, actions);
+      $("bookingsList").append(el);
+    });
+
+    const propertySelect = $("propertySelect");
+    propertySelect.replaceChildren();
+    addOption(propertySelect, "", t("chooseProperty"));
+    properties.forEach((x) => addOption(propertySelect, x.id, x.name));
+    if (previousPropertyId && properties.some((x) => String(x.id) === String(previousPropertyId))) {
+      propertySelect.value = previousPropertyId;
+    }
+    populateRoomSelect(propertySelect.value);
+
+    if (!properties.length) renderEmpty($("propertiesList"), "noProperties");
+    if (!rooms.length) renderEmpty($("roomsList"), "noRooms");
+    if (!bookings.length) renderEmpty($("bookingsList"), "noBookings");
+  } finally {
+    loadingData = false;
+  }
+}
   if(loadingData)return;loadingData=true;
   try{
     const previousPropertyId=$("propertySelect").value;
