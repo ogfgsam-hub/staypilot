@@ -718,6 +718,21 @@ function applyLanguage(lang){
   $("password").autocomplete=currentMode==="login"?"current-password":"new-password";
   try{localStorage.setItem("staypilot-language",currentLanguage);}catch(e){}
   if(typeof window.syncStayPilotChatPersona==="function"){window.syncStayPilotChatPersona(currentLanguage,null,null,false);}
+
+  const prevProp = $("propertySelect")?.value || "";
+  const prevRoom = $("roomSelect")?.value || "";
+  if (Array.isArray(properties) && $("propertySelect")) {
+    $("propertySelect").replaceChildren();
+    addOption($("propertySelect"), "", t("chooseProperty"));
+    properties.forEach(x => addOption($("propertySelect"), x.id, x.name));
+    if (prevProp && properties.some(x => String(x.id) === String(prevProp))) {
+      $("propertySelect").value = prevProp;
+    }
+    populateRoomSelect($("propertySelect").value);
+    if (prevRoom && Array.isArray(rooms) && rooms.some(x => String(x.id) === String(prevRoom))) {
+      $("roomSelect").value = prevRoom;
+    }
+  }
 }
 function setAuthMode(mode,scroll=false){
   currentMode=mode==="signup"?"signup":"login";
@@ -778,7 +793,7 @@ function makeActionBtn(label, onClick, variant = "edit") {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "btn-sm btn-" + variant;
-  btn.textContent = label;
+  btn.textContent = currentLanguage === "uz" ? toNewUzbek(label) : label;
   btn.addEventListener("click", onClick);
   return btn;
 }
