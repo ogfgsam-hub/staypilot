@@ -800,8 +800,8 @@ $("authForm").addEventListener("submit",async e=>{
   if(password.length<6){setMessage(t("passwordShort"));return;}
   $("authSubmit").disabled=true;$("authSubmit").textContent=t("loading");
   try{
-    if(currentMode==="login"){const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await showApp(data.user);}
-    else{const {data,error}=await db.auth.signUp({email,password});if(error)throw error;if(data.session){await showApp(data.user);}else{setMessage(t("confirmEmail"),false);$("authForm").reset();}}
+   if(currentMode==="login"){const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await showApp(data.user);}
+    else{const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://ogfgsam-hub.github.io/staypilot/"}});if(error)throw error;if(data.session){await showApp(data.user);}else{setMessage(t("confirmEmail"),false);$("authForm").reset();}}
   }catch(error){setMessage((currentMode==="login"?t("loginError"):t("signupError"))+(error.message||t("unknownError")));}
   finally{$("authSubmit").disabled=false;$("authSubmit").textContent=t(currentMode);}
 });
