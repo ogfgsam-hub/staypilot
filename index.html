@@ -1,3 +1,5 @@
+index.html
+100 %
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -164,7 +166,13 @@ a{color:inherit;text-decoration:none}
 .hidden{display:none!important}
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .item-actions{display:flex;gap:6px}
-.btn-sm{padding:4px 8px;font-size:12px;cursor:pointer}
+.btn-sm{padding:5px 10px;font-size:12px;line-height:1.2;border-radius:8px;border:1px solid transparent;font-weight:600;white-space:nowrap;cursor:pointer}
+.btn-edit{background:#eef2ff;color:#3154c8;border-color:#c7d2fe}
+.btn-edit:hover{background:#e0e7ff}
+.btn-warn{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.btn-warn:hover{background:#fde68a}
+.btn-danger{background:#fee2e2;color:#b42318;border-color:#fecaca}
+.btn-danger:hover{background:#fecaca}
 @media(max-width:1100px){
  .nav-links{display:none;position:absolute;top:calc(100% + 1px);left:0;right:0;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 18px 28px rgba(20,35,70,.10);padding:20px max(24px,calc((100vw - 900px)/2));flex-direction:column;align-items:stretch;gap:0;z-index:30}
  .nav-links.open{display:flex}.nav-links>a{padding:13px 0;border-bottom:1px solid #f0f2f6}
@@ -635,9 +643,15 @@ const SUPABASE_KEY = "sb_publishable_iti1U0XAK6ochF4cMuFsIg_X3JVSwDv";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 function toNewUzbek(text){
-  return text.replace(/([OoGg])[‘’ʻʼ`\u0027]/g,(_,c)=>({O:'Ö',o:'ö',G:'Ğ',g:'ğ'}[c]))
-    .replace(/([Ss])([Hh])/g,(_,c)=>c==='S'?'Ş':'ş')
-    .replace(/([Cc])([Hh])/g,(_,c)=>c==='C'?'Ç':'ç')
+  return String(text)
+    .replace(/O[‘’ʻʼ`\u0027]/g,'Ö')
+    .replace(/o[‘’ʻʼ`\u0027]/g,'ö')
+    .replace(/G[‘’ʻʼ`\u0027]/g,'Ğ')
+    .replace(/g[‘’ʻʼ`\u0027]/g,'ğ')
+    .replace(/Sh/g,'Ş')
+    .replace(/sh/g,'ş')
+    .replace(/Ch/g,'Ç')
+    .replace(/ch/g,'ç')
     .replace(/[‘’ʻ]/g,'ʼ');
 }
 function localizeUzbekCopy(object){
@@ -1013,54 +1027,6 @@ async function loadData() {
     loadingData = false;
   }
 }
-  if(loadingData)return;loadingData=true;
-  try{
-    const previousPropertyId=$("propertySelect").value;
-    const [p,r,b]=await Promise.all([
-      db.from("properties").select("*").order("created_at",{ascending:false}),
-      db.from("rooms").select("*").order("created_at",{ascending:false}),
-      db.from("bookings").select("*").order("created_at",{ascending:false})
-    ]);
-    if(p.error)throw p.error;if(r.error)throw r.error;if(b.error)throw b.error;
-    properties=p.data||[];rooms=r.data||[];bookings=b.data||[];
-    $("propertiesList").replaceChildren();$("roomsList").replaceChildren();$("bookingsList").replaceChildren();
-    properties.forEach(x=>{
-      const el=document.createElement("div");el.className="item";
-      const text=document.createElement("span");text.className="item-text";text.textContent=x.name+" — "+(x.address||t("noAddress"));
-      const actions=document.createElement("div");actions.className="item-actions";
-      actions.append(makeActionBtn("Tahrirlash",()=>editProperty(x),"edit"),makeActionBtn("O‘chirish",()=>deleteRecord("properties",x.id,"Obyektni o‘chirasizmi?"),"danger"));
-      el.append(text,actions);$("propertiesList").append(el);
-    });
-    rooms.forEach(x=>{
-      const property=properties.find(p=>p.id===x.property_id);
-      const el=document.createElement("div");el.className="item";
-      const text=document.createElement("span");text.className="item-text";text.textContent=(property?property.name+" / ":"")+x.name+" — "+x.room_type+" — "+x.price_per_night;
-      const actions=document.createElement("div");actions.className="item-actions";
-      actions.append(makeActionBtn("Tahrirlash",()=>editRoom(x),"edit"),makeActionBtn("O‘chirish",()=>deleteRecord("rooms",x.id,"Xonani o‘chirasizmi?"),"danger"));
-      el.append(text,actions);$("roomsList").append(el);
-    });
-    bookings.forEach(x=>{
-      const room=rooms.find(y=>y.id===x.room_id);
-      const property=room?properties.find(p=>p.id===room.property_id):null;
-      const roomLabel=room?(property?property.name+" / ":"")+room.name:t("rooms");
-      const el=document.createElement("div");el.className="item";
-      const text=document.createElement("span");text.className="item-text";text.textContent=x.guest_name+" — "+roomLabel+" — "+x.check_in+" / "+x.check_out+" — "+x.total_price+" — "+x.status;
-      const actions=document.createElement("div");actions.className="item-actions";
-      actions.append(makeActionBtn("Tahrirlash",()=>editBooking(x),"edit"));
-      if(x.status!=="cancelled"){actions.append(makeActionBtn("Bekor qilish",()=>cancelBooking(x),"warn"));}
-      actions.append(makeActionBtn("O‘chirish",()=>deleteRecord("bookings",x.id,"Bronni o‘chirasizmi?"),"danger"));
-      el.append(text,actions);$("bookingsList").append(el);
-    });
-    const propertySelect=$("propertySelect");
-    propertySelect.replaceChildren();addOption(propertySelect,"",t("chooseProperty"));
-    properties.forEach(x=>addOption(propertySelect,x.id,x.name));
-    if(previousPropertyId&&properties.some(x=>String(x.id)===String(previousPropertyId))){propertySelect.value=previousPropertyId;}
-    populateRoomSelect(propertySelect.value);
-    if(!properties.length)renderEmpty($("propertiesList"),"noProperties");
-    if(!rooms.length)renderEmpty($("roomsList"),"noRooms");
-    if(!bookings.length)renderEmpty($("bookingsList"),"noBookings");
-  }finally{loadingData=false;}
-}
 $("propertySelect").addEventListener("change",()=>{populateRoomSelect($("propertySelect").value);});
 
 async function showApp(user){
@@ -1305,3 +1271,4 @@ $("bookingForm").addEventListener("submit",async e=>{e.preventDefault();if(!curr
 </script>
 </body>
 </html>
+index.html. На экране.
