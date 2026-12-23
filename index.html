@@ -781,9 +781,8 @@ function detectLanguage(){
   if(browser.toLowerCase().startsWith("en"))return "en";
   return "uz";
 }
-applyLanguage(detectLanguage());
-
 let bookings = [];
+applyLanguage(detectLanguage());
 
 function addOption(select,value,label){const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);}
 function renderEmpty(container,key){const el=document.createElement("div");el.className="empty-note";el.textContent=t(key);container.replaceChildren(el);}
@@ -819,7 +818,6 @@ async function deleteRecord(table, id, confirmText) {
   await loadData();
   setAppMessage(t("deleted"), false);
 }
-
 async function editProperty(x) {
   const name = prompt(t("promptPropertyName"), x.name);
   if (name === null || !name.trim()) return;
