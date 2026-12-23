@@ -754,36 +754,39 @@ function detectLanguage(){
 }
 applyLanguage(detectLanguage());
 
+let bookings = [];
+
 function addOption(select,value,label){const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);}
+function renderEmpty(container,key){const el=document.createElement("div");el.className="empty-note";el.textContent=t(key);container.replaceChildren(el);}
+function populateRoomSelect(propertyId=""){const roomSelect=$("roomSelect");roomSelect.replaceChildren();addOption(roomSelect,"",t("chooseRoom"));rooms.filter(x=>!propertyId||x.property_id===propertyId).forEach(x=>addOption(roomSelect,x.id,x.name));}
+function hasDateOverlap(roomId,start,end){return bookings.some(b=>b.room_id===roomId&&b.status!=="cancelled"&&b.check_in<end&&b.check_out>start);}
+
 async function loadData(){
   if(loadingData)return;loadingData=true;
   try{
+    const previousPropertyId=$("propertySelect").value;
     const [p,r,b]=await Promise.all([
       db.from("properties").select("*").order("created_at",{ascending:false}),
       db.from("rooms").select("*").order("created_at",{ascending:false}),
       db.from("bookings").select("*").order("created_at",{ascending:false})
     ]);
     if(p.error)throw p.error;if(r.error)throw r.error;if(b.error)throw b.error;
-    properties=p.data||[];rooms=r.data||[];
+    properties=p.data||[];rooms=r.data||[];bookings=b.data||[];
     $("propertiesList").replaceChildren();$("roomsList").replaceChildren();$("bookingsList").replaceChildren();
     properties.forEach(x=>{const el=document.createElement("div");el.className="item";el.textContent=x.name+" — "+(x.address||t("noAddress"));$("propertiesList").append(el);});
     rooms.forEach(x=>{const property=properties.find(p=>p.id===x.property_id);const el=document.createElement("div");el.className="item";el.textContent=(property?property.name+" / ":"")+x.name+" — "+x.room_type+" — "+x.price_per_night;$("roomsList").append(el);});
-    b.data.forEach(x=>{const room=rooms.find(y=>y.id===x.room_id);const el=document.createElement("div");el.className="item";el.textContent=x.guest_name+" — "+(room?room.name:t("rooms"))+" — "+x.check_in+" / "+x.check_out+" — "+x.total_price+" — "+x.status;$("bookingsList").append(el);});
-    $("propertySelect").replaceChildren();addOption($("propertySelect"),"",t("chooseProperty"));
-    properties.forEach(x=>addOption($("propertySelect"),x.id,x.name));
-    $("roomSelect").replaceChildren();addOption($("roomSelect"),"",t("chooseRoom"));
-    const selectedProperty=$("propertySelect").value;
-    rooms.filter(x=>!selectedProperty||x.property_id===selectedProperty).forEach(x=>addOption($("roomSelect"),x.id,x.name));
-    if(!properties.length)$("propertiesList").innerHTML='<div class="empty-note">'+t("noProperties")+'</div>';
-    if(!rooms.length)$("roomsList").innerHTML='<div class="empty-note">'+t("noRooms")+'</div>';
-    if(!b.data.length)$("bookingsList").innerHTML='<div class="empty-note">'+t("noBookings")+'</div>';
+    bookings.forEach(x=>{const room=rooms.find(y=>y.id===x.room_id);const el=document.createElement("div");el.className="item";el.textContent=x.guest_name+" — "+(room?room.name:t("rooms"))+" — "+x.check_in+" / "+x.check_out+" — "+x.total_price+" — "+x.status;$("bookingsList").append(el);});
+    const propertySelect=$("propertySelect");
+    propertySelect.replaceChildren();addOption(propertySelect,"",t("chooseProperty"));
+    properties.forEach(x=>addOption(propertySelect,x.id,x.name));
+    if(previousPropertyId&&properties.some(x=>String(x.id)===String(previousPropertyId))){propertySelect.value=previousPropertyId;}
+    populateRoomSelect(propertySelect.value);
+    if(!properties.length)renderEmpty($("propertiesList"),"noProperties");
+    if(!rooms.length)renderEmpty($("roomsList"),"noRooms");
+    if(!bookings.length)renderEmpty($("bookingsList"),"noBookings");
   }finally{loadingData=false;}
 }
-$("propertySelect").addEventListener("change",()=>{
-  const propertyId=$("propertySelect").value;
-  $("roomSelect").replaceChildren();addOption($("roomSelect"),"",t("chooseRoom"));
-  rooms.filter(x=>!propertyId||x.property_id===propertyId).forEach(x=>addOption($("roomSelect"),x.id,x.name));
-});
+$("propertySelect").addEventListener("change",()=>{populateRoomSelect($("propertySelect").value);});
 
 async function showApp(user){
   if(!user)return;currentUser=user;
@@ -800,7 +803,7 @@ $("authForm").addEventListener("submit",async e=>{
   if(password.length<6){setMessage(t("passwordShort"));return;}
   $("authSubmit").disabled=true;$("authSubmit").textContent=t("loading");
   try{
-   if(currentMode==="login"){const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await showApp(data.user);}
+    if(currentMode==="login"){const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await showApp(data.user);}
     else{const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://ogfgsam-hub.github.io/staypilot/"}});if(error)throw error;if(data.session){await showApp(data.user);}else{setMessage(t("confirmEmail"),false);$("authForm").reset();}}
   }catch(error){setMessage((currentMode==="login"?t("loginError"):t("signupError"))+(error.message||t("unknownError")));}
   finally{$("authSubmit").disabled=false;$("authSubmit").textContent=t(currentMode);}
