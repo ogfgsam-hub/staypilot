@@ -616,7 +616,7 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
               <button class="btn btn-primary" type="submit" data-i18n="saveRoom">Xonani saqlash</button>
             </form>
             <div id="roomsList"></div>
-          </section>
+         </section>
           <section class="data-card" id="bookingsArea">
             <h3 data-i18n="addBooking">Bron qo‘shish</h3>
             <form id="bookingForm">
@@ -629,6 +629,19 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
               <input id="totalPrice" type="number" min="0" step="0.01" data-i18n-placeholder="totalPricePlaceholder" placeholder="Umumiy narx" required>
               <button class="btn btn-primary" type="submit" data-i18n="saveBooking">Bronni saqlash</button>
             </form>
+            <div class="timeline-toolbar" id="timelineToolbar">
+              <div class="timeline-nav">
+                <button type="button" class="btn-sm btn-edit" id="timelinePrev">◀</button>
+                <span class="timeline-range" id="timelineRange"></span>
+                <button type="button" class="btn-sm btn-edit" id="timelineNext">▶</button>
+                <button type="button" class="btn-sm btn-edit" id="timelineToday">Today</button>
+              </div>
+              <div class="timeline-legend">
+                <span class="tl-dot tl-confirmed"></span><span>Confirmed</span>
+                <span class="tl-dot tl-cancelled"></span><span>Cancelled</span>
+              </div>
+            </div>
+            <div class="timeline-wrap" id="bookingsTimeline"></div>
             <div id="bookingsList"></div>
           </section>
         </div>
