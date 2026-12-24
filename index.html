@@ -1136,6 +1136,157 @@ $("propertyForm").addEventListener("submit",async e=>{e.preventDefault();if(!cur
 $("roomForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const button=e.submitter;button.disabled=true;try{const {error}=await db.from("rooms").insert({owner_id:currentUser.id,property_id:$("propertySelect").value,name:$("roomName").value.trim(),room_type:$("roomType").value.trim(),price_per_night:Number($("roomPrice").value)});if(error)throw error;e.target.reset();await loadData();setAppMessage(t("roomSaved"),false);}catch(error){setAppMessage(error.message||t("unknownError"));}finally{button.disabled=false;}});
 $("bookingForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const start=$("checkIn").value,end=$("checkOut").value;if(end<=start){setAppMessage(t("dateError"));return;}const button=e.submitter;button.disabled=true;try{const {error}=await db.from("bookings").insert({owner_id:currentUser.id,room_id:$("roomSelect").value,guest_name:$("guestName").value.trim(),guest_phone:$("guestPhone").value.trim(),check_in:start,check_out:end,total_price:Number($("totalPrice").value),status:"confirmed"});if(error)throw error;e.target.reset();await loadData();setAppMessage(t("bookingSaved"),false);}catch(error){setAppMessage(error.message||t("unknownError"));}finally{button.disabled=false;}});
 
+let timelineStartDate = (() => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+})();
+const TIMELINE_DAYS = 14;
+
+function formatIsoDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function addDays(date, days) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
+function renderBookingsTimeline() {
+  const wrap = $("bookingsTimeline");
+  const rangeEl = $("timelineRange");
+  if (!wrap) return;
+
+  const days = Array.from({ length: TIMELINE_DAYS }, (_, i) => addDays(timelineStartDate, i));
+  const startIso = formatIsoDate(days[0]);
+  const endIso = formatIsoDate(addDays(days[days.length - 1], 1));
+
+  if (rangeEl) {
+    rangeEl.textContent = `${startIso} → ${formatIsoDate(days[days.length - 1])}`;
+  }
+
+  const propFilter = $("propertySelect")?.value || "";
+  const visibleRooms = rooms.filter((r) => !propFilter || r.property_id === propFilter);
+
+  if (!visibleRooms.length) {
+    renderEmpty(wrap, "noRooms");
+    return;
+  }
+
+  const table = document.createElement("table");
+  table.className = "tl-table";
+
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  const roomTh = document.createElement("th");
+  roomTh.className = "tl-room-col";
+  roomTh.textContent = t("room");
+  headRow.appendChild(roomTh);
+
+  days.forEach((d) => {
+    const th = document.createElement("th");
+    const iso = formatIsoDate(d);
+    th.textContent = `${iso.slice(5)} (${d.toLocaleDateString(currentLanguage === "uz-Cyrl" ? "uz-Cyrl" : currentLanguage, { weekday: "short" })})`;
+    headRow.appendChild(th);
+  });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  const safeBookings = typeof bookings !== "undefined" && Array.isArray(bookings) ? bookings : [];
+
+  visibleRooms.forEach((room) => {
+    const tr = document.createElement("tr");
+    const prop = properties.find((p) => p.id === room.property_id);
+
+    const nameTd = document.createElement("td");
+    nameTd.className = "tl-room-cell";
+    nameTd.textContent = (prop ? prop.name + " / " : "") + room.name;
+    tr.appendChild(nameTd);
+
+    let i = 0;
+    while (i < days.length) {
+      const dayIso = formatIsoDate(days[i]);
+      const nextIso = formatIsoDate(addDays(days[i], 1));
+
+      const booking = safeBookings.find(
+        (b) =>
+          b.room_id === room.id &&
+          b.status !== "cancelled" &&
+          b.check_in < endIso &&
+          b.check_out > startIso &&
+          b.check_in <= dayIso &&
+          b.check_out > dayIso
+      );
+
+      if (booking) {
+        let span = 1;
+        while (i + span < days.length) {
+          const checkIso = formatIsoDate(addDays(days[i], span));
+          if (booking.check_out > checkIso) span++;
+          else break;
+        }
+        const td = document.createElement("td");
+        td.colSpan = span;
+
+        const bar = document.createElement("button");
+        bar.type = "button";
+        bar.className = `tl-bar status-${booking.status || "confirmed"}`;
+        bar.textContent = `${booking.guest_name} (${booking.check_in.slice(5)}–${booking.check_out.slice(5)})`;
+        bar.title = `${booking.guest_name} • ${booking.check_in} → ${booking.check_out} • ${booking.status || "confirmed"}`;
+        bar.addEventListener("click", () => {
+          setAppMessage(`${booking.guest_name} — ${room.name}: ${booking.check_in} → ${booking.check_out} (${booking.status || "confirmed"})`, false);
+        });
+
+        td.appendChild(bar);
+        tr.appendChild(td);
+        i += span;
+      } else {
+        const td = document.createElement("td");
+        td.className = "tl-cell";
+        td.dataset.date = dayIso;
+        td.title = `${room.name} (${dayIso})`;
+        td.addEventListener("click", () => {
+          if ($("propertySelect") && room.property_id) {
+            $("propertySelect").value = room.property_id;
+            populateRoomSelect(room.property_id);
+          }
+          if ($("roomSelect")) $("roomSelect").value = room.id;
+          if ($("checkIn")) $("checkIn").value = dayIso;
+          if ($("checkOut")) $("checkOut").value = nextIso;
+          $("checkIn")?.focus();
+        });
+        tr.appendChild(td);
+        i++;
+      }
+    }
+
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  wrap.replaceChildren(table);
+}
+
+$("timelinePrev")?.addEventListener("click", () => {
+  timelineStartDate = addDays(timelineStartDate, -7);
+  renderBookingsTimeline();
+});
+$("timelineNext")?.addEventListener("click", () => {
+  timelineStartDate = addDays(timelineStartDate, 7);
+  renderBookingsTimeline();
+});
+$("timelineToday")?.addEventListener("click", () => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  timelineStartDate = d;
+  renderBookingsTimeline();
+});
+
 (async()=>{
   const {data,error}=await db.auth.getSession();
   if(error){setMessage(error.message);return;}
@@ -1167,35 +1318,7 @@ $("bookingForm").addEventListener("submit",async e=>{e.preventDefault();if(!curr
   <section id="staypilot-chat-panel" aria-label="StayPilot AI assistant" hidden>
     <header class="staypilot-chat-head">
       <div class="staypilot-chat-avatar" id="staypilot-operator-avatar" aria-hidden="true"></div>
-      <div class="staypilot-chat-head-copy"><strong id="staypilot-chat-title">SAMIRA</strong><span id="staypilot-chat-online">StayPilot virtual yordamchisi</span></div>
-      <button type="button" class="staypilot-chat-close" id="staypilot-chat-close" aria-label="Close chat">×</button>
-    </header>
-    <div id="staypilot-chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
-    <div class="staypilot-chat-status" id="staypilot-chat-status"></div>
-    <form class="staypilot-chat-compose" id="staypilot-chat-form">
-      <textarea id="staypilot-chat-input" rows="1" maxlength="4000" aria-label="Message" placeholder="Xabaringizni yozing..."></textarea>
-      <button id="staypilot-chat-send" type="submit" aria-label="Send message">➤</button>
-    </form>
-    <div class="staypilot-chat-footnote" id="staypilot-chat-footnote">AI yordamchi. Javoblarni tekshirib oling.</div>
-  </section>
-  <button type="button" id="staypilot-chat-launcher" aria-label="Open StayPilot assistant" aria-expanded="false" aria-controls="staypilot-chat-panel">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 0 1 10.5 7H12"/><path d="M16 3v6M13 6h6"/><path d="M7.5 12h.01M11 12h.01M14.5 12h.01"/></svg>
-    <span class="chat-pulse"></span>
-  </button>
-</div>
-
-<script>
-(()=>{
-  const personas={
-    uz:{name:'SAMIRA',gender:'female',greet:'Salom! Men Samiraman. StayPilot’dan foydalanishda Sizga qanday yordam bera olaman?',online:'StayPilot virtual yordamchisi',placeholder:'Xabaringizni yozing...',send:'Yuborish',foot:'AI yordamchi. Javoblarni tekshirib oling.',thinking:'Samira javob tayyorlamoqda…',error:'Kechirasiz, hozir javob bera olmadim. Birozdan keyin qayta urinib ko‘ring.',welcome:'Salom! Men Samiraman. Sizga qanday yordam bera olaman?'},
-    'uz-Cyrl':{name:'ИСЛОМБЕК',gender:'male',greet:'Салом! Мен Исломбекман. StayPilot’дан фойдаланишда Сизга қандай ёрдам бера оламан?',online:'StayPilot виртуал ёрдамчиси',placeholder:'Хабарингизни ёзинг...',send:'Юбориш',foot:'AI ёрдамчи. Жавобларни текшириб олинг.',thinking:'Исломбек жавоб тайёрламоқда…',error:'Кечирасиз, ҳозир жавоб бера олмадим. Бироздан кейин қайта уриниб кўринг.',welcome:'Салом! Мен Исломбекман. Сизга қандай ёрдам бера оламан?'},
-    'uz-cyrl':{name:'ИСЛОМБЕК',gender:'male',greet:'Салом! Мен Исломбекман. StayPilot’дан фойдаланишда Сизга қандай ёрдам бера оламан?',online:'StayPilot виртуал ёрдамчиси',placeholder:'Хабарингизни ёзинг...',send:'Юбориш',foot:'AI ёрдамчи. Жавобларни текшириб олинг.',thinking:'Исломбек жавоб тайёрламоқда…',error:'Кечирасиз, ҳозир жавоб бера олмадим. Бироздан кейин қайта уриниб кўринг.',welcome:'Салом! Мен Исломбекман. Сизга қандай ёрдам бера оламан?'},
-    ru:{name:'ИРИНА',gender:'female',greet:'Здравствуйте! Меня зовут Ирина. Чем я могу помочь Вам в работе со StayPilot?',online:'Виртуальный помощник StayPilot',placeholder:'Напишите сообщение...',send:'Отправить',foot:'ИИ-помощник. Проверяйте важную информацию.',thinking:'Ирина готовит ответ…',error:'Извините, сейчас не удалось получить ответ. Попробуйте ещё раз позже.',welcome:'Здравствуйте! Я Ирина. Чем могу Вам помочь?'},
-    en:{name:'JONATHAN',gender:'male',greet:'Hello! I’m Jonathan. How can I help you with StayPilot today?',online:'StayPilot virtual assistant',placeholder:'Type your message...',send:'Send',foot:'AI assistant. Please verify important information.',thinking:'Jonathan is thinking…',error:'Sorry, I could not respond just now. Please try again shortly.',welcome:'Hello! I’m Jonathan. How can I help you today?'},
-    ja:{name:'真三',gender:'male',greet:'こんにちは。真三です。StayPilotについて、どのようなお手伝いができますか？',online:'StayPilot バーチャルアシスタント',placeholder:'メッセージを入力...',send:'送信',foot:'AIアシスタントです。重要な情報はご確認ください。',thinking:'真三が回答を作成しています…',error:'申し訳ありません。現在回答できません。少し時間をおいて再度お試しください。',welcome:'こんにちは。真三です。どのようなお手伝いができますか？'},
-    tr:{name:'MEHMET',gender:'male',greet:'Merhaba! Ben Mehmet. StayPilot kullanımıyla ilgili size nasıl yardımcı olabilirim?',online:'StayPilot sanal asistanı',placeholder:'Mesajınızı yazın...',send:'Gönder',foot:'Yapay zekâ asistanı. Önemli bilgileri doğrulayın.',thinking:'Mehmet yanıt hazırlıyor…',error:'Üzgünüm, şu anda yanıt veremedim. Lütfen biraz sonra tekrar deneyin.',welcome:'Merhaba! Ben Mehmet. Size nasıl yardımcı olabilirim?'}
-  };
-  localizeUzbekCopy(personas.uz);
+      <div class="staypilot-chat-head-copy"><strong id="staypilot-chat-title">SAMIRA</strong><span id="staypilot-chat-online">StayPilot virtual
 
   const el=id=>document.getElementById(id);
   const panel=el('staypilot-chat-panel'),launcher=el('staypilot-chat-launcher'),greeting=el('staypilot-chat-greeting');
