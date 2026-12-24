@@ -792,7 +792,9 @@ function applyLanguage(lang){
   if(Array.isArray(properties) && !properties.length && $("propertiesList"))renderEmpty($("propertiesList"),"noProperties");
   if(Array.isArray(rooms) && !rooms.length && $("roomsList"))renderEmpty($("roomsList"),"noRooms");
   if(Array.isArray(bookings) && !bookings.length && $("bookingsList"))renderEmpty($("bookingsList"),"noBookings");
-  if(typeof renderBookingsTimeline==="function" && typeof TIMELINE_DAYS!=="undefined")renderBookingsTimeline();
+  if(typeof renderBookingsTimeline==="function"){
+    try{renderBookingsTimeline();}catch(e){}
+  }
   try{localStorage.setItem("staypilot-language",currentLanguage);}catch(e){}
   if(typeof window.syncStayPilotChatPersona==="function"){window.syncStayPilotChatPersona(currentLanguage,null,null,false);}
 }
