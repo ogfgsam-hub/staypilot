@@ -31,19 +31,19 @@
 .tl-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
 .tl-confirmed{background:#2d6cdf}
 .tl-cancelled{background:#d97706}
-.timeline-wrap{overflow:auto;border:1px solid var(--border,#e4e7ec);border-radius:12px;background:var(--card,#fff)}
-.tl-table{width:100%;border-collapse:collapse;min-width:680px;font-size:12px}
+.timeline-wrap{width:100%;max-width:100%;min-width:0;overflow:auto;border:1px solid var(--border,#e4e7ec);border-radius:12px;background:var(--card,#fff)}
+.tl-table{width:max-content;min-width:100%;border-collapse:collapse;font-size:12px}
 .tl-table th,.tl-table td{border:1px solid var(--border,#eef2f6);padding:6px;text-align:center;vertical-align:middle}
-.tl-table th.tl-room-col,.tl-table td.tl-room-cell{position:sticky;left:0;z-index:2;background:var(--card,#fff);text-align:left;min-width:165px;font-weight:600}
+.tl-table th.tl-room-col,.tl-table td.tl-room-cell{position:sticky;left:0;z-index:2;background:var(--card,#fff);text-align:left;min-width:145px;max-width:185px;font-weight:600}
 .tl-table thead th{background:var(--surface,#f8fafc);font-weight:600;white-space:nowrap}
-.tl-cell{height:38px;cursor:pointer;transition:background .15s}
+.tl-cell{height:38px;min-width:56px;cursor:pointer;transition:background .15s}
 .tl-cell:hover{background:rgba(45,108,223,.08)}
 .tl-bar{display:block;width:100%;padding:4px 6px;border-radius:6px;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;border:0;cursor:pointer}
 .tl-bar.status-confirmed{background:#2d6cdf}
 .tl-bar.status-cancelled{background:#d97706;opacity:.85}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff;overflow-x:clip}
 button,input,select{font:inherit}
 button{cursor:pointer}
 a{color:inherit;text-decoration:none}
@@ -156,38 +156,40 @@ a{color:inherit;text-decoration:none}
 #message{min-height:20px;margin-top:13px;font-size:12px;color:#b42318;line-height:1.5}
 .auth-hint{font-size:11px;color:#929bad;text-align:center;margin-top:14px}
 #app{display:none;min-height:100vh;background:var(--bg)}
-.app-shell{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
-.app-sidebar{background:var(--navy);color:#d7e0f2;padding:24px 16px;display:flex;flex-direction:column}
+.app-shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
+.app-sidebar{background:var(--navy);color:#d7e0f2;padding:24px 16px;display:flex;flex-direction:column;min-width:0}
 .app-sidebar .brand{color:#fff;margin:0 9px 35px}
 .app-nav-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#8797b7;margin:18px 10px 9px}
 .app-nav-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:9px;color:#c4cee1;font-size:13px;margin:2px 0}
 .app-nav-item.active,.app-nav-item:hover{background:#263b64;color:#fff}
 .app-nav-item svg{width:17px;height:17px}
 .sidebar-bottom{margin-top:auto;padding:14px 10px;color:#8fa0c0;font-size:11px;line-height:1.6}
-.app-main{min-width:0}
-.app-topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.app-main{min-width:0;overflow-x:clip}
+.app-topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:12px}
 .app-topbar h1{font-size:18px;margin:0;color:var(--navy)}
-.user-chip{font-size:12px;color:#56627a;background:#f4f6fa;border:1px solid var(--line);padding:9px 12px;border-radius:9px}
-.app-content{padding:28px 30px;max-width:1250px;margin:auto}
-.welcome-row{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.user-chip{font-size:12px;color:#56627a;background:#f4f6fa;border:1px solid var(--line);padding:9px 12px;border-radius:9px;white-space:nowrap}
+.app-content{padding:28px 30px;max-width:1250px;margin:auto;min-width:0}
+.welcome-row{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px;flex-wrap:wrap}
 .welcome-row h2{font-size:23px;margin:0 0 5px;color:var(--navy)}
 .welcome-row p{margin:0;color:var(--muted);font-size:13px}
-.data-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.data-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:16px}
+.data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}
+.data-grid>*{min-width:0}
+.data-grid>*:last-child{grid-column:1 / -1}
+.data-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:16px;min-width:0;max-width:100%}
 .data-card h3{font-size:15px;color:var(--navy);margin:0 0 16px}
-.data-card input,.data-card select{width:100%;padding:11px 12px;border:1px solid #dce2eb;border-radius:8px;margin:5px 0 12px;background:#fff}
+.data-card input,.data-card select{width:100%;max-width:100%;padding:11px 12px;border:1px solid #dce2eb;border-radius:8px;margin:5px 0 12px;background:#fff}
 .data-card label{display:block;font-size:11px;color:#667085;font-weight:700;margin-top:6px}
-.data-card button{width:100%}
-.item{padding:12px 4px;border-bottom:1px solid #edf0f5;font-size:12px;color:#4e5b72;line-height:1.6;overflow-wrap:anywhere}
+.data-card button{width:100%;max-width:100%}
+.item{padding:12px 4px;border-bottom:1px solid #edf0f5;font-size:12px;color:#4e5b72;line-height:1.6;overflow-wrap:anywhere;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.item>span:first-child{flex:1 1 200px;min-width:0}
 .item:last-child{border-bottom:0}
 .data-card form{margin:0}
-#propertiesList,#roomsList,#bookingsList{max-height:300px;overflow:auto}
+#propertiesList,#roomsList,#bookingsList{max-height:300px;overflow:auto;min-width:0}
 #appMessage{font-size:12px;color:#b42318;margin-top:10px}
 .empty-note{color:#9aa3b3;font-size:12px;padding:10px 0}
 .hidden{display:none!important}
-.item{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.item-actions{display:flex;gap:6px}
-.btn-sm{padding:5px 10px;font-size:12px;line-height:1.2;border-radius:8px;border:1px solid transparent;font-weight:600;white-space:nowrap;cursor:pointer}
+.item-actions{display:flex;gap:6px;flex-shrink:0}
+.btn-sm{padding:5px 10px;font-size:12px;line-height:1.2;border-radius:8px;border:1px solid transparent;font-weight:600;white-space:nowrap;cursor:pointer;width:auto!important}
 .btn-edit{background:#eef2ff;color:#3154c8;border-color:#c7d2fe}
 .btn-edit:hover{background:#e0e7ff}
 .btn-warn{background:#fef3c7;color:#92400e;border-color:#fde68a}
@@ -200,7 +202,7 @@ a{color:inherit;text-decoration:none}
  .mobile-nav-auth{display:flex!important;gap:10px;padding-top:16px;flex-wrap:wrap}.mobile-nav-auth .btn{flex:1}
  .menu-toggle{display:inline-flex}.nav-actions>.btn{display:none}
  .hero-grid{gap:28px}.hero{padding:62px 0}.mock-body{grid-template-columns:90px 1fr}
- .app-shell{grid-template-columns:205px 1fr}
+ .app-shell{grid-template-columns:205px minmax(0,1fr)}
 }
 @media(max-width:700px){
  .container{width:calc(100% - 32px);max-width:560px}
@@ -213,10 +215,10 @@ a{color:inherit;text-decoration:none}
  .workflow-copy h2{font-size:30px}.help-band{padding:27px;display:block}.help-band .btn{margin-top:18px}
  .footer-inner{align-items:flex-start;flex-direction:column}
  .app-shell{grid-template-columns:1fr}.app-sidebar{display:none}.app-topbar{height:62px;padding:0 16px}.app-content{padding:18px 14px}
- .data-grid{grid-template-columns:1fr}.welcome-row{align-items:flex-start;flex-direction:column}
+ .data-grid{grid-template-columns:1fr}.data-grid>*:last-child{grid-column:auto}.welcome-row{align-items:flex-start;flex-direction:column}
  .auth-card{padding:23px 18px}
 }
-@media(min-width:701px) and (max-width:1050px){.data-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:701px) and (max-width:1050px){.data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 html{font-size:calc(16px * var(--font-scale,1))}
 body{font-size:1rem}
