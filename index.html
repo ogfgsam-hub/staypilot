@@ -570,7 +570,10 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
 <section id="app">
   <div class="app-shell">
    <aside class="app-sidebar">
-      <a class="brand" href="#"><span class="brand-mark">✦</span><span>StayPilot</span></a>
+      <a class="brand" href="#home" id="sidebarHomeLink" aria-label="StayPilot home">
+  <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19V8l8-4 8 4v11M8 19v-6h8v6M4 10h16"/></svg></span>
+  <span>StayPilot</span>
+</a>
       <div class="app-nav-label" data-i18n="workspace">Ish maydoni</div>
       <a class="app-nav-item active" href="#dashboard" data-app-section="all"><span>▦</span><span data-i18n="dashboard">Boshqaruv paneli</span></a>
       <a class="app-nav-item" href="#bookingsArea" data-app-section="bookingsArea"><span>▤</span><span data-i18n="bookings">Bronlar</span></a>
@@ -1070,6 +1073,14 @@ async function showApp(user){
   $("userEmail").textContent=user.email||"";
   try{await loadData();setAppMessage("");}catch(e){setAppMessage(t("dataError")+(e.message||t("unknownError")));}
 }
+
+$("sidebarHomeLink")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  $("app").style.display = "none";
+  $("landingPage").style.display = "block";
+  $("siteHeader").style.display = "";
+  document.getElementById("home")?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 $("authForm").addEventListener("submit",async e=>{
   e.preventDefault();
