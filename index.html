@@ -646,20 +646,20 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
       <div class="app-content" id="dashboard">
        <div class="welcome-row"><div><h2 data-i18n="welcome">Xush kelibsiz!</h2><p data-i18n="workspaceIntro">Mehmonxona faoliyatingizni shu yerdan boshqaring.</p></div></div>
         <div class="extranet-bar" id="extranetBar">
-          <div class="extranet-prop-picker">
-            <label for="extranetPropertySelect">Obyekt:</label>
-            <select id="extranetPropertySelect">
-              <option value="ALL">Barcha obyektlar</option>
-            </select>
-            <span class="extranet-status" id="extranetPropertyStatus">• Barchasi</span>
-          </div>
-          <div class="extranet-tabs" role="tablist">
-            <button type="button" class="extranet-tab active" data-tab="overview">Kalendar</button>
-            <button type="button" class="extranet-tab" data-tab="bookings">Bronlar</button>
-            <button type="button" class="extranet-tab" data-tab="rooms">Xonalar</button>
-            <button type="button" class="extranet-tab" data-tab="properties">Obyektlar</button>
-          </div>
-        </div>
+  <div class="extranet-prop-picker">
+    <label for="extranetPropertySelect" data-i18n="extranetPropertyLabel">Obyekt:</label>
+    <select id="extranetPropertySelect">
+      <option value="ALL" data-i18n="extranetAllProperties">Barcha obyektlar</option>
+    </select>
+    <span class="extranet-status" id="extranetPropertyStatus" data-i18n="extranetAllStatus">• Barchasi</span>
+  </div>
+  <div class="extranet-tabs" role="tablist">
+    <button type="button" class="extranet-tab active" data-tab="overview" data-i18n="extranetTabCalendar">Kalendar</button>
+    <button type="button" class="extranet-tab" data-tab="bookings" data-i18n="extranetTabBookings">Bronlar</button>
+    <button type="button" class="extranet-tab" data-tab="rooms" data-i18n="extranetTabRooms">Xonalar</button>
+    <button type="button" class="extranet-tab" data-tab="properties" data-i18n="extranetTabProperties">Obyektlar</button>
+  </div>
+</div>
         <div class="data-grid">
           <section class="data-card" id="propertiesArea">
             <h3 data-i18n="addProperty">Obyekt qo‘shish</h3>
@@ -1546,15 +1546,84 @@ $("timelineToday")?.addEventListener("click", () => {
   document.querySelectorAll('[data-language-picker] [data-language]').forEach(option=>option.addEventListener('click',()=>setTimeout(localizeSupport,0)));
   localizeSupport();
 })();
-  (function () {
+ (function () {
   const propSelect = document.getElementById("extranetPropertySelect");
   const statusEl = document.getElementById("extranetPropertyStatus");
   const tabs = Array.from(document.querySelectorAll(".extranet-tab"));
   const dataGrid = document.querySelector(".data-grid");
   if (!propSelect || !tabs.length || !dataGrid) return;
 
+  const EXTRANET_I18N = {
+    uz: {
+      propertyLabel: "Obyekt:",
+      allProperties: "Barcha obyektlar",
+      allStatus: "• Barchasi",
+      activeStatus: "• Faol",
+      tabOverview: "Kalendar",
+      tabBookings: "Bronlar",
+      tabRooms: "Xonalar",
+      tabProperties: "Obyektlar",
+    },
+    en: {
+      propertyLabel: "Property:",
+      allProperties: "All properties",
+      allStatus: "• All",
+      activeStatus: "• Active",
+      tabOverview: "Calendar",
+      tabBookings: "Bookings",
+      tabRooms: "Rooms",
+      tabProperties: "Properties",
+    },
+    ru: {
+      propertyLabel: "Объект:",
+      allProperties: "Все объекты",
+      allStatus: "• Все",
+      activeStatus: "• Активен",
+      tabOverview: "Календарь",
+      tabBookings: "Бронирования",
+      tabRooms: "Номера",
+      tabProperties: "Объекты",
+    },
+  };
+
   let activePropertyId = "ALL";
   let activeTab = "overview";
+
+  function getLang() {
+    const htmlLang = (document.documentElement.lang || "uz").toLowerCase();
+    if (htmlLang.startsWith("en")) return "en";
+    if (htmlLang.startsWith("ru")) return "ru";
+    return "uz";
+  }
+
+  function tr(key) {
+    const lang = getLang();
+    if (typeof window.t === "function") {
+      const val = window.t(key);
+      if (val && val !== key) return val;
+    }
+    return (EXTRANET_I18N[lang] && EXTRANET_I18N[lang][key]) || EXTRANET_I18N.uz[key] || key;
+  }
+
+  function applyExtranetLabels() {
+    const labelEl = document.querySelector('label[for="extranetPropertySelect"]');
+    if (labelEl) labelEl.textContent = tr("propertyLabel");
+
+    const allOpt = propSelect.querySelector('option[value="ALL"]');
+    if (allOpt) allOpt.textContent = tr("allProperties");
+
+    if (statusEl) {
+      statusEl.textContent = activePropertyId === "ALL" ? tr("allStatus") : tr("activeStatus");
+    }
+
+    tabs.forEach((btn) => {
+      const tab = btn.dataset.tab;
+      if (tab === "overview") btn.textContent = tr("tabOverview");
+      if (tab === "bookings") btn.textContent = tr("tabBookings");
+      if (tab === "rooms") btn.textContent = tr("tabRooms");
+      if (tab === "properties") btn.textContent = tr("tabProperties");
+    });
+  }
 
   function getPropertyIdFromText(text, list) {
     if (!Array.isArray(list)) return "";
@@ -1563,10 +1632,13 @@ $("timelineToday")?.addEventListener("click", () => {
   }
 
   function syncPropertyOptions() {
-    if (!Array.isArray(window.properties)) return;
+    if (!Array.isArray(window.properties)) {
+      applyExtranetLabels();
+      return;
+    }
     const prev = activePropertyId;
     propSelect.innerHTML =
-      '<option value="ALL">Barcha obyektlar</option>' +
+      `<option value="ALL">${tr("allProperties")}</option>` +
       window.properties
         .map((p) => {
           const addr = p.address ? ` — ${p.address}` : "";
@@ -1579,62 +1651,42 @@ $("timelineToday")?.addEventListener("click", () => {
       window.properties.some((p) => String(p.id) === String(prev));
     activePropertyId = exists ? String(prev) : "ALL";
     propSelect.value = activePropertyId;
-
-    if (statusEl) {
-      statusEl.textContent = activePropertyId === "ALL" ? "• Barchasi" : "• Faol";
-    }
+    applyExtranetLabels();
   }
 
   function filterItems() {
     const props = Array.isArray(window.properties) ? window.properties : [];
     const rooms = Array.isArray(window.rooms) ? window.rooms : [];
 
-    // Obyektlar ro‘yxati
     document.querySelectorAll("#propertiesList .item").forEach((el) => {
       const pid = el.dataset.id || getPropertyIdFromText(el.textContent || "", props);
-      el.classList.toggle(
-        "hidden",
-        activePropertyId !== "ALL" && String(pid) !== activePropertyId
-      );
+      el.classList.toggle("hidden", activePropertyId !== "ALL" && String(pid) !== activePropertyId);
     });
 
-    // Xonalar ro‘yxati
     document.querySelectorAll("#roomsList .item").forEach((el) => {
       const pid = el.dataset.propertyId || getPropertyIdFromText(el.textContent || "", props);
-      el.classList.toggle(
-        "hidden",
-        activePropertyId !== "ALL" && String(pid) !== activePropertyId
-      );
+      el.classList.toggle("hidden", activePropertyId !== "ALL" && String(pid) !== activePropertyId);
     });
 
-    // Bronlar ro‘yxati
     document.querySelectorAll("#bookingsList .item").forEach((el) => {
       const pid = el.dataset.propertyId || getPropertyIdFromText(el.textContent || "", props);
-      el.classList.toggle(
-        "hidden",
-        activePropertyId !== "ALL" && String(pid) !== activePropertyId
-      );
+      el.classList.toggle("hidden", activePropertyId !== "ALL" && String(pid) !== activePropertyId);
     });
 
-    // 14 kunlik timeline satrlari
-    document.querySelectorAll(".tl-table tbody tr").forEach((tr) => {
-      const roomCellText = tr.querySelector(".tl-room-cell")?.textContent || "";
-      let pid = tr.dataset.propertyId || "";
+    document.querySelectorAll(".tl-table tbody tr").forEach((trEl) => {
+      const roomCellText = trEl.querySelector(".tl-room-cell")?.textContent || "";
+      let pid = trEl.dataset.propertyId || "";
       if (!pid) {
         const matchedRoom = rooms.find((r) => r && r.name && roomCellText.includes(r.name));
         pid = matchedRoom ? String(matchedRoom.property_id) : getPropertyIdFromText(roomCellText, props);
       }
-      tr.classList.toggle(
-        "hidden",
-        activePropertyId !== "ALL" && String(pid) !== activePropertyId
-      );
+      trEl.classList.toggle("hidden", activePropertyId !== "ALL" && String(pid) !== activePropertyId);
     });
   }
 
   function applyTabVisibility() {
     const cards = Array.from(dataGrid.children);
     const [propCard, roomCard, bookingCard] = cards;
-
     const showAll = activeTab === "overview";
     propCard?.classList.toggle("hidden", !showAll && activeTab !== "properties");
     roomCard?.classList.toggle("hidden", !showAll && activeTab !== "rooms");
@@ -1660,8 +1712,7 @@ $("timelineToday")?.addEventListener("click", () => {
     });
   });
 
-  // Mavjud render funksiyalari chaqirilganda avtomatik sinxronlash
-  ["renderAll", "renderProperties", "renderRooms", "renderBookings", "renderBookingsTimeline"].forEach(
+  ["renderAll", "renderProperties", "renderRooms", "renderBookings", "renderBookingsTimeline", "applyLanguage"].forEach(
     (fnName) => {
       const orig = window[fnName];
       if (typeof orig === "function" && !orig._extranetWrapped) {
@@ -1676,10 +1727,23 @@ $("timelineToday")?.addEventListener("click", () => {
     }
   );
 
-  // DOM o‘zgarganda ham filtrlarni ushlab turish
+  // Til menyusi bosilganda yoki <html> lang o‘zgarganda ham yangilash
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-language], .language-option")) {
+      setTimeout(refreshExtranet, 50);
+    }
+  });
+
+  new MutationObserver(() => queueMicrotask(applyExtranetLabels)).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["lang"],
+  });
+
   const appRoot = document.getElementById("app") || dataGrid;
-  const observer = new MutationObserver(() => queueMicrotask(filterItems));
-  observer.observe(appRoot, { childList: true, subtree: true });
+  new MutationObserver(() => queueMicrotask(filterItems)).observe(appRoot, {
+    childList: true,
+    subtree: true,
+  });
 
   setTimeout(refreshExtranet, 150);
 })();
