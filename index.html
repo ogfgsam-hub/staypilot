@@ -1546,6 +1546,143 @@ $("timelineToday")?.addEventListener("click", () => {
   document.querySelectorAll('[data-language-picker] [data-language]').forEach(option=>option.addEventListener('click',()=>setTimeout(localizeSupport,0)));
   localizeSupport();
 })();
+  (function () {
+  const propSelect = document.getElementById("extranetPropertySelect");
+  const statusEl = document.getElementById("extranetPropertyStatus");
+  const tabs = Array.from(document.querySelectorAll(".extranet-tab"));
+  const dataGrid = document.querySelector(".data-grid");
+  if (!propSelect || !tabs.length || !dataGrid) return;
+
+  let activePropertyId = "ALL";
+  let activeTab = "overview";
+
+  function getPropertyIdFromText(text, list) {
+    if (!Array.isArray(list)) return "";
+    const match = list.find((p) => p && p.name && text.includes(p.name));
+    return match ? String(match.id) : "";
+  }
+
+  function syncPropertyOptions() {
+    if (!Array.isArray(window.properties)) return;
+    const prev = activePropertyId;
+    propSelect.innerHTML =
+      '<option value="ALL">Barcha obyektlar</option>' +
+      window.properties
+        .map((p) => {
+          const addr = p.address ? ` — ${p.address}` : "";
+          return `<option value="${String(p.id)}">${p.name}${addr}</option>`;
+        })
+        .join("");
+
+    const exists =
+      prev === "ALL" ||
+      window.properties.some((p) => String(p.id) === String(prev));
+    activePropertyId = exists ? String(prev) : "ALL";
+    propSelect.value = activePropertyId;
+
+    if (statusEl) {
+      statusEl.textContent = activePropertyId === "ALL" ? "• Barchasi" : "• Faol";
+    }
+  }
+
+  function filterItems() {
+    const props = Array.isArray(window.properties) ? window.properties : [];
+    const rooms = Array.isArray(window.rooms) ? window.rooms : [];
+
+    // Obyektlar ro‘yxati
+    document.querySelectorAll("#propertiesList .item").forEach((el) => {
+      const pid = el.dataset.id || getPropertyIdFromText(el.textContent || "", props);
+      el.classList.toggle(
+        "hidden",
+        activePropertyId !== "ALL" && String(pid) !== activePropertyId
+      );
+    });
+
+    // Xonalar ro‘yxati
+    document.querySelectorAll("#roomsList .item").forEach((el) => {
+      const pid = el.dataset.propertyId || getPropertyIdFromText(el.textContent || "", props);
+      el.classList.toggle(
+        "hidden",
+        activePropertyId !== "ALL" && String(pid) !== activePropertyId
+      );
+    });
+
+    // Bronlar ro‘yxati
+    document.querySelectorAll("#bookingsList .item").forEach((el) => {
+      const pid = el.dataset.propertyId || getPropertyIdFromText(el.textContent || "", props);
+      el.classList.toggle(
+        "hidden",
+        activePropertyId !== "ALL" && String(pid) !== activePropertyId
+      );
+    });
+
+    // 14 kunlik timeline satrlari
+    document.querySelectorAll(".tl-table tbody tr").forEach((tr) => {
+      const roomCellText = tr.querySelector(".tl-room-cell")?.textContent || "";
+      let pid = tr.dataset.propertyId || "";
+      if (!pid) {
+        const matchedRoom = rooms.find((r) => r && r.name && roomCellText.includes(r.name));
+        pid = matchedRoom ? String(matchedRoom.property_id) : getPropertyIdFromText(roomCellText, props);
+      }
+      tr.classList.toggle(
+        "hidden",
+        activePropertyId !== "ALL" && String(pid) !== activePropertyId
+      );
+    });
+  }
+
+  function applyTabVisibility() {
+    const cards = Array.from(dataGrid.children);
+    const [propCard, roomCard, bookingCard] = cards;
+
+    const showAll = activeTab === "overview";
+    propCard?.classList.toggle("hidden", !showAll && activeTab !== "properties");
+    roomCard?.classList.toggle("hidden", !showAll && activeTab !== "rooms");
+    bookingCard?.classList.toggle("hidden", !showAll && activeTab !== "bookings");
+  }
+
+  function refreshExtranet() {
+    syncPropertyOptions();
+    filterItems();
+    applyTabVisibility();
+  }
+
+  propSelect.addEventListener("change", () => {
+    activePropertyId = propSelect.value;
+    refreshExtranet();
+  });
+
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeTab = btn.dataset.tab || "overview";
+      tabs.forEach((b) => b.classList.toggle("active", b === btn));
+      refreshExtranet();
+    });
+  });
+
+  // Mavjud render funksiyalari chaqirilganda avtomatik sinxronlash
+  ["renderAll", "renderProperties", "renderRooms", "renderBookings", "renderBookingsTimeline"].forEach(
+    (fnName) => {
+      const orig = window[fnName];
+      if (typeof orig === "function" && !orig._extranetWrapped) {
+        const wrapped = function (...args) {
+          const out = orig.apply(this, args);
+          queueMicrotask(refreshExtranet);
+          return out;
+        };
+        wrapped._extranetWrapped = true;
+        window[fnName] = wrapped;
+      }
+    }
+  );
+
+  // DOM o‘zgarganda ham filtrlarni ushlab turish
+  const appRoot = document.getElementById("app") || dataGrid;
+  const observer = new MutationObserver(() => queueMicrotask(filterItems));
+  observer.observe(appRoot, { childList: true, subtree: true });
+
+  setTimeout(refreshExtranet, 150);
+})();
 </script>
 </body>
 </html>
