@@ -15,6 +15,18 @@
   --white:#fff;--green:#15966a;--shadow:0 18px 55px rgba(20,35,70,.10);
   --radius:18px;
 }
+
+/* Yangi CSS qoidalaringiz shu yerdan boshlanadi */
+.timeline-nav{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.tl-nav-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:auto;min-width:34px;height:32px;padding:0 10px;
+  border:1px solid var(--line,#e7ebf2);border-radius:8px;
+  background:#fff;color:var(--ink,#172033);font-size:12px;font-weight:600;
+  cursor:pointer;white-space:nowrap;flex:0 0 auto
+}
+.tl-nav-btn:hover{background:#f1f5ff;border-color:#c9d6f8}
+.timeline-legend{display:flex;gap:10px;align-items:center;flex-wrap:nowrap;font-size:12px;color:var(--muted,#667085);white-space:nowrap}
 .timeline-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 12px}
 .timeline-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .timeline-range{font-weight:600;font-size:13px;min-width:150px;text-align:center}
@@ -646,13 +658,18 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
               <input id="totalPrice" type="number" min="0" step="0.01" data-i18n-placeholder="totalPricePlaceholder" placeholder="Umumiy narx" required>
               <button class="btn btn-primary" type="submit" data-i18n="saveBooking">Bronni saqlash</button>
             </form>
-            <div class="timeline-toolbar" id="timelineToolbar">
-              <div class="timeline-nav">
-                <button type="button" class="btn-sm btn-edit" id="timelinePrev">◀</button>
-                <span class="timeline-range" id="timelineRange"></span>
-                <button type="button" class="btn-sm btn-edit" id="timelineNext">▶</button>
-                <button type="button" class="btn-sm btn-edit" id="timelineToday">Today</button>
-              </div>
+           <div class="timeline-toolbar" id="timelineToolbar">
+  <div class="timeline-nav">
+    <button type="button" class="tl-nav-btn" id="timelinePrev" aria-label="Previous">◀</button>
+    <span class="timeline-range" id="timelineRange"></span>
+    <button type="button" class="tl-nav-btn" id="timelineNext" aria-label="Next">▶</button>
+    <button type="button" class="tl-nav-btn" id="timelineToday">Bugun</button>
+  </div>
+  <div class="timeline-legend">
+    <span class="tl-dot tl-confirmed"></span><span id="tlLegendConfirmed">Tasdiqlangan</span>
+    <span class="tl-dot tl-cancelled"></span><span id="tlLegendCancelled">Bekor qilingan</span>
+  </div>
+</div>
               <div class="timeline-legend">
                 <span class="tl-dot tl-confirmed"></span><span>Confirmed</span>
                 <span class="tl-dot tl-cancelled"></span><span>Cancelled</span>
