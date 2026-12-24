@@ -1546,12 +1546,14 @@ $("timelineToday")?.addEventListener("click", () => {
   document.querySelectorAll('[data-language-picker] [data-language]').forEach(option=>option.addEventListener('click',()=>setTimeout(localizeSupport,0)));
   localizeSupport();
 })();
- (function () {
+(function () {
   const propSelect = document.getElementById("extranetPropertySelect");
   const statusEl = document.getElementById("extranetPropertyStatus");
   const tabs = Array.from(document.querySelectorAll(".extranet-tab"));
   const dataGrid = document.querySelector(".data-grid");
   if (!propSelect || !tabs.length || !dataGrid) return;
+
+  const DATE_INPUT_IDS = ["checkIn", "checkOut", "checkInDate", "checkOutDate"];
 
   const EXTRANET_I18N = {
     uz: {
@@ -1584,15 +1586,45 @@ $("timelineToday")?.addEventListener("click", () => {
       tabRooms: "Номера",
       tabProperties: "Объекты",
     },
+    tr: {
+      propertyLabel: "Tesis:",
+      allProperties: "Tüm tesisler",
+      allStatus: "• Tümü",
+      activeStatus: "• Aktif",
+      tabOverview: "Takvim",
+      tabBookings: "Rezervasyonlar",
+      tabRooms: "Odalar",
+      tabProperties: "Tesisler",
+    },
+    ja: {
+      propertyLabel: "施設:",
+      allProperties: "すべての施設",
+      allStatus: "• すべて",
+      activeStatus: "• 有効",
+      tabOverview: "カレンダー",
+      tabBookings: "予約",
+      tabRooms: "客室",
+      tabProperties: "施設",
+    },
+  };
+
+  const DATE_FORMATS = {
+    uz: { pattern: "KK.OO.YYYY", sep: ".", order: "DMY" },
+    en: { pattern: "DD.MM.YYYY", sep: ".", order: "DMY" },
+    ru: { pattern: "ДД.ММ.ГГГГ", sep: ".", order: "DMY" },
+    tr: { pattern: "GG.AA.YYYY", sep: ".", order: "DMY" },
+    ja: { pattern: "YYYY/MM/DD", sep: "/", order: "YMD" },
   };
 
   let activePropertyId = "ALL";
   let activeTab = "overview";
 
   function getLang() {
-    const htmlLang = (document.documentElement.lang || "uz").toLowerCase();
-    if (htmlLang.startsWith("en")) return "en";
-    if (htmlLang.startsWith("ru")) return "ru";
+    const raw = (document.documentElement.lang || "uz").toLowerCase();
+    if (raw.startsWith("en")) return "en";
+    if (raw.startsWith("ru")) return "ru";
+    if (raw.startsWith("tr")) return "tr";
+    if (raw.startsWith("ja") || raw.startsWith("jp")) return "ja";
     return "uz";
   }
 
@@ -1693,10 +1725,50 @@ $("timelineToday")?.addEventListener("click", () => {
     bookingCard?.classList.toggle("hidden", !showAll && activeTab !== "bookings");
   }
 
+  function formatIsoDate(isoValue, lang) {
+    const cfg = DATE_FORMATS[lang] || DATE_FORMATS.uz;
+    if (!isoValue || !/^\d{4}-\d{2}-\d{2}$/.test(isoValue)) {
+      return cfg.pattern;
+    }
+    const [yyyy, mm, dd] = isoValue.split("-");
+    return cfg.order === "YMD"
+      ? `${yyyy}${cfg.sep}${mm}${cfg.sep}${dd}`
+      : `${dd}${cfg.sep}${mm}${cfg.sep}${yyyy}`;
+  }
+
+  function ensureBadge(input) {
+    if (!input || !input.parentElement) return null;
+    let badge = input.parentElement.querySelector(`.date-format-badge[data-date-for="${input.id}"]`);
+    if (!badge) {
+      badge = document.createElement("small");
+      badge.className = "date-format-badge";
+      badge.dataset.dateFor = input.id;
+      badge.style.cssText = "display:block;margin:-8px 0 10px;font-size:11px;color:#667085;font-weight:600;";
+      input.insertAdjacentElement("afterend", badge);
+    }
+    return badge;
+  }
+
+  function syncDateFormatBadges() {
+    const lang = getLang();
+    const cfg = DATE_FORMATS[lang] || DATE_FORMATS.uz;
+
+    DATE_INPUT_IDS.forEach((id) => {
+      const input = document.getElementById(id);
+      if (!input) return;
+      const badge = ensureBadge(input);
+      if (!badge) return;
+
+      const formattedValue = formatIsoDate(input.value, lang);
+      badge.textContent = input.value ? `${cfg.pattern}: ${formattedValue}` : cfg.pattern;
+    });
+  }
+
   function refreshExtranet() {
     syncPropertyOptions();
     filterItems();
     applyTabVisibility();
+    syncDateFormatBadges();
   }
 
   propSelect.addEventListener("change", () => {
@@ -1710,6 +1782,13 @@ $("timelineToday")?.addEventListener("click", () => {
       tabs.forEach((b) => b.classList.toggle("active", b === btn));
       refreshExtranet();
     });
+  });
+
+  DATE_INPUT_IDS.forEach((id) => {
+    const input = document.getElementById(id);
+    if (!input) return;
+    input.addEventListener("input", syncDateFormatBadges);
+    input.addEventListener("change", syncDateFormatBadges);
   });
 
   ["renderAll", "renderProperties", "renderRooms", "renderBookings", "renderBookingsTimeline", "applyLanguage"].forEach(
@@ -1727,14 +1806,13 @@ $("timelineToday")?.addEventListener("click", () => {
     }
   );
 
-  // Til menyusi bosilganda yoki <html> lang o‘zgarganda ham yangilash
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-language], .language-option")) {
-      setTimeout(refreshExtranet, 50);
+      setTimeout(refreshExtranet, 60);
     }
   });
 
-  new MutationObserver(() => queueMicrotask(applyExtranetLabels)).observe(document.documentElement, {
+  new MutationObserver(() => queueMicrotask(refreshExtranet)).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["lang"],
   });
