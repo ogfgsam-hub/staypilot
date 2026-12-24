@@ -772,6 +772,10 @@ function applyLanguage(lang){
       picker.querySelectorAll('.language-option').forEach(option=>option.setAttribute('aria-selected',String(option===selected)));
     }
   });
+  if (typeof TIMELINE_DAYS !== "undefined" && typeof renderBookingsTimeline === "function") {
+    renderBookingsTimeline();
+  }
+}
   $("authSubmit").textContent=t(currentMode);
   $("loginTab").classList.toggle("active",currentMode==="login");
   $("signupTab").classList.toggle("active",currentMode==="signup");
@@ -1140,18 +1144,25 @@ $("propertyForm").addEventListener("submit",async e=>{e.preventDefault();if(!cur
 $("roomForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const button=e.submitter;button.disabled=true;try{const {error}=await db.from("rooms").insert({owner_id:currentUser.id,property_id:$("propertySelect").value,name:$("roomName").value.trim(),room_type:$("roomType").value.trim(),price_per_night:Number($("roomPrice").value)});if(error)throw error;e.target.reset();await loadData();setAppMessage(t("roomSaved"),false);}catch(error){setAppMessage(error.message||t("unknownError"));}finally{button.disabled=false;}});
 $("bookingForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const start=$("checkIn").value,end=$("checkOut").value;if(end<=start){setAppMessage(t("dateError"));return;}if(hasDateOverlap($("roomSelect").value,start,end)){setAppMessage(t("dateOverlap"));return;}const button=e.submitter;button.disabled=true;try{const {error}=await db.from("bookings").insert({owner_id:currentUser.id,room_id:$("roomSelect").value,guest_name:$("guestName").value.trim(),guest_phone:$("guestPhone").value.trim(),check_in:start,check_out:end,total_price:Number($("totalPrice").value),status:"confirmed"});if(error)throw error;e.target.reset();await loadData();setAppMessage(t("bookingSaved"),false);}catch(error){setAppMessage(error.message||t("unknownError"));}finally{button.disabled=false;}});
 
+const TIMELINE_DAYS = 14;
+
 let timelineStartDate = (() => {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
   return d;
 })();
-const TIMELINE_DAYS = 14;
 
 function formatIsoDate(date) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
+}
+
+function renderBookingsTimelineSafe() {
+  if (typeof renderBookingsTimeline === "function") {
+    renderBookingsTimeline();
+  }
 }
 
 function addDays(date, days) {
