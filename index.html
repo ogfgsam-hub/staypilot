@@ -767,19 +767,17 @@ function applyLanguage(lang){
     const selected=picker.querySelector(`[data-language="${currentLanguage}"]`) || picker.querySelector('[data-language="uz"]');
     if(selected){
       const img=selected.querySelector('img'), label=selected.querySelector('span');
-      if(img)picker.querySelector('.language-current-flag').src=img.src;
-      picker.querySelector('.language-current-label').textContent=label.textContent;
+      const flagEl = picker.querySelector('.language-current-flag');
+      const labelEl = picker.querySelector('.language-current-label');
+      if(img && flagEl && img.src) flagEl.src = img.src;
+      if(label && labelEl) labelEl.textContent = label.textContent;
       picker.querySelectorAll('.language-option').forEach(option=>option.setAttribute('aria-selected',String(option===selected)));
     }
   });
-  if (typeof TIMELINE_DAYS !== "undefined" && typeof renderBookingsTimeline === "function") {
-    renderBookingsTimeline();
-  }
-}
-  $("authSubmit").textContent=t(currentMode);
-  $("loginTab").classList.toggle("active",currentMode==="login");
-  $("signupTab").classList.toggle("active",currentMode==="signup");
-  $("password").autocomplete=currentMode==="login"?"current-password":"new-password";
+  if($("authSubmit"))$("authSubmit").textContent=t(currentMode);
+  if($("loginTab"))$("loginTab").classList.toggle("active",currentMode==="login");
+  if($("signupTab"))$("signupTab").classList.toggle("active",currentMode==="signup");
+  if($("password"))$("password").autocomplete=currentMode==="login"?"current-password":"new-password";
   document.querySelectorAll("[data-action-key]").forEach(btn=>{btn.textContent=t(btn.dataset.actionKey);});
   if(Array.isArray(properties) && $("propertySelect")){
     const prevProp=$("propertySelect").value||"";
@@ -794,18 +792,18 @@ function applyLanguage(lang){
   if(Array.isArray(properties) && !properties.length && $("propertiesList"))renderEmpty($("propertiesList"),"noProperties");
   if(Array.isArray(rooms) && !rooms.length && $("roomsList"))renderEmpty($("roomsList"),"noRooms");
   if(Array.isArray(bookings) && !bookings.length && $("bookingsList"))renderEmpty($("bookingsList"),"noBookings");
-  if(typeof renderBookingsTimeline==="function")renderBookingsTimeline();
+  if(typeof renderBookingsTimeline==="function" && typeof TIMELINE_DAYS!=="undefined")renderBookingsTimeline();
   try{localStorage.setItem("staypilot-language",currentLanguage);}catch(e){}
   if(typeof window.syncStayPilotChatPersona==="function"){window.syncStayPilotChatPersona(currentLanguage,null,null,false);}
 }
 function setAuthMode(mode,scroll=false){
   currentMode=mode==="signup"?"signup":"login";
-  $("loginTab").classList.toggle("active",currentMode==="login");
-  $("signupTab").classList.toggle("active",currentMode==="signup");
-  $("authSubmit").textContent=t(currentMode);
-  $("password").autocomplete=currentMode==="login"?"current-password":"new-password";
+  if($("loginTab"))$("loginTab").classList.toggle("active",currentMode==="login");
+  if($("signupTab"))$("signupTab").classList.toggle("active",currentMode==="signup");
+  if($("authSubmit"))$("authSubmit").textContent=t(currentMode);
+  if($("password"))$("password").autocomplete=currentMode==="login"?"current-password":"new-password";
   setMessage("");
-  if(scroll)$("auth").scrollIntoView({behavior:"smooth",block:"start"});
+  if(scroll && $("auth"))$("auth").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 document.querySelectorAll("[data-auth-mode]").forEach(el=>el.addEventListener("click",()=>setAuthMode(el.dataset.authMode)));
