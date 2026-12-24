@@ -644,7 +644,22 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
         </div>
       </div>
       <div class="app-content" id="dashboard">
-        <div class="welcome-row"><div><h2 data-i18n="welcome">Xush kelibsiz!</h2><p data-i18n="workspaceIntro">Mehmonxona faoliyatingizni shu yerdan boshqaring.</p></div></div>
+       <div class="welcome-row"><div><h2 data-i18n="welcome">Xush kelibsiz!</h2><p data-i18n="workspaceIntro">Mehmonxona faoliyatingizni shu yerdan boshqaring.</p></div></div>
+        <div class="extranet-bar" id="extranetBar">
+          <div class="extranet-prop-picker">
+            <label for="extranetPropertySelect">Obyekt:</label>
+            <select id="extranetPropertySelect">
+              <option value="ALL">Barcha obyektlar</option>
+            </select>
+            <span class="extranet-status" id="extranetPropertyStatus">• Barchasi</span>
+          </div>
+          <div class="extranet-tabs" role="tablist">
+            <button type="button" class="extranet-tab active" data-tab="overview">Kalendar</button>
+            <button type="button" class="extranet-tab" data-tab="bookings">Bronlar</button>
+            <button type="button" class="extranet-tab" data-tab="rooms">Xonalar</button>
+            <button type="button" class="extranet-tab" data-tab="properties">Obyektlar</button>
+          </div>
+        </div>
         <div class="data-grid">
           <section class="data-card" id="propertiesArea">
             <h3 data-i18n="addProperty">Obyekt qo‘shish</h3>
