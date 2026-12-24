@@ -168,10 +168,22 @@ a{color:inherit;text-decoration:none}
 .app-topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:12px}
 .app-topbar h1{font-size:18px;margin:0;color:var(--navy)}
 .user-chip{font-size:12px;color:#56627a;background:#f4f6fa;border:1px solid var(--line);padding:9px 12px;border-radius:9px;white-space:nowrap}
-.app-content{padding:28px 30px;max-width:1250px;margin:auto;min-width:0}
-.welcome-row{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px;flex-wrap:wrap}
+.app-content{padding:28px 30px;max-width:1360px;margin:auto;min-width:0}
+.welcome-row{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px;flex-wrap:wrap}
 .welcome-row h2{font-size:23px;margin:0 0 5px;color:var(--navy)}
 .welcome-row p{margin:0;color:var(--muted);font-size:13px}
+
+/* Extranet uslubida obyekt almashtirgich va tablar */
+.extranet-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:18px;min-width:0}
+.extranet-prop-picker{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 320px}
+.extranet-prop-picker label{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.extranet-prop-picker select{width:100%;max-width:420px;padding:9px 12px;border:1px solid #dce2eb;border-radius:10px;background:#fff;color:var(--ink)}
+.extranet-status{font-size:12px;font-weight:700;color:var(--green);white-space:nowrap}
+.extranet-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.extranet-tab{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#f8faff;color:var(--navy);font-weight:700;font-size:13px;width:auto!important}
+.extranet-tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* Kartalar va kalendar/timeline joylashuvi */
 .data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}
 .data-grid>*{min-width:0}
 .data-grid>*:last-child{grid-column:1 / -1}
@@ -180,6 +192,12 @@ a{color:inherit;text-decoration:none}
 .data-card input,.data-card select{width:100%;max-width:100%;padding:11px 12px;border:1px solid #dce2eb;border-radius:8px;margin:5px 0 12px;background:#fff}
 .data-card label{display:block;font-size:11px;color:#667085;font-weight:700;margin-top:6px}
 .data-card button{width:100%;max-width:100%}
+
+.extranet-grid-scroll{width:100%;max-width:100%;min-width:0;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+.timeline-wrap{width:100%;max-width:100%;min-width:0;overflow-x:auto}
+.tl-table{width:max-content;min-width:100%;border-collapse:collapse}
+.tl-table th.tl-room-col,.tl-table td.tl-room-cell{position:sticky;left:0;z-index:2;background:#fff;min-width:175px;max-width:220px}
+
 .item{padding:12px 4px;border-bottom:1px solid #edf0f5;font-size:12px;color:#4e5b72;line-height:1.6;overflow-wrap:anywhere;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .item>span:first-child{flex:1 1 200px;min-width:0}
 .item:last-child{border-bottom:0}
@@ -196,6 +214,7 @@ a{color:inherit;text-decoration:none}
 .btn-warn:hover{background:#fde68a}
 .btn-danger{background:#fee2e2;color:#b42318;border-color:#fecaca}
 .btn-danger:hover{background:#fecaca}
+
 @media(max-width:1100px){
  .nav-links{display:none;position:absolute;top:calc(100% + 1px);left:0;right:0;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 18px 28px rgba(20,35,70,.10);padding:20px max(24px,calc((100vw - 900px)/2));flex-direction:column;align-items:stretch;gap:0;z-index:30}
  .nav-links.open{display:flex}.nav-links>a{padding:13px 0;border-bottom:1px solid #f0f2f6}
@@ -203,6 +222,11 @@ a{color:inherit;text-decoration:none}
  .menu-toggle{display:inline-flex}.nav-actions>.btn{display:none}
  .hero-grid{gap:28px}.hero{padding:62px 0}.mock-body{grid-template-columns:90px 1fr}
  .app-shell{grid-template-columns:205px minmax(0,1fr)}
+}
+@media(max-width:700px){
+ .app-shell{grid-template-columns:1fr}
+ .extranet-prop-picker{flex-direction:column;align-items:stretch}
+ .extranet-prop-picker select{max-width:none}
 }
 @media(max-width:700px){
  .container{width:calc(100% - 32px);max-width:560px}
