@@ -2594,7 +2594,18 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
     };
   }
 
-  setTimeout(() => convertVisibleUzbekText(), 400);
+  const observer = new MutationObserver(() => {
+    clearTimeout(window.__spTranslitTimer);
+    window.__spTranslitTimer = setTimeout(() => {
+      convertVisibleUzbekText();
+    }, 150);
+  });
+
+  if (document.body) {
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  convertVisibleUzbekText();
 })();
 </script>
 </body>
