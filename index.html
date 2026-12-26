@@ -2276,6 +2276,48 @@ document.addEventListener("change", (e) => {
 });
 
 translateConnectedChannelButtons();
+    // 1. iCal orqali kelgan sanalarni (shu jumladan "blocked" / "closed") kalendar va bronlar ro‘yxatiga qo‘shish
+async function refreshIcalEventsOnCalendar() {
+  try {
+    // Supabase client nomi loyihangizda odatda `supabase` yoki `sb` bo‘ladi
+    const client = window.supabaseClient || (typeof supabase !== "undefined" ? supabase : null) || (typeof sb !== "undefined" ? sb : null);
+    if (!client) return;
+
+    // 1) Agar bookings jadvalida iCal bronlari status='blocked' yoki 'confirmed' bo‘lib turgan bo‘lsa,
+    //    mavjud load/render funksiyalarini qayta ishga tushiramiz
+    if (typeof loadBookings === "function") await loadBookings();
+    if (typeof renderBookings === "function") renderBookings();
+    if (typeof renderCalendar === "function") renderCalendar();
+
+    // 2) Agar iCal bloklari alohida jadvalda (ical_events / blocked_dates) bo‘lsa, ularni ham kalendarga chizish
+    const tableCandidates = ["ical_events", "external_events", "blocked_dates", "calendar_blocks"];
+    for (const table of tableCandidates) {
+      const { data, error } = await client.from(table).select("*");
+      if (!error && Array.isArray(data) && data.length > 0) {
+        if (typeof window.externalCalendarBlocks === "undefined") {
+          window.externalCalendarBlocks = [];
+        }
+        window.externalCalendarBlocks = data;
+        if (typeof renderCalendar === "function") renderCalendar();
+        break;
+      }
+    }
+  } catch (err) {
+    console.warn("iCal calendar refresh warning:", err);
+  }
+}
+
+// 2. "Sync" / "Sinxronlash" tugmasi bosilganda, sinxron tugagach kalendarni avtomatik yangilash
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  if (btn.dataset.icalAction === "sync" || /sinxron|sync|синхрон/i.test(btn.textContent)) {
+    setTimeout(refreshIcalEventsOnCalendar, 1800);
+  }
+});
+
+// Sahifa ochilganda ham 1 marta tekshirib yangilab qo‘yadi
+setTimeout(refreshIcalEventsOnCalendar, 1200);
 </script>
 </body>
 </html>
