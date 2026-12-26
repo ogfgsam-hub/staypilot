@@ -2527,14 +2527,36 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
     return out.replace(/[A-Za-zÓóǴǵŞşÇç]/g, (ch) => LAT_TO_CYR_SINGLE[ch] ?? ch);
   }
 
-  function detectTargetScript() {
-    const sel = document.querySelector("select[id*='lang' i], select[class*='lang' i]");
-    const val = (sel?.value || window.currentLang || localStorage.getItem("lang") || "").toLowerCase();
-    if (val.includes("cyr") || val.includes("uz_cy") || val.includes("ўз")) return "cyr";
-    if (val.includes("lat") || val.includes("uz_la") || val.includes("o‘") || val.includes("o'")) return "lat";
+ function detectTargetScript() {
+    const sel =
+      document.querySelector("select[id*='lang' i], select[class*='lang' i]") ||
+      document.querySelector("select");
+    const val = (
+      sel?.value ||
+      window.currentLang ||
+      localStorage.getItem("lang") ||
+      ""
+    ).toLowerCase();
+
+    if (val.includes("cyr") || val.includes("uz_cy") || val.includes("ўз") || val.includes("кирилл")) {
+      return "cyr";
+    }
+    if (
+      val.includes("lat") ||
+      val.includes("uz_la") ||
+      val.includes("o‘") ||
+      val.includes("o'") ||
+      val.includes("ó")
+    ) {
+      return "lat";
+    }
 
     const switcherText = sel?.selectedOptions?.[0]?.textContent || "";
     if (/ўзбек|кирилл|cyr/i.test(switcherText)) return "cyr";
+    if (/lotin|latin|lat/i.test(switcherText)) return "lat";
+
+    const pageText = document.body?.innerText || "";
+    if (/Бошқарув панели|Хуш келибсиз/.test(pageText)) return "cyr";
     return null;
   }
 
