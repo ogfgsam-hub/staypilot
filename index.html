@@ -1881,13 +1881,32 @@ const appRoot = document.getElementById("app") || dataGrid;
 })();
 
 (function () {
-  const db =
-    window.supabaseClient ||
-    window.sb ||
-    (typeof supabase !== "undefined" && supabase.from ? supabase : null);
+  const SUPABASE_URL = "https://kdvfjgquzixlpskmcheu.supabase.co";
+  const SUPABASE_ANON_KEY = ""; // Agar kerak bo'lsa anon keyni shu yerga qo'ying
 
   const SYNC_ICAL_URL =
     "https://kdvfjgquzixlpskmcheu.supabase.co/functions/v1/sync-ical";
+
+  function resolveDb() {
+    const candidates = [
+      window.supabaseClient,
+      window.sb,
+      window.db,
+      window.client,
+    ];
+    for (const c of candidates) {
+      if (c && typeof c.from === "function") return c;
+    }
+    if (typeof supabase !== "undefined") {
+      if (typeof supabase.from === "function") return supabase;
+      if (typeof supabase.createClient === "function" && SUPABASE_ANON_KEY) {
+        const created = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        window.supabaseClient = created;
+        return created;
+      }
+    }
+    return null;
+  }
 
   function getChannelStatusEl() {
     return document.getElementById("chStatus");
@@ -1897,9 +1916,10 @@ const appRoot = document.getElementById("app") || dataGrid;
     const listEl = document.getElementById("chList");
     if (!listEl) return;
 
+    const db = resolveDb();
     if (!db) {
       listEl.innerHTML =
-        "<div style='color:#dc2626;font-size:13px;'>Supabase klienti topilmadi.</div>";
+        "<div style='color:#dc2626;font-size:13px;'>Supabase klienti topilmadi. (F12 → Console da klient nomini tekshiring)</div>";
       return;
     }
 
@@ -1944,122 +1964,4 @@ const appRoot = document.getElementById("app") || dataGrid;
           <button type="button" onclick="syncSingleChannel('${ch.id}')" style="padding:6px 10px;border:1px solid #16a34a;background:#fff;color:#16a34a;border-radius:6px;cursor:pointer;font-size:12px;">
             Sinxronlash
           </button>
-          <button type="button" onclick="deleteOtaChannel('${ch.id}')" style="padding:6px 10px;border:1px solid #dc2626;background:#fff;color:#dc2626;border-radius:6px;cursor:pointer;font-size:12px;">
-            O‘chirish
-          </button>
-        </div>
-      </div>
-    `
-      )
-      .join("");
-  };
-
-  window.syncSingleChannel = async function syncSingleChannel(channelId) {
-    const statusEl = getChannelStatusEl();
-    if (statusEl) {
-      statusEl.innerHTML =
-        "<span style='color:#2563eb;'>Sinxronizatsiya ketmoqda...</span>";
-    }
-
-    try {
-      const res = await fetch(SYNC_ICAL_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(channelId ? { channel_id: channelId } : {}),
-      });
-
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        throw new Error(json.error || "Sinxronlashda xatolik yuz berdi");
-      }
-
-      const r = (json.channels && json.channels[0]) || {};
-      if (r.error) throw new Error(r.error);
-
-      if (statusEl) {
-        statusEl.innerHTML = `<span style="color:#16a34a;">Sinxronizatsiya muvaffaqiyatli! Yangi: <b>${r.imported ?? 0}</b>, Yangilangan: <b>${r.updated ?? 0}</b>, Bekor qilingan: <b>${r.cancelled ?? 0}</b></span>`;
-      }
-      await window.loadOtaChannels();
-    } catch (err) {
-      if (statusEl) {
-        statusEl.innerHTML = `<span style="color:#dc2626;">Xato: ${err.message}</span>`;
-      }
-    }
-  };
-
-  window.deleteOtaChannel = async function deleteOtaChannel(channelId) {
-    if (!db || !confirm("Ushbu kanalni o‘chirmoqchimisiz?")) return;
-    const { error } = await db.from("ota_channels").delete().eq("id", channelId);
-    if (error) {
-      alert("O‘chirishda xato: " + error.message);
-      return;
-    }
-    await window.loadOtaChannels();
-  };
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const form = document.getElementById("icalChannelForm");
-    if (form) {
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const statusEl = getChannelStatusEl();
-        const btn = document.getElementById("chSaveBtn");
-
-        if (!db) {
-          if (statusEl) {
-            statusEl.innerHTML =
-              "<span style='color:#dc2626;'>Supabase klienti topilmadi.</span>";
-          }
-          return;
-        }
-
-        const property_id = document.getElementById("chPropertyId").value.trim();
-        const room_id = document.getElementById("chRoomId").value.trim();
-        const provider = document.getElementById("chProvider").value;
-        const account_label =
-          document.getElementById("chLabel").value.trim() ||
-          `${provider.toUpperCase()} Channel`;
-        const ical_url = document.getElementById("chIcalUrl").value.trim();
-
-        btn.disabled = true;
-        if (statusEl) {
-          statusEl.innerHTML =
-            "<span style='color:#2563eb;'>Saqlanmoqda...</span>";
-        }
-
-        try {
-          const { data, error } = await db
-            .from("ota_channels")
-            .insert([
-              {
-                property_id,
-                room_id,
-                provider,
-                account_label,
-                ical_url,
-                is_active: true,
-              },
-            ])
-            .select()
-            .single();
-
-          if (error) throw error;
-
-          e.target.reset();
-          await window.syncSingleChannel(data.id);
-        } catch (err) {
-          if (statusEl) {
-            statusEl.innerHTML = `<span style="color:#dc2626;">Xato: ${err.message}</span>`;
-          }
-        } finally {
-          btn.disabled = false;
-        }
-      });
-    }
-
-    window.loadOtaChannels();
-  });
-})();
-</script>
-</body>
-</html>
+          <button type="button" onclick="deleteOtaChannel('${ch.id}')" style="padding:6px 10px;border:1
