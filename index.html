@@ -2595,6 +2595,7 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
         if (!opt.textContent.includes("@")) {
           const next = fn(opt.textContent);
           if (next !== opt.textContent) opt.textContent = next;
+          
         }
       });
     } finally {
@@ -2631,5 +2632,23 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
   convertVisibleUzbekText();
 })();
 </script>
+  </script>
+<script>
+(function hideDuplicateNav() {
+  const hide = () => {
+    document.querySelectorAll("button, a").forEach((el) => {
+      const t = (el.textContent || "").trim();
+      if (["Kalendar", "Bronlar", "Xonalar", "Объектлар", "Календарь"].includes(t)) {
+        if (!el.closest("aside, nav, .sidebar, #sidebar")) {
+          el.style.display = "none";
+        }
+      }
+    });
+  };
+  hide();
+  new MutationObserver(hide).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+</body>
 </body>
 </html>
