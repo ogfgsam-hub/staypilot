@@ -2818,6 +2818,178 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
   }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+  <script>
+(function () {
+  const STORAGE_YTT = "sp_ytt_entities_v1";
+  const STORAGE_BHM = "sp_bhm_value_v1";
+  const STORAGE_EXP = "sp_expenses_v1";
+
+  const loadJson = (k, fallback) => {
+    try { return JSON.parse(localStorage.getItem(k) || "null") ?? fallback; }
+    catch { return fallback; }
+  };
+  const saveJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+  function getAppData() {
+    const objects = Array.isArray(window.objects) ? window.objects
+      : Array.isArray(window.properties) ? window.properties
+      : [];
+    const bookings = Array.isArray(window.bookings) ? window.bookings : [];
+    const expenses = Array.isArray(window.expenses) ? window.expenses : loadJson(STORAGE_EXP, []);
+    const yttEntities = loadJson(STORAGE_YTT, [
+      { id: "ytt_1", name: "Asosiy YTT", hasSocialDiscount: false }
+    ]);
+    const bhm = Number(localStorage.getItem(STORAGE_BHM) || 412000) || 0;
+    return { objects, bookings, expenses, yttEntities, bhm };
+  }
+
+  function ensureFinanceSection() {
+    if (document.getElementById("financeSection")) return;
+
+    // 1. Chap menyuga "Moliya" tugmasi qo'shish
+    const navContainer = document.querySelector("aside nav, .sidebar nav, aside, .sidebar");
+    if (navContainer && !document.getElementById("navFinanceBtn")) {
+      const btn = document.createElement("button");
+      btn.id = "navFinanceBtn";
+      btn.type = "button";
+      btn.textContent = "Moliya";
+      btn.style.cssText = "width:100%;text-align:left;padding:10px 14px;margin-top:6px;border:0;border-radius:8px;background:transparent;color:#cbd5e1;cursor:pointer;font-weight:600;";
+      btn.addEventListener("click", () => toggleFinanceSection(true));
+      navContainer.appendChild(btn);
+    }
+
+    // 2. Asosiy kontent ichiga Moliya bo'limi (KPI + YTT boshqaruvi)
+    const mainEl = document.querySelector("main, .main-content, #app") || document.body;
+    const sec = document.createElement("section");
+    sec.id = "financeSection";
+    sec.style.cssText = "display:none;margin:20px 0;padding:20px;background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,.06);";
+    sec.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+        <h2 style="margin:0;font-size:20px;">Moliya va soliq (YTT)</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <label style="font-size:13px;">BHM (so‘m):
+            <input id="finBhmInput" type="number" style="width:120px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;">
+          </label>
+          <button id="finSaveBhmBtn" type="button" style="padding:7px 12px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;">Saqlash</button>
+          <button id="finCloseBtn" type="button" style="padding:7px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;">Yopish</button>
+        </div>
+      </div>
+
+      <div id="finKpiGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px;"></div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+        <div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
+          <h3 style="margin:0 0 10px;font-size:15px;">YTT qo‘shish / imtiyoz</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <input id="yttNameInput" type="text" placeholder="YTT nomi (masalan, Sogdiana YTT)" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
+              <input id="yttDiscountInput" type="checkbox">
+              Nogiron yoki nafaqaxo‘r (ijtimoiy soliq 0.5 BHM)
+            </label>
+            <button id="yttAddBtn" type="button" style="padding:8px 12px;border:0;border-radius:8px;background:#0f172a;color:#fff;cursor:pointer;">YTT qo‘shish</button>
+          </div>
+          <div id="yttListBox" style="margin-top:12px;display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
+          <h3 style="margin:0 0 10px;font-size:15px;">YTT bo‘yicha soliq taqsimoti</h3>
+          <div id="yttBreakdownBox" style="font-size:13px;"></div>
+        </div>
+      </div>
+    `;
+    mainEl.prepend(sec);
+
+    document.getElementById("finCloseBtn").onclick = () => toggleFinanceSection(false);
+    document.getElementById("finSaveBhmBtn").onclick = () => {
+      const val = Number(document.getElementById("finBhmInput").value) || 0;
+      localStorage.setItem(STORAGE_BHM, String(val));
+      renderFinanceUI();
+    };
+
+    document.getElementById("yttAddBtn").onclick = () => {
+      const nameEl = document.getElementById("yttNameInput");
+      const discEl = document.getElementById("yttDiscountInput");
+      const name = (nameEl.value || "").trim();
+      if (!name) return;
+      const yttEntities = loadJson(STORAGE_YTT, []);
+      yttEntities.push({
+        id: "ytt_" + Date.now(),
+        name,
+        hasSocialDiscount: Boolean(discEl.checked)
+      });
+      saveJson(STORAGE_YTT, yttEntities);
+      nameEl.value = "";
+      discEl.checked = false;
+      renderFinanceUI();
+    };
+  }
+
+  function fmt(n) {
+    return (Number(n) || 0).toLocaleString("ru-RU") + " so‘m";
+  }
+
+  function renderFinanceUI() {
+    ensureFinanceSection();
+    const { objects, bookings, expenses, yttEntities, bhm } = getAppData();
+    document.getElementById("finBhmInput").value = bhm;
+
+    const calcFn = window.calculateFinanceByYtt;
+    const summary = typeof calcFn === "function"
+      ? calcFn({ objects, yttEntities, bookings, expenses, bhm, monthsCount: 1 })
+      : { grossRevenue: 0, totalExpenses: 0, totalTax: 0, netProfit: 0, breakdownByYtt: [] };
+
+    const kpis = [
+      ["Yalpi tushum", fmt(summary.grossRevenue)],
+      ["Xarajatlar", fmt(summary.totalExpenses)],
+      ["Soliq (1% + ijtimoiy)", fmt(summary.totalTax)],
+      ["Sof foyda", fmt(summary.netProfit)]
+    ];
+    document.getElementById("finKpiGrid").innerHTML = kpis.map(([label, val]) => `
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f8fafc;">
+        <div style="font-size:12px;color:#475569;">${label}</div>
+        <div style="font-size:17px;font-weight:700;margin-top:4px;">${val}</div>
+      </div>
+    `).join("");
+
+    const listBox = document.getElementById("yttListBox");
+    listBox.innerHTML = yttEntities.map((y, idx) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;">
+        <span>${y.name} ${y.hasSocialDiscount ? "<b>(0.5 BHM)</b>" : "(1 BHM)"}</span>
+        ${yttEntities.length > 1 ? `<button data-del-ytt="${idx}" style="border:0;background:#fee2e2;color:#991b1b;border-radius:6px;padding:3px 8px;cursor:pointer;">×</button>` : ""}
+      </div>
+    `).join("");
+
+    listBox.querySelectorAll("[data-del-ytt]").forEach((btn) => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.delYtt);
+        const next = loadJson(STORAGE_YTT, []).filter((_, idx) => idx !== i);
+        saveJson(STORAGE_YTT, next);
+        renderFinanceUI();
+      };
+    });
+
+    const br = summary.breakdownByYtt || [];
+    document.getElementById("yttBreakdownBox").innerHTML = br.length
+      ? br.map((r) => `
+          <div style="padding:8px;border-bottom:1px solid #f1f5f9;">
+            <b>${r.yttName}</b> (${r.objectsCount} obyekt, ${r.hasSocialDiscount ? "0.5 BHM" : "1 BHM"})<br>
+            Tushum: ${fmt(r.yttRevenue)} · 1% soliq: ${fmt(r.yttIncomeTax)} · Ijtimoiy: ${fmt(r.yttSocialTax)}
+          </div>
+        `).join("")
+      : "<div style='color:#64748b;'>Hozircha obyektlar biriktirilmagan.</div>";
+  }
+
+  function toggleFinanceSection(show) {
+    ensureFinanceSection();
+    renderFinanceUI();
+    document.getElementById("financeSection").style.display = show ? "block" : "none";
+  }
+
+  window.openFinanceModule = () => toggleFinanceSection(true);
+  document.addEventListener("DOMContentLoaded", ensureFinanceSection);
+  setTimeout(ensureFinanceSection, 500);
+})();
+</script>
 </body>
 </body>
 </html>
