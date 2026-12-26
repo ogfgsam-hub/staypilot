@@ -652,25 +652,85 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
           <button class="btn btn-outline" id="logout" type="button" data-i18n="logout">Chiqish</button>
         </div>
       </div>
-      <div class="app-content" id="dashboard">
-       <div class="welcome-row"><div><h2 data-i18n="welcome">Xush kelibsiz!</h2><p data-i18n="workspaceIntro">Mehmonxona faoliyatingizni shu yerdan boshqaring.</p></div></div>
-        <div class="extranet-bar" id="extranetBar">
-  <div class="extranet-prop-picker">
-    <label for="extranetPropertySelect" data-i18n="extranetPropertyLabel">Obyekt:</label>
-    <select id="extranetPropertySelect">
-      <option value="ALL" data-i18n="extranetAllProperties">Barcha obyektlar</option>
-    </select>
-    <span class="extranet-status" id="extranetPropertyStatus" data-i18n="extranetAllStatus">• Barchasi</span>
-  </div>
-  <div class="extranet-tabs" role="tablist">
-    <button type="button" class="extranet-tab active" data-tab="overview" data-i18n="extranetTabCalendar">Kalendar</button>
-    <button type="button" class="extranet-tab" data-tab="bookings" data-i18n="extranetTabBookings">Bronlar</button>
-    <button type="button" class="extranet-tab" data-tab="rooms" data-i18n="extranetTabRooms">Xonalar</button>
-    <button type="button" class="extranet-tab" data-i18n="extranetTabProperties">Obyektlar</button>
-  </div>
-</div>
 
-        <section class="data-card" id="icalChannelsArea" style="margin-bottom:20px;">
+      <div class="app-content" id="dashboard">
+        <div class="welcome-row">
+          <div>
+            <h2 data-i18n="welcome">Xush kelibsiz!</h2>
+            <p data-i18n="workspaceIntro">Mehmonxona faoliyatingizni shu yerdan boshqaring.</p>
+          </div>
+        </div>
+
+        <div class="extranet-bar" id="extranetBar">
+          <div class="extranet-prop-picker">
+            <label for="extranetPropertySelect" data-i18n="extranetPropertyLabel">Obyekt:</label>
+            <select id="extranetPropertySelect">
+              <option value="ALL" data-i18n="extranetAllProperties">Barcha obyektlar</option>
+            </select>
+            <span class="extranet-status" id="extranetPropertyStatus" data-i18n="extranetAllStatus">• Barchasi</span>
+          </div>
+          <div class="extranet-tabs" role="tablist">
+            <button type="button" class="extranet-tab active" data-tab="overview" data-i18n="extranetTabCalendar">Kalendar</button>
+            <button type="button" class="extranet-tab" data-tab="bookings" data-i18n="extranetTabBookings">Bronlar</button>
+            <button type="button" class="extranet-tab" data-tab="rooms" data-i18n="extranetTabRooms">Xonalar</button>
+            <button type="button" class="extranet-tab" data-i18n="extranetTabProperties">Obyektlar</button>
+          </div>
+        </div>
+
+        <div class="data-grid">
+          <section class="data-card" id="propertiesArea">
+            <h3 data-i18n="addProperty">Obyekt qo‘shish</h3>
+            <form id="propertyForm">
+              <input id="propertyName" data-i18n-placeholder="propertyNamePlaceholder" placeholder="Obyekt nomi" required>
+              <input id="propertyAddress" data-i18n-placeholder="addressPlaceholder" placeholder="Manzil">
+              <button class="btn btn-primary" type="submit" data-i18n="saveProperty">Obyektni saqlash</button>
+            </form>
+            <div id="propertiesList"></div>
+          </section>
+
+          <section class="data-card" id="roomsArea">
+            <h3 data-i18n="addRoom">Xona qo‘shish</h3>
+            <form id="roomForm">
+              <label for="propertySelect" data-i18n="selectProperty">Obyektni tanlang</label>
+              <select id="propertySelect" required><option value="" data-i18n="chooseProperty">Avval obyekt qo‘shing</option></select>
+              <input id="roomName" data-i18n-placeholder="roomNamePlaceholder" placeholder="Xona nomi yoki raqami" required>
+              <input id="roomType" data-i18n-placeholder="roomTypePlaceholder" placeholder="Xona turi (masalan, Double)" required>
+              <input id="roomPrice" type="number" min="0" step="0.01" data-i18n-placeholder="roomPricePlaceholder" placeholder="Bir kechalik narx" required>
+              <button class="btn btn-primary" type="submit" data-i18n="saveRoom">Xonani saqlash</button>
+            </form>
+            <div id="roomsList"></div>
+          </section>
+
+          <section class="data-card" id="bookingsArea">
+            <h3 data-i18n="addBooking">Bron qo‘shish</h3>
+            <form id="bookingForm">
+              <label for="roomSelect" data-i18n="selectRoom">Xonani tanlang</label>
+              <select id="roomSelect" required><option value="" data-i18n="chooseRoom">Xonani tanlang</option></select>
+              <input id="guestName" data-i18n-placeholder="guestNamePlaceholder" placeholder="Mehmon ismi" required>
+              <input id="guestPhone" data-i18n-placeholder="phonePlaceholder" placeholder="Telefon raqami">
+              <label for="checkIn" data-i18n="checkIn">Kirish sanasi</label><input id="checkIn" type="date" required>
+              <label for="checkOut" data-i18n="checkOut">Chiqish sanasi</label><input id="checkOut" type="date" required>
+              <input id="totalPrice" type="number" min="0" step="0.01" data-i18n-placeholder="totalPricePlaceholder" placeholder="Umumiy narx" required>
+              <button class="btn btn-primary" type="submit" data-i18n="saveBooking">Bronni saqlash</button>
+            </form>
+            <div class="timeline-toolbar" id="timelineToolbar">
+              <div class="timeline-nav">
+                <button type="button" class="tl-nav-btn" id="timelinePrev" aria-label="Previous">◀</button>
+                <span class="timeline-range" id="timelineRange"></span>
+                <button type="button" class="tl-nav-btn" id="timelineNext" aria-label="Next">▶</button>
+                <button type="button" class="tl-nav-btn" id="timelineToday" data-i18n="timelineToday">Bugun</button>
+              </div>
+              <div class="timeline-legend">
+                <span class="tl-dot tl-confirmed"></span><span id="tlLegendConfirmed" data-i18n="timelineConfirmed">Tasdiqlangan</span>
+                <span class="tl-dot tl-cancelled"></span><span id="tlLegendCancelled" data-i18n="timelineCancelled">Bekor qilingan</span>
+              </div>
+            </div>
+            <div class="timeline-wrap" id="bookingsTimeline"></div>
+            <div id="bookingsList"></div>
+          </section>
+        </div>
+
+        <section class="data-card" id="icalChannelsArea" style="margin-top:20px;">
           <h3>Kanallarni ulash (iCal)</h3>
           <form id="icalChannelForm" style="display:grid; gap:12px;">
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
@@ -718,56 +778,6 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
           <div id="chList" style="display:grid; gap:10px;"></div>
         </section>
 
-        <div class="data-grid">
-          <section class="data-card" id="propertiesArea">
-            <h3 data-i18n="addProperty">Obyekt qo‘shish</h3>
-            <form id="propertyForm">
-              <input id="propertyName" data-i18n-placeholder="propertyNamePlaceholder" placeholder="Obyekt nomi" required>
-              <input id="propertyAddress" data-i18n-placeholder="addressPlaceholder" placeholder="Manzil">
-              <button class="btn btn-primary" type="submit" data-i18n="saveProperty">Obyektni saqlash</button>
-            </form>
-            <div id="propertiesList"></div>
-          </section>
-          <section class="data-card" id="roomsArea">
-            <h3 data-i18n="addRoom">Xona qo‘shish</h3>
-            <form id="roomForm">
-              <label for="propertySelect" data-i18n="selectProperty">Obyektni tanlang</label>
-              <select id="propertySelect" required><option value="" data-i18n="chooseProperty">Avval obyekt qo‘shing</option></select>
-              <input id="roomName" data-i18n-placeholder="roomNamePlaceholder" placeholder="Xona nomi yoki raqami" required>
-              <input id="roomType" data-i18n-placeholder="roomTypePlaceholder" placeholder="Xona turi (masalan, Double)" required>
-              <input id="roomPrice" type="number" min="0" step="0.01" data-i18n-placeholder="roomPricePlaceholder" placeholder="Bir kechalik narx" required>
-              <button class="btn btn-primary" type="submit" data-i18n="saveRoom">Xonani saqlash</button>
-            </form>
-            <div id="roomsList"></div>
-          </section>
-          <section class="data-card" id="bookingsArea">
-            <h3 data-i18n="addBooking">Bron qo‘shish</h3>
-            <form id="bookingForm">
-              <label for="roomSelect" data-i18n="selectRoom">Xonani tanlang</label>
-              <select id="roomSelect" required><option value="" data-i18n="chooseRoom">Xonani tanlang</option></select>
-              <input id="guestName" data-i18n-placeholder="guestNamePlaceholder" placeholder="Mehmon ismi" required>
-              <input id="guestPhone" data-i18n-placeholder="phonePlaceholder" placeholder="Telefon raqami">
-              <label for="checkIn" data-i18n="checkIn">Kirish sanasi</label><input id="checkIn" type="date" required>
-              <label for="checkOut" data-i18n="checkOut">Chiqish sanasi</label><input id="checkOut" type="date" required>
-              <input id="totalPrice" type="number" min="0" step="0.01" data-i18n-placeholder="totalPricePlaceholder" placeholder="Umumiy narx" required>
-              <button class="btn btn-primary" type="submit" data-i18n="saveBooking">Bronni saqlash</button>
-            </form>
-            <div class="timeline-toolbar" id="timelineToolbar">
-              <div class="timeline-nav">
-                <button type="button" class="tl-nav-btn" id="timelinePrev" aria-label="Previous">◀</button>
-                <span class="timeline-range" id="timelineRange"></span>
-                <button type="button" class="tl-nav-btn" id="timelineNext" aria-label="Next">▶</button>
-                <button type="button" class="tl-nav-btn" id="timelineToday" data-i18n="timelineToday">Bugun</button>
-              </div>
-              <div class="timeline-legend">
-                <span class="tl-dot tl-confirmed"></span><span id="tlLegendConfirmed" data-i18n="timelineConfirmed">Tasdiqlangan</span>
-                <span class="tl-dot tl-cancelled"></span><span id="tlLegendCancelled" data-i18n="timelineCancelled">Bekor qilingan</span>
-              </div>
-            </div>
-            <div class="timeline-wrap" id="bookingsTimeline"></div>
-            <div id="bookingsList"></div>
-          </section>
-        </div>
         <div id="appMessage" role="status" aria-live="polite"></div>
       </div>
     </div>
