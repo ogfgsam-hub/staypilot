@@ -619,15 +619,17 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
       <a class="app-nav-item" href="#propertiesArea" data-app-section="propertiesArea"><span>⌂</span><span data-i18n="properties">Obyektlar</span></a>
       <div class="sidebar-bottom">StayPilot<br><span data-i18n="workspaceCaption">Mehmondo‘stlik boshqaruvi</span></div>
     </aside>
-    <div class="app-main">
-     <div class="app-topbar">
-        <h1 data-i18n="dashboard">Boshqaruv paneli</h1>
-        <div class="app-topbar-actions">
-          <div class="preference-controls" aria-label="Display preferences">
-            <button class="preference-btn font-down" type="button" data-font="down" aria-label="Decrease text size" title="Decrease text size">A−</button>
-            <button class="preference-btn font-up" type="button" data-font="up" aria-label="Increase text size" title="Increase text size">A+</button>
-            <button class="preference-btn theme-toggle" type="button" aria-label="Change colour theme" title="Change colour theme" data-theme-toggle>☀️</button>
-          </div>
+   <div class="app-main">
+    <div class="app-topbar">
+      <h1 data-i18n="dashboard">Boshqaruv paneli</h1>
+      <div class="app-topbar-actions">
+        <span class="user-chip" id="userEmail"></span>
+        <button class="btn btn-outline" id="logout" type="button" data-i18n="logout">Chiqish</button>
+        <div class="preference-controls" aria-label="Display preferences">
+          <button class="preference-btn font-down" type="button" data-font="down" aria-label="Decrease text size" title="Decrease text size">A−</button>
+          <button class="preference-btn font-up" type="button" data-font="up" aria-label="Increase text size" title="Increase text size">A+</button>
+          <button class="preference-btn theme-toggle" type="button" aria-label="Change colour theme" title="Change colour theme" data-theme-toggle>☀️</button>
+        </div>
           <div class="language-picker language-picker-app" data-language-picker>
             <button type="button" class="language-trigger" aria-haspopup="listbox" aria-expanded="false"><img class="language-current-flag" src="" alt=""><span class="language-current-label">Özbekça</span><span class="language-chevron" aria-hidden="true">▾</span></button>
             <div class="language-menu" role="listbox" hidden>
