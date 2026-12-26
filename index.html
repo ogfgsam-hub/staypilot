@@ -2528,35 +2528,36 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
   }
 
  function detectTargetScript() {
-    const sel =
-      document.querySelector("select[id*='lang' i], select[class*='lang' i]") ||
-      document.querySelector("select");
-    const val = (
-      sel?.value ||
+    const langSelect =
+      document.querySelector("select[id*='lang' i], select[class*='lang' i], select[name*='lang' i]") ||
+      [...document.querySelectorAll("select")].find((s) =>
+        /ўзбек|o‘zbek|ozbek|кирилл|latin|lotin|cyr|lat/i.test(s.innerText || "")
+      );
+
+    const rawVal = (
+      langSelect?.value ||
+      langSelect?.selectedOptions?.[0]?.textContent ||
       window.currentLang ||
       localStorage.getItem("lang") ||
       ""
     ).toLowerCase();
 
-    if (val.includes("cyr") || val.includes("uz_cy") || val.includes("ўз") || val.includes("кирилл")) {
+    if (rawVal.includes("cyr") || rawVal.includes("uz_cy") || rawVal.includes("ўз") || rawVal.includes("кирилл")) {
       return "cyr";
     }
     if (
-      val.includes("lat") ||
-      val.includes("uz_la") ||
-      val.includes("o‘") ||
-      val.includes("o'") ||
-      val.includes("ó")
+      rawVal.includes("lat") ||
+      rawVal.includes("uz_la") ||
+      rawVal.includes("o‘") ||
+      rawVal.includes("o'") ||
+      rawVal.includes("ó") ||
+      rawVal.includes("lotin")
     ) {
       return "lat";
     }
 
-    const switcherText = sel?.selectedOptions?.[0]?.textContent || "";
-    if (/ўзбек|кирилл|cyr/i.test(switcherText)) return "cyr";
-    if (/lotin|latin|lat/i.test(switcherText)) return "lat";
-
     const pageText = document.body?.innerText || "";
-    if (/Бошқарув панели|Хуш келибсиз/.test(pageText)) return "cyr";
+    if (/Бошқарув панели|Хуш келибсиз|Чиқиш/.test(pageText)) return "cyr";
     return null;
   }
 
