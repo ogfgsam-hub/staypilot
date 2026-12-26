@@ -2287,25 +2287,52 @@ async function refreshIcalEventsOnCalendar() {
   }
 }
 
-    // 2) Agar iCal bloklari alohida jadvalda (ical_events / blocked_dates) bo‘lsa, ularni ham kalendarga chizish
-    const tableCandidates = ["ical_events", "external_events", "blocked_dates", "calendar_blocks"];
-    for (const table of tableCandidates) {
-      const { data, error } = await client.from(table).select("*");
-      if (!error && Array.isArray(data) && data.length > 0) {
-        if (typeof window.externalCalendarBlocks === "undefined") {
-          window.externalCalendarBlocks = [];
-        }
-        window.externalCalendarBlocks = data;
-        if (typeof renderCalendar === "function") renderCalendar();
-        break;
-      }
-    }
-  } catch (err) {
-    console.warn("iCal calendar refresh warning:", err);
-  }
-}
+(function () {
+  function setActiveSection(section) {
+    const target = section || "all";
 
-// 2. "Sync" / "Sinxronlash" tugmasi bosilganda, sinxron tugagach kalendarni avtomatik yangilash
+    document.querySelectorAll(".app-nav-item[data-app-section]").forEach((item) => {
+      item.classList.toggle("active", item.dataset.appSection === target);
+    });
+
+    const allManagedIds = [
+      "bookingsArea",
+      "roomsArea",
+      "propertiesArea",
+      "channelsSection",
+      "icalChannelsArea"
+    ];
+
+    const sectionMap = {
+      all: ["bookingsArea", "roomsArea", "propertiesArea"],
+      bookingsArea: ["bookingsArea"],
+      roomsArea: ["roomsArea"],
+      propertiesArea: ["propertiesArea"],
+      channelsArea: ["channelsSection", "icalChannelsArea"]
+    };
+
+    const visibleIds = sectionMap[target] || sectionMap.all;
+
+    allManagedIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = visibleIds.includes(id) ? "" : "none";
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    const navItem = e.target.closest(".app-nav-item[data-app-section]");
+    if (!navItem) return;
+    e.preventDefault();
+    setActiveSection(navItem.dataset.appSection);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setActiveSection("all"));
+  } else {
+    setActiveSection("all");
+  }
+})();
+
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
@@ -2314,7 +2341,6 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// Sahifa ochilganda ham 1 marta tekshirib yangilab qo‘yadi
 setTimeout(refreshIcalEventsOnCalendar, 1200);
 </script>
 </body>
