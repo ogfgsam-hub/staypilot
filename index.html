@@ -2454,6 +2454,148 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
     setTimeout(ensureExportIcsUi, 300);
   }
 })();
+    </script>
+<script>
+ (function () {
+  // "new_lat" = Ó, Ǵ, Ş, Ç | "classic_lat" = O‘, G‘, Sh, Ch
+  const SCRIPT_MODE = "new_lat";
+
+  const CYR_TO_NEW_LAT = {
+    "А": "A", "Б": "B", "В": "V", "Г": "G", "Д": "D", "Е": "E", "Ё": "Yo",
+    "Ж": "J", "З": "Z", "И": "I", "Й": "Y", "К": "K", "Л": "L", "М": "M",
+    "Н": "N", "О": "O", "П": "P", "Р": "R", "С": "S", "Т": "T", "У": "U",
+    "Ф": "F", "Х": "X", "Ц": "S", "Ч": "Ç", "Ш": "Ş", "Щ": "Ş", "Ъ": "’",
+    "Ы": "I", "Ь": "", "Э": "E", "Ю": "Yu", "Я": "Ya",
+    "Ў": "Ó", "Қ": "Q", "Ғ": "Ǵ", "Ҳ": "H",
+
+    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "yo",
+    "ж": "j", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
+    "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
+    "ф": "f", "х": "x", "ц": "s", "ч": "ç", "ш": "ş", "щ": "ş", "ъ": "’",
+    "ы": "i", "ь": "", "э": "e", "ю": "yu", "я": "ya",
+    "ў": "ó", "қ": "q", "ғ": "ǵ", "ҳ": "h"
+  };
+
+  const CYR_TO_CLASSIC_LAT = {
+    ...CYR_TO_NEW_LAT,
+    "Ў": "O‘", "Ғ": "G‘", "Ч": "Ch", "Ш": "Sh", "Щ": "Sh",
+    "ў": "o‘", "ғ": "g‘", "ч": "ch", "ш": "sh", "щ": "sh"
+  };
+
+  const LAT_TO_CYR_MULTI = [
+    ["O‘", "Ў"], ["O'", "Ў"], ["O`", "Ў"], ["Oʻ", "Ў"],
+    ["o‘", "ў"], ["o'", "ў"], ["o`", "ў"], ["oʻ", "ў"],
+    ["G‘", "Ғ"], ["G'", "Ғ"], ["G`", "Ғ"], ["Gʻ", "Ғ"],
+    ["g‘", "ғ"], ["g'", "ғ"], ["g`", "ғ"], ["gʻ", "ғ"],
+    ["Sh", "Ш"], ["SH", "Ш"], ["sh", "ш"],
+    ["Ch", "Ч"], ["CH", "Ч"], ["ch", "ч"],
+    ["Yo", "Ё"], ["YO", "Ё"], ["yo", "ё"],
+    ["Yu", "Ю"], ["YU", "Ю"], ["yu", "ю"],
+    ["Ya", "Я"], ["YA", "Я"], ["ya", "я"],
+    ["Ye", "Е"], ["YE", "Е"], ["ye", "е"]
+  ];
+
+  const LAT_TO_CYR_SINGLE = {
+    "Ó": "Ў", "ó": "ў",
+    "Ǵ": "Ғ", "ǵ": "ғ",
+    "Ş": "Ш", "ş": "ш",
+    "Ç": "Ч", "ç": "ч",
+    "A": "А", "B": "Б", "D": "Д", "E": "Е", "F": "Ф", "G": "Г", "H": "Ҳ",
+    "I": "И", "J": "Ж", "K": "К", "L": "Л", "M": "М", "N": "Н", "O": "О",
+    "P": "П", "Q": "Қ", "R": "Р", "S": "С", "T": "Т", "U": "У", "V": "В",
+    "X": "Х", "Y": "Й", "Z": "З",
+    "a": "а", "b": "б", "d": "д", "e": "е", "f": "ф", "g": "г", "h": "ҳ",
+    "i": "и", "j": "ж", "k": "к", "l": "л", "m": "м", "n": "н", "o": "о",
+    "p": "п", "q": "қ", "r": "р", "s": "с", "t": "т", "u": "у", "v": "в",
+    "x": "х", "y": "й", "z": "з"
+  };
+
+  function escapeRegExp(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function toLatin(str) {
+    const map = SCRIPT_MODE === "classic_lat" ? CYR_TO_CLASSIC_LAT : CYR_TO_NEW_LAT;
+    return str.replace(/[А-Яа-яЁёЎўҚқҒғҲҳ]/g, (ch) => map[ch] ?? ch);
+  }
+
+  function toCyrillic(str) {
+    let out = str;
+    for (const [lat, cyr] of LAT_TO_CYR_MULTI) {
+      out = out.replace(new RegExp(escapeRegExp(lat), "g"), cyr);
+    }
+    return out.replace(/[A-Za-zÓóǴǵŞşÇç]/g, (ch) => LAT_TO_CYR_SINGLE[ch] ?? ch);
+  }
+
+  function detectTargetScript() {
+    const sel = document.querySelector("select[id*='lang' i], select[class*='lang' i]");
+    const val = (sel?.value || window.currentLang || localStorage.getItem("lang") || "").toLowerCase();
+    if (val.includes("cyr") || val.includes("uz_cy") || val.includes("ўз")) return "cyr";
+    if (val.includes("lat") || val.includes("uz_la") || val.includes("o‘") || val.includes("o'")) return "lat";
+
+    const switcherText = sel?.selectedOptions?.[0]?.textContent || "";
+    if (/ўзбек|кирилл|cyr/i.test(switcherText)) return "cyr";
+    return null;
+  }
+
+  let running = false;
+  function convertVisibleUzbekText(forceScript) {
+    if (running) return;
+    const mode = forceScript || detectTargetScript();
+    if (!mode) return;
+
+    running = true;
+    try {
+      const root = document.getElementById("bookingsArea") || document.body;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const p = node.parentElement;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          if (["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "CODE", "PRE"].includes(p.tagName)) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          const txt = node.nodeValue;
+          if (!txt || !txt.trim()) return NodeFilter.FILTER_REJECT;
+          if (txt.includes("@") || /^https?:\/\//i.test(txt.trim())) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const fn = mode === "cyr" ? toCyrillic : toLatin;
+      let node;
+      while ((node = walker.nextNode())) {
+        const next = fn(node.nodeValue);
+        if (next !== node.nodeValue) node.nodeValue = next;
+      }
+
+      root.querySelectorAll("option").forEach((opt) => {
+        if (!opt.textContent.includes("@")) {
+          const next = fn(opt.textContent);
+          if (next !== opt.textContent) opt.textContent = next;
+        }
+      });
+    } finally {
+      running = false;
+    }
+  }
+
+  document.addEventListener("change", (e) => {
+    if (e.target.matches("select[id*='lang' i], select[class*='lang' i]")) {
+      setTimeout(() => convertVisibleUzbekText(), 100);
+    }
+  });
+
+  if (typeof window.applyLanguage === "function") {
+    const origApply = window.applyLanguage;
+    window.applyLanguage = function (...args) {
+      const res = origApply.apply(this, args);
+      setTimeout(() => convertVisibleUzbekText(), 50);
+      return res;
+    };
+  }
+
+  setTimeout(() => convertVisibleUzbekText(), 400);
+})();
 </script>
 </body>
 </html>
