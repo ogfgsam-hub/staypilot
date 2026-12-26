@@ -2220,6 +2220,55 @@ const appRoot = document.getElementById("app") || dataGrid;
   // Boshlang‘ich holat: Dashboard
   setActiveSection("all");
 })();
+    function translateConnectedChannelButtons() {
+  const area = document.getElementById("icalChannelsArea") || document.body;
+  if (!area) return;
+
+  const syncText = t("icalSyncBtn") || "Sync";
+  const deleteText = t("icalDeleteBtn") || "Delete";
+
+  area.querySelectorAll("button").forEach((btn) => {
+    const label = btn.textContent.trim().toLowerCase();
+    if (
+      btn.dataset.icalAction === "sync" ||
+      label === "sinxronlash" ||
+      label === "синхронлаш" ||
+      label === "синхронизировать" ||
+      label === "senkronize et" ||
+      label === "同期" ||
+      label === "sync"
+    ) {
+      btn.dataset.icalAction = "sync";
+      btn.textContent = syncText;
+    } else if (
+      btn.dataset.icalAction === "delete" ||
+      label === "o‘chirish" ||
+      label === "o'chirish" ||
+      label === "ўчириш" ||
+      label === "удалить" ||
+      label === "sil" ||
+      label === "削除" ||
+      label === "delete"
+    ) {
+      btn.dataset.icalAction = "delete";
+      btn.textContent = deleteText;
+    }
+  });
+}
+
+// Til o'zgarganda ham, yangi kanal qo'shilganda/o'chirilganda ham tarjima qilsin
+const icalObserver = new MutationObserver(() => {
+  translateConnectedChannelButtons();
+});
+icalObserver.observe(document.body, { childList: true, subtree: true });
+
+document.addEventListener("change", (e) => {
+  if (e.target && (e.target.id === "langSelect" || e.target.closest("[data-lang]"))) {
+    setTimeout(translateConnectedChannelButtons, 0);
+  }
+});
+
+translateConnectedChannelButtons();
 </script>
 </body>
 </html>
