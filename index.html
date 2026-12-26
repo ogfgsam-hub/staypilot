@@ -2632,21 +2632,100 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
   convertVisibleUzbekText();
 })();
 </script>
-  </script>
-<script>
-(function hideDuplicateNav() {
-  const hide = () => {
-    document.querySelectorAll("button, a").forEach((el) => {
-      const t = (el.textContent || "").trim();
-      if (["Kalendar", "Bronlar", "Xonalar", "Объектлар", "Календарь"].includes(t)) {
-        if (!el.closest("aside, nav, .sidebar, #sidebar")) {
-          el.style.display = "none";
-        }
-      }
-    });
+ <script>
+(function () {
+  const MULTI = [
+    ["o‘", "ў"], ["o'", "ў"], ["o`", "ў"], ["oʻ", "ў"], ["ó", "ў"],
+    ["g‘", "ғ"], ["g'", "ғ"], ["g`", "ғ"], ["gʻ", "ғ"], ["ǵ", "ғ"],
+    ["sh", "ш"], ["ş", "ш"],
+    ["ch", "ч"], ["ç", "ч"],
+    ["yo", "ё"], ["yu", "ю"], ["ya", "я"], ["ye", "е"]
+  ];
+  const SINGLE = {
+    a:"а",b:"б",d:"д",e:"е",f:"ф",g:"г",h:"ҳ",i:"и",j:"ж",k:"к",l:"л",m:"м",n:"н",o:"о",
+    p:"п",q:"қ",r:"р",s:"с",t:"т",u:"у",v:"в",x:"х",y:"й",z:"з"
   };
-  hide();
-  new MutationObserver(hide).observe(document.body, { childList: true, subtree: true });
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  function toCyrPreserveCase(text) {
+    let out = text;
+    for (const [lat, cyr] of MULTI) {
+      out = out.replace(new RegExp(esc(lat), "gi"), (m) => {
+        if (m === m.toUpperCase()) return cyr.toUpperCase();
+        if (m[0] === m[0].toUpperCase()) return cyr[0].toUpperCase() + cyr.slice(1);
+        return cyr;
+      });
+    }
+    return out.replace(/[A-Za-z]/g, (ch) => {
+      const low = ch.toLowerCase();
+      const mapped = SINGLE[low];
+      if (!mapped) return ch;
+      return ch === low ? mapped : mapped.toUpperCase();
+    });
+  }
+
+  function isCyrUI() {
+    const txt = document.body?.innerText || "";
+    return /Бошқарув панели|Хуш келибсиз|Чиқиш/.test(txt);
+  }
+
+  let busy = false;
+  function syncUI() {
+    if (busy) return;
+    busy = true;
+    try {
+      // 1. Ortqcha filtr tugmalarini yashirish (chap menyuga tegmasdan)
+      document.querySelectorAll("button, a").forEach((el) => {
+        const t = (el.textContent || "").trim();
+        if (["Kalendar", "Bronlar", "Xonalar", "Объектлар", "Календарь"].includes(t)) {
+          if (!el.closest("aside, nav, .sidebar, #sidebar")) {
+            el.style.display = "none";
+          }
+        }
+      });
+
+      // 2. Agar UI kirillda bo‘lsa, qolgan lotin yozuvlarni kirillga o‘tkazish
+      if (!isCyrUI()) return;
+
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const p = node.parentElement;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          if (["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "CODE", "PRE"].includes(p.tagName)) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          const v = node.nodeValue || "";
+          if (!v.trim() || v.includes("@") || /^https?:\/\//i.test(v.trim())) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      let n;
+      while ((n = walker.nextNode())) {
+        const next = toCyrPreserveCase(n.nodeValue);
+        if (next !== n.nodeValue) n.nodeValue = next;
+      }
+
+      document.querySelectorAll("option").forEach((opt) => {
+        if (!opt.textContent.includes("@")) {
+          const next = toCyrPreserveCase(opt.textContent);
+          if (next !== opt.textContent) opt.textContent = next;
+        }
+      });
+    } finally {
+      busy = false;
+    }
+  }
+
+  syncUI();
+  setTimeout(syncUI, 300);
+  setTimeout(syncUI, 1000);
+  new MutationObserver(() => {
+    clearTimeout(window.__spSyncT);
+    window.__spSyncT = setTimeout(syncUI, 120);
+  }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
