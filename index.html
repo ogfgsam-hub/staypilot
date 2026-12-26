@@ -2979,10 +2979,22 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
       : "<div style='color:#64748b;'>Hozircha obyektlar biriktirilmagan.</div>";
   }
 
-  function toggleFinanceSection(show) {
+ function toggleFinanceSection(show) {
     ensureFinanceSection();
     renderFinanceUI();
-    document.getElementById("financeSection").style.display = show ? "block" : "none";
+    const sec = document.getElementById("financeSection");
+    if (!sec) return;
+    if (show) {
+      if (sec.parentElement !== document.body) {
+        document.body.appendChild(sec);
+      }
+      sec.style.display = "block";
+      sec.style.position = "relative";
+      sec.style.zIndex = "9999";
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      sec.style.display = "none";
+    }
   }
 
   window.openFinanceModule = () => toggleFinanceSection(true);
