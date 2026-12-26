@@ -2633,6 +2633,96 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
 })();
 </script>
  <script>
+   window.calculateFinanceByYtt = function calculateFinanceByYtt({
+  objects = [],
+  yttEntities = [],
+  bookings = [],
+  expenses = [],
+  bhm = 0,
+  monthsCount = 1,
+  incomeTaxRate = 0.01,
+  selectedObjectId = "ALL"
+}) {
+  const bhmNum = Number(bhm) || 0;
+
+  const yttMap = new Map(yttEntities.map((y) => [y.id, y]));
+  const objectsByYtt = new Map();
+
+  for (const obj of objects) {
+    const yttId = obj.yttId || "default_ytt";
+    if (!objectsByYtt.has(yttId)) objectsByYtt.set(yttId, []);
+    objectsByYtt.get(yttId).push(obj.id);
+  }
+
+  const visibleObjectIds =
+    selectedObjectId === "ALL"
+      ? new Set(objects.map((o) => o.id))
+      : new Set([selectedObjectId]);
+
+  let grossRevenue = 0;
+  let totalExpenses = 0;
+  let incomeTax = 0;
+  let socialTax = 0;
+
+  const breakdownByYtt = [];
+
+  for (const [yttId, objIds] of objectsByYtt.entries()) {
+    const ytt = yttMap.get(yttId) || { id: yttId, name: yttId, hasSocialDiscount: false };
+
+    const yttRevenue = bookings
+      .filter((b) => objIds.includes(b.objectId))
+      .reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+
+    const yttExpenses = expenses
+      .filter((e) => objIds.includes(e.objectId))
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+    const yttIncomeTax = Math.round(yttRevenue * incomeTaxRate);
+    const bhmMultiplier = ytt.hasSocialDiscount ? 0.5 : 1;
+    const yttSocialTax = Math.round(monthsCount * bhmMultiplier * bhmNum);
+
+    grossRevenue += yttRevenue;
+    totalExpenses += yttExpenses;
+    incomeTax += yttIncomeTax;
+    socialTax += yttSocialTax;
+
+    const visibleRevenue = bookings
+      .filter((b) => objIds.includes(b.objectId) && visibleObjectIds.has(b.objectId))
+      .reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+
+    const visibleExpenses = expenses
+      .filter((e) => objIds.includes(e.objectId) && visibleObjectIds.has(e.objectId))
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+    breakdownByYtt.push({
+      yttId,
+      yttName: ytt.name,
+      objectsCount: objIds.length,
+      hasSocialDiscount: Boolean(ytt.hasSocialDiscount),
+      yttRevenue,
+      yttExpenses,
+      yttIncomeTax,
+      yttSocialTax,
+      visibleRevenue,
+      visibleExpenses
+    });
+  }
+
+  const totalTax = incomeTax + socialTax;
+  const operatingProfit = grossRevenue - totalExpenses;
+  const netProfit = operatingProfit - totalTax;
+
+  return {
+    grossRevenue,
+    totalExpenses,
+    operatingProfit,
+    incomeTax,
+    socialTax,
+    totalTax,
+    netProfit,
+    breakdownByYtt
+  };
+};
 (function () {
   const MULTI = [
     ["o‘", "ў"], ["o'", "ў"], ["o`", "ў"], ["oʻ", "ў"], ["ó", "ў"],
