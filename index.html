@@ -2220,15 +2220,17 @@ const appRoot = document.getElementById("app") || dataGrid;
   // Boshlang‘ich holat: Dashboard
   setActiveSection("all");
 })();
-    function translateConnectedChannelButtons() {
+   function translateConnectedChannelButtons() {
   const area = document.getElementById("icalChannelsArea") || document.body;
   if (!area) return;
 
-  const syncText = t("icalSyncBtn") || "Sync";
-  const deleteText = t("icalDeleteBtn") || "Delete";
+  const syncText = (typeof t === "function" ? t("icalSyncBtn") : null) || "Sync";
+  const deleteText = (typeof t === "function" ? t("icalDeleteBtn") : null) || "Delete";
 
   area.querySelectorAll("button").forEach((btn) => {
-    const label = btn.textContent.trim().toLowerCase();
+    const raw = btn.textContent.trim();
+    const label = raw.toLowerCase();
+
     if (
       btn.dataset.icalAction === "sync" ||
       label === "sinxronlash" ||
@@ -2239,7 +2241,7 @@ const appRoot = document.getElementById("app") || dataGrid;
       label === "sync"
     ) {
       btn.dataset.icalAction = "sync";
-      btn.textContent = syncText;
+      if (raw !== syncText) btn.textContent = syncText;
     } else if (
       btn.dataset.icalAction === "delete" ||
       label === "o‘chirish" ||
@@ -2251,20 +2253,25 @@ const appRoot = document.getElementById("app") || dataGrid;
       label === "delete"
     ) {
       btn.dataset.icalAction = "delete";
-      btn.textContent = deleteText;
+      if (raw !== deleteText) btn.textContent = deleteText;
     }
   });
 }
 
-// Til o'zgarganda ham, yangi kanal qo'shilganda/o'chirilganda ham tarjima qilsin
+// Cheksiz siklsiz: faqat haqiqatan ham yangi element qo'shilganda 1 marta ishlaydi
+let icalTimer = null;
 const icalObserver = new MutationObserver(() => {
-  translateConnectedChannelButtons();
+  if (icalTimer) return;
+  icalTimer = setTimeout(() => {
+    icalTimer = null;
+    translateConnectedChannelButtons();
+  }, 50);
 });
 icalObserver.observe(document.body, { childList: true, subtree: true });
 
 document.addEventListener("change", (e) => {
   if (e.target && (e.target.id === "langSelect" || e.target.closest("[data-lang]"))) {
-    setTimeout(translateConnectedChannelButtons, 0);
+    setTimeout(translateConnectedChannelButtons, 50);
   }
 });
 
