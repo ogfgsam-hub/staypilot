@@ -617,6 +617,7 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
       <a class="app-nav-item" href="#bookingsArea" data-app-section="bookingsArea"><span>▤</span><span data-i18n="bookings">Bronlar</span></a>
       <a class="app-nav-item" href="#roomsArea" data-app-section="roomsArea"><span>▥</span><span data-i18n="rooms">Xonalar</span></a>
       <a class="app-nav-item" href="#propertiesArea" data-app-section="propertiesArea"><span>⌂</span><span data-i18n="properties">Obyektlar</span></a>
+      <a class="app-nav-item" href="#channelsSection" data-app-section="channelsArea"><span>⇄</span><span data-i18n="icalNav">Kanallar (iCal)</span></a>
       <div class="sidebar-bottom">StayPilot<br><span data-i18n="workspaceCaption">Mehmondo‘stlik boshqaruvi</span></div>
     </aside>
    <div class="app-main">
@@ -813,6 +814,8 @@ ja:{edit:"編集",cancelBooking:"キャンセル",delete:"削除",deleted:"削�
 };
 const icalTranslations = {
   uz: {
+    icalNav: "Kanallar (iCal)",
+    extranetTabProperties: "Obyektlar",
     icalTitle: "Kanallarni ulash (iCal)",
     icalDesc: "Airbnb, Booking.com yoki Trip.com’dan olingan .ics eksport havolasini bir marta joylashtiring — bronlar avtomatik kalendarga tushadi.",
     icalFormat: ".ics",
@@ -835,6 +838,8 @@ const icalTranslations = {
     icalConfirmDelete: "Kanalni o‘chirasizmi?"
   },
   "uz-Cyrl": {
+    icalNav: "Каналлар (iCal)",
+    extranetTabProperties: "Объектлар",
     icalTitle: "Каналларни улаш (iCal)",
     icalDesc: "Airbnb, Booking.com ёки Trip.com’дан олинган .ics экспорт ҳаволасини бир марта жойлаштиринг — бронлар автоматик календарга тушади.",
     icalFormat: ".ics",
@@ -857,6 +862,8 @@ const icalTranslations = {
     icalConfirmDelete: "Канални ўчирасизми?"
   },
   ru: {
+    icalNav: "Каналы (iCal)",
+    extranetTabProperties: "Объекты",
     icalTitle: "Подключение каналов (iCal)",
     icalDesc: "Вставьте ссылку экспорта .ics из Airbnb, Booking.com или Trip.com — бронирования автоматически попадут в календарь.",
     icalFormat: ".ics",
@@ -879,6 +886,8 @@ const icalTranslations = {
     icalConfirmDelete: "Удалить канал?"
   },
   en: {
+    icalNav: "Channels (iCal)",
+    extranetTabProperties: "Properties",
     icalTitle: "Channel Connection (iCal)",
     icalDesc: "Paste your .ics export link from Airbnb, Booking.com, or Trip.com once — bookings will sync to your calendar automatically.",
     icalFormat: ".ics",
@@ -901,6 +910,8 @@ const icalTranslations = {
     icalConfirmDelete: "Delete this channel?"
   },
   tr: {
+    icalNav: "Kanallar (iCal)",
+    extranetTabProperties: "Tesisler",
     icalTitle: "Kanal Bağlantısı (iCal)",
     icalDesc: "Airbnb, Booking.com veya Trip.com'dan aldığınız .ics dışa aktarma bağlantısını bir kez yapıştırın — rezervasyonlar takviminize otomatik düşer.",
     icalFormat: ".ics",
@@ -923,6 +934,8 @@ const icalTranslations = {
     icalConfirmDelete: "Bu kanal silinsin mi?"
   },
   ja: {
+    icalNav: "チャネル (iCal)",
+    extranetTabProperties: "施設",
     icalTitle: "チャネル連携（iCal）",
     icalDesc: "Airbnb、Booking.com、Trip.comの.icsエクスポートURLを一度貼り付けるだけで、予約が自動的にカレンダーに同期されます。",
     icalFormat: ".ics",
@@ -2157,6 +2170,55 @@ const appRoot = document.getElementById("app") || dataGrid;
   } else {
     initChannels();
   }
+})();
+</script>
+  <script>
+(function () {
+  function setActiveSection(section) {
+    const target = section || "all";
+
+    // Chap menyudagi active holatni yangilash
+    document.querySelectorAll(".app-nav-item[data-app-section]").forEach((item) => {
+      item.classList.toggle("active", item.dataset.app-section === target);
+    });
+
+    const ids = ["bookingsArea", "roomsArea", "propertiesArea", "channelsSection", "icalChannelsArea"];
+    const sectionMap = {
+      bookingsArea: ["bookingsArea"],
+      roomsArea: ["roomsArea"],
+      propertiesArea: ["propertiesArea"],
+      channelsArea: ["channelsSection", "icalChannelsArea"]
+    };
+
+    if (target === "all") {
+      // Dashboard: iCal bloklarini yashiramiz, asosiy bo‘limlarni ko‘rsatamiz
+      ["bookingsArea", "roomsArea", "propertiesArea"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "";
+      });
+      ["channelsSection", "icalChannelsArea"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+      });
+      return;
+    }
+
+    const visibleIds = sectionMap[target] || [];
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = visibleIds.includes(id) ? "" : "none";
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    const navItem = e.target.closest(".app-nav-item[data-app-section]");
+    if (!navItem) return;
+    e.preventDefault();
+    setActiveSection(navItem.dataset.appSection);
+  });
+
+  // Boshlang‘ich holat: Dashboard
+  setActiveSection("all");
 })();
 </script>
 </body>
