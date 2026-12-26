@@ -2342,6 +2342,118 @@ document.addEventListener("click", (e) => {
 });
 
 setTimeout(refreshIcalEventsOnCalendar, 1200);
+    (function () {
+  function getSupabaseUrlForExport() {
+    if (window.SUPABASE_URL) return String(window.SUPABASE_URL).replace(/\/+$/, "");
+    const client =
+      window.supabaseClient ||
+      (typeof supabase !== "undefined" ? supabase : null) ||
+      (typeof sb !== "undefined" ? sb : null);
+    const url = client?.supabaseUrl || client?.rest?.url;
+    if (url) return String(url).replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "");
+    return "https://kqvfjgquizxlpskmcheu.supabase.co";
+  }
+
+  function buildExportIcsUrl(roomId, propertyId) {
+    const base = getSupabaseUrlForExport();
+    const params = new URLSearchParams({ room_id: roomId.trim() });
+    if (propertyId && propertyId.trim()) {
+      params.set("property_id", propertyId.trim());
+    }
+    return `${base}/functions/v1/export-ical?${params.toString()}`;
+  }
+
+  function ensureExportIcsUi() {
+    const host =
+      document.getElementById("icalChannelsArea") ||
+      document.getElementById("channelsSection");
+    if (!host || document.getElementById("staypilotExportIcsBox")) return;
+
+    const roomInput =
+      document.querySelector('input[placeholder*="UUID"]') ||
+      document.getElementById("icalRoomId") ||
+      null;
+
+    const box = document.createElement("div");
+    box.id = "staypilotExportIcsBox";
+    box.style.cssText =
+      "margin-top:16px;padding:14px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafc;";
+
+    box.innerHTML = `
+      <div style="font-weight:600;margin-bottom:8px;">Export iCal (.ics) — Booking / Airbnb</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input
+          id="exportRoomIdInput"
+          type="text"
+          placeholder="Room UUID (masalan: 622a3a10-...)"
+          style="flex:1;min-width:240px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;"
+        />
+        <button
+          id="generateExportIcsBtn"
+          type="button"
+          style="padding:8px 14px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;font-weight:600;"
+        >
+          Export iCal havolasini olish
+        </button>
+        <button
+          id="copyExportIcsBtn"
+          type="button"
+          style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;cursor:pointer;"
+        >
+          Nusxalash
+        </button>
+      </div>
+      <input
+        id="exportIcsUrlOutput"
+        type="text"
+        readonly
+        placeholder="Havola shu yerda paydo bo‘ladi..."
+        style="width:100%;margin-top:10px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#eef2f7;color:#0f172a;"
+      />
+    `;
+
+    host.appendChild(box);
+
+    const exportRoomInput = document.getElementById("exportRoomIdInput");
+    const outputInput = document.getElementById("exportIcsUrlOutput");
+    const genBtn = document.getElementById("generateExportIcsBtn");
+    const copyBtn = document.getElementById("copyExportIcsBtn");
+
+    if (roomInput && roomInput.value && exportRoomInput) {
+      exportRoomInput.value = roomInput.value;
+    }
+
+    genBtn.addEventListener("click", () => {
+      const roomId = (exportRoomInput?.value || roomInput?.value || "").trim();
+      if (!roomId) {
+        alert("Avval Room UUID kiriting.");
+        return;
+      }
+      outputInput.value = buildExportIcsUrl(roomId);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!outputInput.value) return;
+      try {
+        await navigator.clipboard.writeText(outputInput.value);
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = "Nusxalandi ✓";
+        setTimeout(() => {
+          copyBtn.textContent = prev;
+        }, 1500);
+      } catch {
+        outputInput.select();
+        document.execCommand("copy");
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(ensureExportIcsUi, 300));
+  } else {
+    setTimeout(ensureExportIcsUi, 300);
+  }
+})();
 </script>
 </body>
 </html>
