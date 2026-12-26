@@ -2847,16 +2847,54 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
     if (document.getElementById("financeSection")) return;
 
     // 1. Chap menyuga "Moliya" tugmasi qo'shish
-    const navContainer = document.querySelector("aside nav, .sidebar nav, aside, .sidebar");
-    if (navContainer && !document.getElementById("navFinanceBtn")) {
-      const btn = document.createElement("button");
-      btn.id = "navFinanceBtn";
-      btn.type = "button";
+    const findSidebarMenuContainer = () => {
+      const candidates = Array.from(
+        document.querySelectorAll("aside a, aside button, nav a, nav button, .mock-sidebar a, .mock-sidebar button")
+      );
+      const icalItem = candidates.find((el) => /ical|kanallar|каналы/i.test(el.textContent || ""));
+      if (icalItem && icalItem.parentElement) {
+        return { container: icalItem.parentElement, afterEl: icalItem };
+      }
+      const aside = document.querySelector("aside.mock-sidebar") || document.querySelector("aside, nav, .sidebar");
+      return aside ? { container: aside, afterEl: null } : null;
+    };
+
+    const mountFinanceNavButton = () => {
+      let btn = document.getElementById("navFinanceBtn");
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.id = "navFinanceBtn";
+        btn.type = "button";
+        btn.addEventListener("click", () => toggleFinanceSection(true));
+      }
       btn.textContent = "Moliya";
-      btn.style.cssText = "width:100%;text-align:left;padding:10px 14px;margin-top:6px;border:0;border-radius:8px;background:transparent;color:#cbd5e1;cursor:pointer;font-weight:600;";
-      btn.addEventListener("click", () => toggleFinanceSection(true));
-      navContainer.appendChild(btn);
-    }
+      btn.style.cssText = [
+        "display:flex",
+        "align-items:center",
+        "width:100%",
+        "padding:10px 14px",
+        "margin-top:6px",
+        "border:0",
+        "border-radius:8px",
+        "background:rgba(255,255,255,0.12)",
+        "color:#fff",
+        "cursor:pointer",
+        "font-size:14px",
+        "font-weight:600",
+        "visibility:visible",
+        "opacity:1"
+      ].join(";");
+
+      const target = findSidebarMenuContainer();
+      if (target) {
+        if (target.afterEl && target.afterEl.nextSibling !== btn) {
+          target.afterEl.insertAdjacentElement("afterend", btn);
+        } else if (!target.afterEl && btn.parentElement !== target.container) {
+          target.container.appendChild(btn);
+        }
+      }
+    };
+    mountFinanceNavButton();
 
     // 2. Asosiy kontent ichiga Moliya bo'limi (KPI + YTT boshqaruvi)
     const mainEl = document.querySelector("main, .main-content, #app") || document.body;
