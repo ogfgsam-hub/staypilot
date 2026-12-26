@@ -648,52 +648,7 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
           Airbnb, Booking.com yoki Trip.com’dan olingan <b>.ics</b> eksport havolasini bir marta joylashtiring — bronlar avtomatik kalendarga tushadi.
         </p>
 
-        <form id="icalChannelForm" style="display:grid; gap:12px;">
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-            <div>
-              <label for="chPropertyId" style="display:block; font-size:13px; margin-bottom:4px;">Obyekt (Property ID)</label>
-              <input id="chPropertyId" type="text" required placeholder="Obyekt UUID" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;" />
-            </div>
-            <div>
-              <label for="chRoomId" style="display:block; font-size:13px; margin-bottom:4px;">Xona (Room ID)</label>
-              <input id="chRoomId" type="text" required placeholder="Xona UUID" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;" />
-            </div>
-          </div>
-
-          <div style="display:grid; grid-template-columns:1fr 2fr; gap:12px;">
-            <div>
-              <label for="chProvider" style="display:block; font-size:13px; margin-bottom:4px;">Platforma</label>
-              <select id="chProvider" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;">
-                <option value="airbnb">Airbnb</option>
-                <option value="booking">Booking.com</option>
-                <option value="trip">Trip.com</option>
-                <option value="other">Boshqa (.ics)</option>
-              </select>
-            </div>
-            <div>
-              <label for="chLabel" style="display:block; font-size:13px; margin-bottom:4px;">Kanal nomi</label>
-              <input id="chLabel" type="text" placeholder="Masalan: Airbnb - Room 1" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;" />
-            </div>
-          </div>
-
-          <div>
-            <label for="chIcalUrl" style="display:block; font-size:13px; margin-bottom:4px;">iCal (.ics) havola</label>
-            <input id="chIcalUrl" type="url" required placeholder="https://www.airbnb.com/calendar/ical/..." style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;" />
-          </div>
-
-          <button id="chSaveBtn" type="submit" style="padding:12px 16px; border:none; border-radius:8px; background:#16a34a; color:#fff; font-weight:600; cursor:pointer;">
-            Saqlash va sinxronlash
-          </button>
-        </form>
-
-        <div id="chStatus" style="margin-top:12px; font-size:14px;"></div>
-
-        <hr style="margin:20px 0; border:none; border-top:1px solid #e5e7eb;" />
-
-        <h4 style="margin:0 0 10px;">Ulangan kanallar</h4>
-        <div id="chList" style="display:grid; gap:10px;"></div>
-      </section>
-          <span class="user-chip" id="userEmail"></span>
+      <span class="user-chip" id="userEmail"></span>
           <button class="btn btn-outline" id="logout" type="button" data-i18n="logout">Chiqish</button>
         </div>
       </div>
@@ -711,9 +666,58 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
     <button type="button" class="extranet-tab active" data-tab="overview" data-i18n="extranetTabCalendar">Kalendar</button>
     <button type="button" class="extranet-tab" data-tab="bookings" data-i18n="extranetTabBookings">Bronlar</button>
     <button type="button" class="extranet-tab" data-tab="rooms" data-i18n="extranetTabRooms">Xonalar</button>
-    <button type="button" class="extranet-tab" data-tab="properties" data-i18n="extranetTabProperties">Obyektlar</button>
+    <button type="button" class="extranet-tab" data-i18n="extranetTabProperties">Obyektlar</button>
   </div>
 </div>
+
+        <section class="data-card" id="icalChannelsArea" style="margin-bottom:20px;">
+          <h3>Kanallarni ulash (iCal)</h3>
+          <form id="icalChannelForm" style="display:grid; gap:12px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div>
+                <label for="chPropertyId" style="display:block; font-size:13px; margin-bottom:4px;">Obyekt (Property ID)</label>
+                <input id="chPropertyId" type="text" required placeholder="Obyekt UUID" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;" />
+              </div>
+              <div>
+                <label for="chRoomId" style="display:block; font-size:13px; margin-bottom:4px;">Xona (Room ID)</label>
+                <input id="chRoomId" type="text" required placeholder="Xona UUID" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;" />
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 2fr; gap:12px;">
+              <div>
+                <label for="chProvider" style="display:block; font-size:13px; margin-bottom:4px;">Platforma</label>
+                <select id="chProvider" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;">
+                  <option value="airbnb">Airbnb</option>
+                  <option value="booking">Booking.com</option>
+                  <option value="trip">Trip.com</option>
+                  <option value="other">Boshqa (.ics)</option>
+                </select>
+              </div>
+              <div>
+                <label for="chLabel" style="display:block; font-size:13px; margin-bottom:4px;">Kanal nomi</label>
+                <input id="chLabel" type="text" placeholder="Masalan: Airbnb - Room 1" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;" />
+              </div>
+            </div>
+
+            <div>
+              <label for="chIcalUrl" style="display:block; font-size:13px; margin-bottom:4px;">iCal (.ics) havola</label>
+              <input id="chIcalUrl" type="url" required placeholder="https://www.airbnb.com/calendar/ical/..." style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;" />
+            </div>
+
+            <button id="chSaveBtn" type="submit" style="padding:12px 16px; border:none; border-radius:8px; background:#16a34a; color:#fff; font-weight:600; cursor:pointer;">
+              Saqlash va sinxronlash
+            </button>
+          </form>
+
+          <div id="chStatus" style="margin-top:12px; font-size:14px;"></div>
+
+          <hr style="margin:20px 0; border:none; border-top:1px solid #e5e7eb;" />
+
+          <h4 style="margin:0 0 10px;">Ulangan kanallar</h4>
+          <div id="chList" style="display:grid; gap:10px;"></div>
+        </section>
+
         <div class="data-grid">
           <section class="data-card" id="propertiesArea">
             <h3 data-i18n="addProperty">Obyekt qo‘shish</h3>
