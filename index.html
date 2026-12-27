@@ -3166,6 +3166,75 @@ function applyFinanceTranslations() {
   document.addEventListener("DOMContentLoaded", ensureFinanceSection);
   setTimeout(ensureFinanceSection, 500);
 })();
+    Object.assign(SP_FINANCE_I18N, {
+    fin_currency: { uz: "so‘m", "uz-Cyrl": "сўм", ru: "сум", en: "UZS", ja: "スム" },
+    fin_bhm_unit: { uz: "BHM", "uz-Cyrl": "БҲМ", ru: "БРВ", en: "BHM", ja: "BHM" },
+    fin_base_ytt_full: {
+      uz: "Asosiy YTT (1 BHM)",
+      "uz-Cyrl": "Асосий ЯТТ (1 БҲМ)",
+      ru: "Основное ИП (1 БРВ)",
+      en: "Default entity (1 BHM)",
+      ja: "基本事業主 (1 BHM)"
+    }
+  });
+
+  function translateTextNodeDeep(root, mapFn) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && n.nodeValue.trim()) nodes.push(n);
+    }
+    nodes.forEach((node) => {
+      const next = mapFn(node.nodeValue);
+      if (next !== null && next !== node.nodeValue) {
+        node.nodeValue = next;
+      }
+    });
+  }
+
+  const _prevApplyFinanceTranslations = typeof applyFinanceTranslations === "function"
+    ? applyFinanceTranslations
+    : null;
+
+  applyFinanceTranslations = function () {
+    if (_prevApplyFinanceTranslations) _prevApplyFinanceTranslations();
+    const sec = document.getElementById("financeSection");
+    if (!sec) return;
+
+    const kpiKeys = ["fin_gross_revenue", "fin_expenses", "fin_tax_total", "fin_net_profit"];
+    const kpiMatches = [...sec.querySelectorAll("div, span, p, small")].filter((el) => {
+      if (el.children.length > 0) return false;
+      const t = (el.textContent || "").trim();
+      return /yalpi tushum|валовый доход|gross revenue|総売上|xarajatlar|расходы|expenses|経費|soliq \(1%|налог \(1%|tax \(1%|税金（1%|sof foyda|чистая прибыль|net profit|純利益/i.test(t);
+    });
+    kpiMatches.slice(0, 4).forEach((el, i) => {
+      if (kpiKeys[i]) el.textContent = spText(kpiKeys[i]);
+    });
+
+    const cur = spText("fin_currency");
+    const bhmUnit = spText("fin_bhm_unit");
+    translateTextNodeDeep(sec, (txt) => {
+      let out = txt;
+      out = out.replace(/\bso['‘’]?m\b|сўм|сум|UZS|スム/gi, cur);
+      out = out.replace(/\bBHM\b|БҲМ|БРВ/g, bhmUnit);
+      out = out.replace(/Asosiy YTT\s*\(1[^)]*\)/i, spText("fin_base_ytt_full"));
+      out = out.replace(/Hozircha obyektlar biriktirilmagan\.?/i, spText("fin_no_objects"));
+      out = out.replace(/Nogiron yoki nafaqaxo['‘’]?r[^)]*\)/i, spText("fin_ytt_discount"));
+      return out;
+    });
+  };
+
+  if (typeof renderFinanceUI === "function" && !window.__spFinRenderWrapped) {
+    window.__spFinRenderWrapped = true;
+    const _origRenderFinanceUI = renderFinanceUI;
+    renderFinanceUI = function (...args) {
+      const res = _origRenderFinanceUI.apply(this, args);
+      applyFinanceTranslations();
+      return res;
+    };
+  }
 </script>
 </body>
 </body>
