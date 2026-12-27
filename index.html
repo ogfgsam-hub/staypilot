@@ -3026,10 +3026,18 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
       if (sec.parentElement !== document.body) {
         document.body.appendChild(sec);
       }
-      sec.style.display = "block";
-      sec.style.position = "relative";
-      sec.style.zIndex = "9999";
-      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      sec.style.cssText = [
+        "display:block",
+        "position:fixed",
+        "inset:20px",
+        "z-index:99999",
+        "overflow-y:auto",
+        "margin:0",
+        "padding:24px",
+        "background:#fff",
+        "border-radius:16px",
+        "box-shadow:0 20px 60px rgba(15,23,42,0.35)"
+      ].join(";");
     } else {
       sec.style.display = "none";
     }
