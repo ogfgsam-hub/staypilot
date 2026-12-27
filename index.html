@@ -3166,7 +3166,11 @@ function applyFinanceTranslations() {
   document.addEventListener("DOMContentLoaded", ensureFinanceSection);
   setTimeout(ensureFinanceSection, 500);
 })();
-    Object.assign(SP_FINANCE_I18N, {
+    const SP_FINANCE_I18N_FALLBACK = {
+    fin_gross_revenue: { uz: "Yalpi tushum", "uz-Cyrl": "Ялпи тушум", ru: "Валовый доход", en: "Gross revenue", ja: "総売上" },
+    fin_expenses: { uz: "Xarajatlar", "uz-Cyrl": "Харажатлар", ru: "Расходы", en: "Expenses", ja: "経費" },
+    fin_tax_total: { uz: "Soliq (1% + ijtimoiy)", "uz-Cyrl": "Солиқ (1% + ижтимоий)", ru: "Налог (1% + соц.)", en: "Tax (1% + social)", ja: "税金（1%＋社会保険）" },
+    fin_net_profit: { uz: "Sof foyda", "uz-Cyrl": "Соф фойда", ru: "Чистая прибыль", en: "Net profit", ja: "純利益" },
     fin_currency: { uz: "so‘m", "uz-Cyrl": "сўм", ru: "сум", en: "UZS", ja: "スム" },
     fin_bhm_unit: { uz: "BHM", "uz-Cyrl": "БҲМ", ru: "БРВ", en: "BHM", ja: "BHM" },
     fin_base_ytt_full: {
@@ -3175,8 +3179,47 @@ function applyFinanceTranslations() {
       ru: "Основное ИП (1 БРВ)",
       en: "Default entity (1 BHM)",
       ja: "基本事業主 (1 BHM)"
+    },
+    fin_no_objects: {
+      uz: "Hozircha obyektlar biriktirilmagan.",
+      "uz-Cyrl": "Ҳозирча объектлар бириктирилмаган.",
+      ru: "Объекты пока не привязаны.",
+      en: "No properties assigned yet.",
+      ja: "まだ物件が紐付けられていません。"
+    },
+    fin_ytt_discount: {
+      uz: "Nogiron yoki nafaqaxo‘r (ijtimoiy soliq 0.5 BHM)",
+      "uz-Cyrl": "Ногирон ёки нафақахўр (ижтимоий солиқ 0.5 БҲМ)",
+      ru: "Инвалид или пенсионер (соц. налог 0.5 БРВ)",
+      en: "Disability/pensioner (social tax 0.5 BHM)",
+      ja: "障害・年金受給（社会税 0.5 BHM）"
     }
-  });
+  };
+
+  function spGetDict() {
+    const base = typeof SP_FINANCE_I18N === "object" && SP_FINANCE_I18N ? SP_FINANCE_I18N : {};
+    return Object.assign({}, SP_FINANCE_I18N_FALLBACK, base);
+  }
+
+  function spDetectLangSafe() {
+    if (typeof detectCurrentLang === "function") return detectCurrentLang();
+    const raw = (window.currentLang || localStorage.getItem("sp_lang") || document.documentElement.lang || "uz").toLowerCase();
+    if (raw.includes("cyrl") || raw.includes("ўзб")) return "uz-Cyrl";
+    if (raw.startsWith("ja") || raw.includes("日")) return "ja";
+    if (raw.startsWith("ru") || raw.includes("рус")) return "ru";
+    if (raw.startsWith("en") || raw.includes("eng")) return "en";
+    return "uz";
+  }
+
+  function spTextSafe(key, fallback = "") {
+    if (typeof spText === "function" && typeof SP_FINANCE_I18N === "object" && SP_FINANCE_I18N?.[key]) {
+      return spText(key, fallback);
+    }
+    const dict = spGetDict();
+    const lang = spDetectLangSafe();
+    const entry = dict[key];
+    return entry ? (entry[lang] || entry.uz || fallback || key) : (fallback || key);
+  }
 
   function translateTextNodeDeep(root, mapFn) {
     if (!root) return;
@@ -3198,8 +3241,10 @@ function applyFinanceTranslations() {
     ? applyFinanceTranslations
     : null;
 
-  applyFinanceTranslations = function () {
-    if (_prevApplyFinanceTranslations) _prevApplyFinanceTranslations();
+  function applyFinanceTranslationsFixed() {
+    if (_prevApplyFinanceTranslations) {
+      try { _prevApplyFinanceTranslations(); } catch (_) {}
+    }
     const sec = document.getElementById("financeSection");
     if (!sec) return;
 
@@ -3210,21 +3255,35 @@ function applyFinanceTranslations() {
       return /yalpi tushum|валовый доход|gross revenue|総売上|xarajatlar|расходы|expenses|経費|soliq \(1%|налог \(1%|tax \(1%|税金（1%|sof foyda|чистая прибыль|net profit|純利益/i.test(t);
     });
     kpiMatches.slice(0, 4).forEach((el, i) => {
-      if (kpiKeys[i]) el.textContent = spText(kpiKeys[i]);
+      if (kpiKeys[i]) el.textContent = spTextSafe(kpiKeys[i]);
     });
 
-    const cur = spText("fin_currency");
-    const bhmUnit = spText("fin_bhm_unit");
+    const cur = spTextSafe("fin_currency");
+    const bhmUnit = spTextSafe("fin_bhm_unit");
     translateTextNodeDeep(sec, (txt) => {
       let out = txt;
       out = out.replace(/\bso['‘’]?m\b|сўм|сум|UZS|スム/gi, cur);
       out = out.replace(/\bBHM\b|БҲМ|БРВ/g, bhmUnit);
-      out = out.replace(/Asosiy YTT\s*\(1[^)]*\)/i, spText("fin_base_ytt_full"));
-      out = out.replace(/Hozircha obyektlar biriktirilmagan\.?/i, spText("fin_no_objects"));
-      out = out.replace(/Nogiron yoki nafaqaxo['‘’]?r[^)]*\)/i, spText("fin_ytt_discount"));
+      out = out.replace(/Asosiy YTT\s*\(1[^)]*\)/i, spTextSafe("fin_base_ytt_full"));
+      out = out.replace(/Hozircha obyektlar biriktirilmagan\.?/i, spTextSafe("fin_no_objects"));
+      out = out.replace(/Nogiron yoki nafaqaxo['‘’]?r[^)]*\)/i, spTextSafe("fin_ytt_discount"));
       return out;
     });
-  };
+  }
+
+  window.applyFinanceTranslations = applyFinanceTranslationsFixed;
+
+  if (typeof renderFinanceUI === "function" && !window.__spFinRenderWrapped) {
+    window.__spFinRenderWrapped = true;
+    const _origRenderFinanceUI = renderFinanceUI;
+    renderFinanceUI = function (...args) {
+      const res = _origRenderFinanceUI.apply(this, args);
+      applyFinanceTranslationsFixed();
+      return res;
+    };
+  }
+
+  setTimeout(applyFinanceTranslationsFixed, 100);
 
   if (typeof renderFinanceUI === "function" && !window.__spFinRenderWrapped) {
     window.__spFinRenderWrapped = true;
