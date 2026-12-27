@@ -3057,6 +3057,111 @@ function applyFinanceTranslations() {
     renderFinanceUI();
   }
 }
+  const SP_FINANCE_I18N = {
+    nav_finance: { uz: "Moliya", "uz-Cyrl": "Молия", ru: "Финансы", en: "Finance", ja: "財務" },
+    fin_title: { uz: "Moliya va soliq (YTT)", "uz-Cyrl": "Молия ва солиқ (ЯТТ)", ru: "Финансы и налоги (ИП)", en: "Finance & Taxes (Sole Prop.)", ja: "財務・税金（個人事業主）" },
+    fin_bhm_label: { uz: "BHM (so‘m):", "uz-Cyrl": "БҲМ (сўм):", ru: "БРВ (сум):", en: "BHM (UZS):", ja: "BHM（スム）：" },
+    fin_save: { uz: "Saqlash", "uz-Cyrl": "Сақлаш", ru: "Сохранить", en: "Save", ja: "保存" },
+    fin_close: { uz: "Yopish", "uz-Cyrl": "Ёпиш", ru: "Закрыть", en: "Close", ja: "閉じる" },
+    fin_gross_revenue: { uz: "Yalpi tushum", "uz-Cyrl": "Ялпи тушум", ru: "Валовый доход", en: "Gross revenue", ja: "総売上" },
+    fin_expenses: { uz: "Xarajatlar", "uz-Cyrl": "Харажатлар", ru: "Расходы", en: "Expenses", ja: "経費" },
+    fin_tax_total: { uz: "Soliq (1% + ijtimoiy)", "uz-Cyrl": "Солиқ (1% + ижтимоий)", ru: "Налог (1% + соц.)", en: "Tax (1% + social)", ja: "税金（1%＋社会保険）" },
+    fin_net_profit: { uz: "Sof foyda", "uz-Cyrl": "Соф фойда", ru: "Чистая прибыль", en: "Net profit", ja: "純利益" },
+    fin_ytt_add_title: { uz: "YTT qo‘shish / imtiyoz", "uz-Cyrl": "ЯТТ қўшиш / имтиёз", ru: "Добавить ИП / льготу", en: "Add sole prop. / benefit", ja: "個人事業主・優遇追加" },
+    fin_ytt_name_ph: { uz: "YTT nomi (masalan, Sogdiana YTT)", "uz-Cyrl": "ЯТТ номи (масалан, Сўғдиёна ЯТТ)", ru: "Название ИП (например, Sogdiana ИП)", en: "Entity name (e.g. Sogdiana)", ja: "屋号（例：Sogdiana）" },
+    fin_ytt_discount: { uz: "Nogiron yoki nafaqaxo‘r (ijtimoiy soliq 0.5 BHM)", "uz-Cyrl": "Ногирон ёки нафақахўр (ижтимоий солиқ 0.5 БҲМ)", ru: "Инвалид или пенсионер (соц. налог 0.5 БРВ)", en: "Disability/pensioner (social tax 0.5 BHM)", ja: "障害・年金受給（社会税 0.5 BHM）" },
+    fin_ytt_add_btn: { uz: "YTT qo‘shish", "uz-Cyrl": "ЯТТ қўшиш", ru: "Добавить ИП", en: "Add entity", ja: "追加する" },
+    fin_ytt_breakdown_title: { uz: "YTT bo‘yicha soliq taqsimoti", "uz-Cyrl": "ЯТТ бўйича солиқ тақсимоти", ru: "Распределение налога по ИП", en: "Tax breakdown by entity", ja: "事業主別税額内訳" },
+    fin_no_objects: { uz: "Hozircha obyektlar biriktirilmagan.", "uz-Cyrl": "Ҳозирча объектлар бириктирилмаган.", ru: "Объекты пока не привязаны.", en: "No properties assigned yet.", ja: "まだ物件が紐付けられていません。" },
+    fin_base_ytt: { uz: "Asosiy YTT", "uz-Cyrl": "Асосий ЯТТ", ru: "Основное ИП", en: "Default entity", ja: "基本事業主" }
+  };
+
+  function detectCurrentLang() {
+    const sel = document.querySelector("header select, nav select, select[id*='lang' i], select[class*='lang' i]");
+    const raw = (sel?.value || window.currentLang || localStorage.getItem("sp_lang") || document.documentElement.lang || "uz").toLowerCase();
+    if (raw.includes("cyrl") || raw.includes("uz_cy") || raw.includes("kr") || raw.includes("ўзб")) return "uz-Cyrl";
+    if (raw.startsWith("ja") || raw.includes("日") || raw.includes("jp")) return "ja";
+    if (raw.startsWith("ru") || raw.includes("рус")) return "ru";
+    if (raw.startsWith("en") || raw.includes("eng")) return "en";
+    return "uz";
+  }
+
+  function spText(key, fallback = "") {
+    const lang = detectCurrentLang();
+    const entry = SP_FINANCE_I18N[key];
+    return entry ? (entry[lang] || entry.uz || fallback || key) : (fallback || key);
+  }
+
+  function applyFinanceTranslations() {
+    const sec = document.getElementById("financeSection");
+    const btn = document.getElementById("navFinanceBtn");
+    if (btn) btn.textContent = spText("nav_finance");
+    if (!sec) return;
+
+    const mapText = [
+      ["h2", "fin_title"],
+      ["#finSaveBhmBtn", "fin_save"],
+      ["#finCloseBtn", "fin_close"],
+      ["#yttAddBtn", "fin_ytt_add_btn"]
+    ];
+    mapText.forEach(([sel, key]) => {
+      const el = sec.querySelector(sel);
+      if (el) el.textContent = spText(key);
+    });
+
+    const bhmLabel = sec.querySelector("label");
+    if (bhmLabel) {
+      const inp = bhmLabel.querySelector("input");
+      bhmLabel.firstChild.textContent = spText("fin_bhm_label") + " ";
+      if (inp && !bhmLabel.contains(inp)) bhmLabel.appendChild(inp);
+    }
+
+    const nameInp = document.getElementById("yttNameInput");
+    if (nameInp) nameInp.placeholder = spText("fin_ytt_name_ph");
+
+    const discLabel = document.getElementById("yttDiscountInput")?.parentElement;
+    if (discLabel) {
+      const cb = discLabel.querySelector("input");
+      discLabel.textContent = " " + spText("fin_ytt_discount");
+      if (cb) discLabel.prepend(cb);
+    }
+
+    const cards = sec.querySelectorAll("[style*='grid'] > div > div:first-child");
+    const cardKeys = ["fin_gross_revenue", "fin_expenses", "fin_tax_total", "fin_net_profit"];
+    cards.forEach((el, i) => { if (cardKeys[i]) el.textContent = spText(cardKeys[i]); });
+
+    const headings = sec.querySelectorAll("h3");
+    if (headings[0]) headings[0].textContent = spText("fin_ytt_add_title");
+    if (headings[1]) headings[1].textContent = spText("fin_ytt_breakdown_title");
+
+    const box = document.getElementById("yttBreakdownBox");
+    if (box && /hozircha obyektlar/i.test(box.textContent || "")) {
+      box.textContent = spText("fin_no_objects");
+    }
+  }
+
+  function bindLangSwitchers() {
+    document.querySelectorAll("select").forEach((sel) => {
+      if (sel.dataset.finLangBound) return;
+      const texts = [...sel.options].map((o) => (o.textContent + o.value).toLowerCase()).join(" ");
+      if (/uz|рус|eng|ja|日|ўзб|o‘zbek|lang/.test(texts)) {
+        sel.dataset.finLangBound = "1";
+        sel.addEventListener("change", () => {
+          localStorage.setItem("sp_lang", sel.value);
+          setTimeout(applyFinanceTranslations, 50);
+        });
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    bindLangSwitchers();
+    applyFinanceTranslations();
+  });
+  setTimeout(() => {
+    bindLangSwitchers();
+    applyFinanceTranslations();
+  }, 600);
   window.openFinanceModule = () => toggleFinanceSection(true);
   document.addEventListener("DOMContentLoaded", ensureFinanceSection);
   setTimeout(ensureFinanceSection, 500);
