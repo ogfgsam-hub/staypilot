@@ -3359,6 +3359,74 @@ function applyFinanceTranslations() {
   }
 
   setTimeout(applyFinanceTranslationsFixed, 120);
+    function spEnsureFinanceNavButton() {
+    if (document.getElementById("navFinanceBtn")) return;
+    const candidates = [
+      document.querySelector("aside nav"),
+      document.querySelector("aside"),
+      document.querySelector(".sidebar"),
+      document.querySelector("[class*='sidebar']")
+    ].filter(Boolean);
+
+    const sidebar = candidates[0];
+    if (!sidebar) return;
+
+    const refLink = [...sidebar.querySelectorAll("a, button")].find((el) =>
+      /channels|ical|properties|bookings|rooms/i.test(el.textContent || "")
+    );
+
+    const btn = document.createElement("button");
+    btn.id = "navFinanceBtn";
+    btn.type = "button";
+    btn.className = refLink?.className || "";
+    btn.style.cssText =
+      "display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:#cbd5e1;cursor:pointer;text-align:left;font:inherit;";
+    btn.textContent = typeof spTextSafe === "function" ? spTextSafe("nav_finance", "Finance") : "Finance";
+
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (typeof window.openFinanceModule === "function") {
+        window.openFinanceModule();
+      } else if (typeof toggleFinanceSection === "function") {
+        toggleFinanceSection(true);
+      } else {
+        const sec = document.getElementById("financeSection");
+        if (sec) sec.style.display = "block";
+      }
+      if (typeof applyFinanceTranslationsFixed === "function") {
+        setTimeout(applyFinanceTranslationsFixed, 50);
+      }
+    });
+
+    if (refLink && refLink.parentElement) {
+      refLink.parentElement.insertAdjacentElement("afterend", btn);
+    } else {
+      sidebar.appendChild(btn);
+    }
+  }
+
+  const _origApplyFinFixed = window.applyFinanceTranslationsFixed;
+  window.applyFinanceTranslationsFixed = function () {
+    spEnsureFinanceNavButton();
+    const btn = document.getElementById("navFinanceBtn");
+    if (btn) {
+      const dict = {
+        uz: "Moliya",
+        "uz-Cyrl": "Молия",
+        ru: "Финансы",
+        en: "Finance",
+        ja: "財務"
+      };
+      const lang = typeof spDetectLangSafe === "function" ? spDetectLangSafe() : "en";
+      btn.textContent = dict[lang] || dict.en;
+    }
+    if (typeof _origApplyFinFixed === "function") {
+      try { _origApplyFinFixed(); } catch (_) {}
+    }
+  };
+
+  setTimeout(spEnsureFinanceNavButton, 150);
+  setTimeout(window.applyFinanceTranslationsFixed, 400);
 </script>
 </body>
 </body>
