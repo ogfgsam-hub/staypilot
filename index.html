@@ -3034,7 +3034,21 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
       sec.style.display = "none";
     }
   }
-
+function applyFinanceTranslations() {
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (SP_FINANCE_I18N[key]) el.textContent = spText(key);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-placeholder");
+    if (SP_FINANCE_I18N[key]) el.placeholder = spText(key);
+  });
+  const btn = document.getElementById("navFinanceBtn");
+  if (btn) btn.textContent = spText("nav_finance");
+  if (typeof renderFinanceUI === "function" && document.getElementById("financeSection")) {
+    renderFinanceUI();
+  }
+}
   window.openFinanceModule = () => toggleFinanceSection(true);
   document.addEventListener("DOMContentLoaded", ensureFinanceSection);
   setTimeout(ensureFinanceSection, 500);
