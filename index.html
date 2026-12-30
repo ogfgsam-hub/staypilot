@@ -3293,43 +3293,95 @@ function spEnsureFinanceNavButton() {
   }
 }
 
-function applyFinanceTranslationsFixed() {
-  spEnsureFinanceNavButton();
-  const btn = document.getElementById("navFinanceBtn");
-  if (btn) btn.textContent = "💰 " + spTextSafe("nav_finance", "Moliya");
+let spFinanceTranslating = false;
 
-  const sec = document.getElementById("financeSection");
-  if (!sec) return;
-
-  const kpiKeys = ["fin_gross_revenue", "fin_expenses", "fin_tax_total", "fin_net_profit"];
-  const kpiMatches = [...sec.querySelectorAll("div, span, p, small")].filter((el) => {
-    if (el.children.length > 0) return false;
-    const t = (el.textContent || "").trim();
-    return /yalpi tushum|валовый доход|gross revenue|brüt gelir|総売上|xarajatlar|расходы|expenses|giderler|経費|soliq \(1%|налог \(1%|tax \(1%|vergi|税金（1%|sof foyda|чистая прибыль|net profit|net kâr|純利益/i.test(t);
-  });
-  kpiMatches.slice(0, 4).forEach((el, i) => {
-    if (kpiKeys[i]) el.textContent = spTextSafe(kpiKeys[i]);
-  });
-
-  sec.querySelectorAll("div, span, p, label, small, button, h2, h3").forEach((el) => {
-    if (el.children.length > 0) return;
-    const raw = (el.textContent || "").trim();
-    const key = SP_FINANCE_PHRASE_MAP[raw.toLowerCase()];
-    if (key) el.textContent = spTextSafe(key, raw);
-  });
-
-  const cur = spTextSafe("fin_currency");
-  const bhmUnit = spTextSafe("fin_bhm_unit");
-  translateTextNodeDeep(sec, (txt) => {
-    let out = txt;
-    out = out.replace(/\bso['‘’`]?m\b|сўм|сум|UZS|スム/gi, cur);
-    out = out.replace(/\b(BHM|БҲМ|БРВ)\b/g, bhmUnit);
-    out = out.replace(/Asosiy YTT\s*\(1[^)]*\)/i, spTextSafe("fin_base_ytt_full"));
-    out = out.replace(/Hozircha obyektlar biriktirilmagan\.?/i, spTextSafe("fin_no_objects"));
-    out = out.replace(/Nogiron yoki nafaqaxo['‘’]?r[^)]*\)/i, spTextSafe("fin_ytt_discount"));
-    return out;
-  });
+function spNormalizeSpace(str) {
+  return String(str || "").replace(/\s+/g, " ").trim();
 }
+
+function spTranslatePhrase(raw) {
+  const norm = spNormalizeSpace(raw).toLowerCase();
+  if (!norm) return null;
+  if (SP_FINANCE_PHRASE_MAP[norm]) {
+    return spTextSafe(SP_FINANCE_PHRASE_MAP[norm], raw);
+  }
+  const m = norm.match(/^(.+?)\s*\((0\.5|1)\s*(bhm|бҳм|брв)\)$/);
+  if (m) {
+    const name = m[1].trim();
+    const mult = m[2];
+    const bhmUnit = spTextSafe("fin_bhm_unit");
+    if (/^asosiy ytt$/i.test(name) && mult === "1") {
+      return spTextSafe("fin_base_ytt_full");
+    }
+    return `${raw.split("(")[0].trim()} (${mult} ${bhmUnit})`;
+  }
+  return null;
+}
+
+function applyFinanceTranslationsFixed() {
+  if (spFinanceTranslating) return;
+  spFinanceTranslating = true;
+  try {
+    spEnsureFinanceNavButton();
+    const btn = document.getElementById("navFinanceBtn");
+    if (btn) btn.textContent = "💰 " + spTextSafe("nav_finance", "Moliya");
+
+    const sec = document.getElementById("financeSection");
+    if (!sec) return;
+
+    const kpiGrid = document.getElementById("finKpiGrid");
+    if (kpiGrid) {
+      const kpiKeys = ["fin_gross_revenue", "fin_expenses", "fin_tax_total", "fin_net_profit"];
+      const cards = [...kpiGrid.children];
+      cards.forEach((card, i) => {
+        if (!kpiKeys[i]) return;
+        const labelEl = card.firstElementChild;
+        if (labelEl && labelEl.children.length === 0) {
+          labelEl.textContent = spTextSafe(kpiKeys[i]);
+        }
+      });
+    }
+
+    sec.querySelectorAll("div, span, p, label, small, button, h2, h3, b").forEach((el) => {
+      if (el.children.length > 0) return;
+      const raw = (el.textContent || "").trim();
+      if (!raw) return;
+      const mapped = spTranslatePhrase(raw);
+      if (mapped && mapped !== raw) {
+        el.textContent = mapped;
+      }
+    });
+
+    const cur = spTextSafe("fin_currency");
+    const bhmUnit = spTextSafe("fin_bhm_unit");
+    translateTextNodeDeep(sec, (txt) => {
+      let out = txt;
+      out = out.replace(/(?:^|[^\p{L}])(so['‘’`]?m|сўм|сум|UZS|スム)(?=$|[^\p{L}])/giu, (match, unit, offset) => {
+        const prefix = match.slice(0, match.length - unit.length);
+        return prefix + cur;
+      });
+      out = out.replace(/(?:^|[^\p{L}])(BHM|БҲМ|БРВ)(?=$|[^\p{L}])/giu, (match, unit) => {
+        const prefix = match.slice(0, match.length - unit.length);
+        return prefix + bhmUnit;
+      });
+      out = out.replace(/Asosiy YTT\s*\(1[^)]*\)/gi, spTextSafe("fin_base_ytt_full"));
+      out = out.replace(/Hozircha obyektlar biriktirilmagan\.?/gi, spTextSafe("fin_no_objects"));
+      out = out.replace(/Nogiron yoki nafaqaxo['‘’]?r[^)]*\)/gi, spTextSafe("fin_ytt_discount"));
+      return out;
+    });
+  } finally {
+    spFinanceTranslating = false;
+  }
+}
+
+const spFinanceObserver = new MutationObserver(() => {
+  if (spFinanceTranslating) return;
+  const sec = document.getElementById("financeSection");
+  if (!sec || sec.style.display === "none") return;
+  clearTimeout(window.__spFinObsTimer);
+  window.__spFinObsTimer = setTimeout(applyFinanceTranslationsFixed, 40);
+});
+spFinanceObserver.observe(document.body, { childList: true, subtree: true });
 
 window.applyFinanceTranslations = applyFinanceTranslationsFixed;
 window.spTranslateFinanceNow = applyFinanceTranslationsFixed;
