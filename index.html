@@ -3394,5 +3394,52 @@ document.addEventListener("click", (e) => {
   }
 });
 </script>
+<script>
+(function () {
+  function syncAllTranslationsOnLangChange() {
+    const lang =
+      (typeof currentLanguage !== "undefined" && currentLanguage) ||
+      document.documentElement.lang ||
+      localStorage.getItem("staypilot-language") ||
+      "uz";
+
+    try {
+      localStorage.setItem("staypilot-language", lang);
+      localStorage.setItem("sp_lang", lang);
+      window.currentLang = lang;
+    } catch (e) {}
+
+    if (typeof window.applyFinanceTranslations === "function") {
+      window.applyFinanceTranslations();
+    }
+    if (typeof window.spTranslateFinanceNow === "function") {
+      window.spTranslateFinanceNow();
+    }
+    if (typeof translateConnectedChannelButtons === "function") {
+      translateConnectedChannelButtons();
+    }
+    if (typeof renderBookingsTimeline === "function") {
+      try { renderBookingsTimeline(); } catch (e) {}
+    }
+  }
+
+  if (typeof window.applyLanguage === "function" && !window.applyLanguage.__spSynced) {
+    const origApply = window.applyLanguage;
+    const wrapped = function (...args) {
+      const res = origApply.apply(this, args);
+      setTimeout(syncAllTranslationsOnLangChange, 20);
+      return res;
+    };
+    wrapped.__spSynced = true;
+    window.applyLanguage = wrapped;
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".app-nav-item, #navFinanceBtn, [data-language], .language-option")) {
+      setTimeout(syncAllTranslationsOnLangChange, 40);
+    }
+  });
+})();
+</script>
 </body>
 </html>
