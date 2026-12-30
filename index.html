@@ -618,6 +618,7 @@ html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;b
       <a class="app-nav-item" href="#roomsArea" data-app-section="roomsArea"><span>▥</span><span data-i18n="rooms">Xonalar</span></a>
       <a class="app-nav-item" href="#propertiesArea" data-app-section="propertiesArea"><span>⌂</span><span data-i18n="properties">Obyektlar</span></a>
       <a class="app-nav-item" href="#channelsSection" data-app-section="channelsArea"><span>⇄</span><span data-i18n="icalNav">Kanallar (iCal)</span></a>
+      <a class="app-nav-item" href="#financeSection" id="sidebarFinanceLink" data-app-section="financeArea"><span>💰</span><span data-i18n="nav_finance">Moliya</span></a>
       <div class="sidebar-bottom">StayPilot<br><span data-i18n="workspaceCaption">Mehmondo‘stlik boshqaruvi</span></div>
     </aside>
    <div class="app-main">
@@ -2848,6 +2849,14 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
 
     // 1. Chap menyuga "Moliya" tugmasi qo'shish
     const findSidebarMenuContainer = () => {
+      const appSidebar = document.querySelector(".app-sidebar");
+      if (appSidebar) {
+        const icalAppItem = appSidebar.querySelector('[data-app-section="channelsArea"]');
+        if (icalAppItem && icalAppItem.parentElement) {
+          return { container: icalAppItem.parentElement, afterEl: icalAppItem };
+        }
+        return { container: appSidebar, afterEl: null };
+      }
       const candidates = Array.from(
         document.querySelectorAll("aside a, aside button, nav a, nav button, .mock-sidebar a, .mock-sidebar button")
       );
@@ -3404,12 +3413,35 @@ if (typeof window.applyLanguage === "function" && !window.applyLanguage.__spSync
 }
 
 document.addEventListener("click", (e) => {
+  const finNav = e.target.closest('[data-app-section="financeArea"], #navFinanceBtn, #sidebarFinanceLink');
+  if (finNav) {
+    e.preventDefault();
+    if (typeof window.openFinanceModule === "function") {
+      window.openFinanceModule();
+    }
+  }
   if (e.target.closest(".app-nav-item, #navFinanceBtn, [data-language], .language-option")) {
     setTimeout(syncAllTranslationsOnLangChange, 50);
   }
 });
 
 setTimeout(syncAllTranslationsOnLangChange, 200);
+setInterval(() => {
+  const sidebar = document.querySelector(".app-sidebar");
+  if (!sidebar) return;
+  if (!sidebar.querySelector('[data-app-section="financeArea"]')) {
+    const icalItem = sidebar.querySelector('[data-app-section="channelsArea"]');
+    const a = document.createElement("a");
+    a.className = "app-nav-item";
+    a.href = "#financeSection";
+    a.id = "sidebarFinanceLink";
+    a.dataset.appSection = "financeArea";
+    a.innerHTML = '<span>💰</span><span data-i18n="nav_finance">' + spTextSafe("nav_finance", "Moliya") + '</span>';
+    if (icalItem) icalItem.insertAdjacentElement("afterend", a);
+    else sidebar.appendChild(a);
+  }
+  applyFinanceTranslationsFixed();
+}, 1500);
 })();
 </script>
 </body>
