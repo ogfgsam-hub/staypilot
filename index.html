@@ -2187,7 +2187,7 @@ const appRoot = document.getElementById("app") || dataGrid;
 
     // Chap menyudagi active holatni yangilash
     document.querySelectorAll(".app-nav-item[data-app-section]").forEach((item) => {
-      item.classList.toggle("active", item.dataset.app-section === target);
+      item.classList.toggle("active", item.dataset.appSection === target);
     });
 
     const ids = ["bookingsArea", "roomsArea", "propertiesArea", "channelsSection", "icalChannelsArea"];
@@ -2218,12 +2218,7 @@ const appRoot = document.getElementById("app") || dataGrid;
     });
   }
 
-  document.addEventListener("click", (e) => {
-    const navItem = e.target.closest(".app-nav-item[data-app-section]");
-    if (!navItem) return;
-    e.preventDefault();
-    setActiveSection(navItem.dataset.appSection);
-  });
+
 
   // Boshlang‘ich holat: Dashboard
   setActiveSection("all");
@@ -2327,12 +2322,7 @@ async function refreshIcalEventsOnCalendar() {
     });
   }
 
-  document.addEventListener("click", (e) => {
-    const navItem = e.target.closest(".app-nav-item[data-app-section]");
-    if (!navItem) return;
-    e.preventDefault();
-    setActiveSection(navItem.dataset.appSection);
-  });
+
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => setActiveSection("all"));
@@ -3074,24 +3064,37 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
     renderFinanceUI();
     const sec = document.getElementById("financeSection");
     if (!sec) return;
+    const appContent = document.getElementById("dashboard");
+    const appMain = document.querySelector(".app-main");
     if (show) {
-      if (sec.parentElement !== document.body) {
-        document.body.appendChild(sec);
+      if (appContent && sec.parentElement !== appContent) {
+        appContent.prepend(sec);
       }
+      document.querySelectorAll("#dashboard > .welcome-row, #dashboard > .extranet-bar, #dashboard > .data-grid, #dashboard > #icalChannelsArea, #channelsSection").forEach((el) => {
+        el.dataset.prevDisplay = el.style.display || "";
+        el.style.display = "none";
+      });
       sec.style.cssText = [
         "display:block",
-        "position:fixed",
-        "inset:20px",
-        "z-index:99999",
-        "overflow-y:auto",
-        "margin:0",
+        "position:relative",
+        "width:100%",
+        "max-width:1360px",
+        "margin:0 auto 20px",
         "padding:24px",
         "background:#fff",
+        "border:1px solid #e2e8f0",
         "border-radius:16px",
-        "box-shadow:0 20px 60px rgba(15,23,42,0.35)"
+        "box-shadow:0 8px 28px rgba(15,23,42,0.08)",
+        "color:#0f172a"
       ].join(";");
+      if (appMain) appMain.scrollTop = 0;
     } else {
       sec.style.display = "none";
+      document.querySelectorAll("#dashboard > .welcome-row, #dashboard > .extranet-bar, #dashboard > .data-grid, #dashboard > #icalChannelsArea, #channelsSection").forEach((el) => {
+        if (el.dataset.prevDisplay !== undefined) {
+          el.style.display = el.dataset.prevDisplay;
+        }
+      });
     }
   }
 function applyFinanceTranslations() {
@@ -3215,6 +3218,7 @@ function applyFinanceTranslations() {
     applyFinanceTranslations();
   }, 600);
   window.openFinanceModule = () => toggleFinanceSection(true);
+  window.closeFinanceModule = () => toggleFinanceSection(false);
   document.addEventListener("DOMContentLoaded", ensureFinanceSection);
   setTimeout(ensureFinanceSection, 500);
 })();
@@ -3426,8 +3430,19 @@ document.addEventListener("click", (e) => {
   const finNav = e.target.closest('[data-app-section="financeArea"], #navFinanceBtn, #sidebarFinanceLink');
   if (finNav) {
     e.preventDefault();
+    document.querySelectorAll(".app-sidebar [data-app-section]").forEach((a) => {
+      a.classList.toggle("active", a.dataset.appSection === "financeArea");
+    });
     if (typeof window.openFinanceModule === "function") {
       window.openFinanceModule();
+    }
+    return;
+  }
+  const otherNav = e.target.closest('.app-sidebar [data-app-section]');
+  if (otherNav) {
+    const sec = document.getElementById("financeSection");
+    if (sec && sec.style.display !== "none") {
+      toggleFinanceSection(false);
     }
   }
   if (e.target.closest(".app-nav-item, #navFinanceBtn, [data-language], .language-option")) {
