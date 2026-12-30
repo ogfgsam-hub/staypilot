@@ -2962,8 +2962,28 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
     };
   }
 
+  function spLocaleForLang(lang) {
+    const map = {
+      uz: "uz-UZ",
+      "uz-Cyrl": "uz-Cyrl-UZ",
+      ru: "ru-RU",
+      en: "en-US",
+      tr: "tr-TR",
+      ja: "ja-JP"
+    };
+    return map[lang] || "en-US";
+  }
+
+  function spFormatMoney(n) {
+    const lang = typeof spDetectLangSafe === "function" ? spDetectLangSafe() : detectCurrentLang();
+    const unit = typeof spTextSafe === "function"
+      ? spTextSafe("fin_currency", "UZS")
+      : spText("fin_currency", "UZS");
+    return `${(Number(n) || 0).toLocaleString(spLocaleForLang(lang))} ${unit}`;
+  }
+
   function fmt(n) {
-    return (Number(n) || 0).toLocaleString("ru-RU") + " so‘m";
+    return spFormatMoney(n);
   }
 
   function renderFinanceUI() {
@@ -2976,11 +2996,12 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
       ? calcFn({ objects, yttEntities, bookings, expenses, bhm, monthsCount: 1 })
       : { grossRevenue: 0, totalExpenses: 0, totalTax: 0, netProfit: 0, breakdownByYtt: [] };
 
+    const trFin = (k, fb) => (typeof spTextSafe === "function" ? spTextSafe(k, fb) : spText(k, fb));
     const kpis = [
-      ["Yalpi tushum", fmt(summary.grossRevenue)],
-      ["Xarajatlar", fmt(summary.totalExpenses)],
-      ["Soliq (1% + ijtimoiy)", fmt(summary.totalTax)],
-      ["Sof foyda", fmt(summary.netProfit)]
+      [trFin("fin_gross_revenue", "Yalpi tushum"), fmt(summary.grossRevenue)],
+      [trFin("fin_expenses", "Xarajatlar"), fmt(summary.totalExpenses)],
+      [trFin("fin_tax_total", "Soliq (1% + ijtimoiy)"), fmt(summary.totalTax)],
+      [trFin("fin_net_profit", "Sof foyda"), fmt(summary.netProfit)]
     ];
     document.getElementById("finKpiGrid").innerHTML = kpis.map(([label, val]) => `
       <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f8fafc;">
@@ -2989,13 +3010,19 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
       </div>
     `).join("");
 
+    const bhmUnitLabel = trFin("fin_bhm_unit", "BHM");
     const listBox = document.getElementById("yttListBox");
-    listBox.innerHTML = yttEntities.map((y, idx) => `
+    listBox.innerHTML = yttEntities.map((y, idx) => {
+      const displayName = /^asosiy ytt$/i.test(String(y.name || "").trim())
+        ? trFin("fin_base_ytt", y.name)
+        : y.name;
+      return `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;">
-        <span>${y.name} ${y.hasSocialDiscount ? "<b>(0.5 BHM)</b>" : "(1 BHM)"}</span>
+        <span>${displayName} ${y.hasSocialDiscount ? `<b>(0.5 ${bhmUnitLabel})</b>` : `(1 ${bhmUnitLabel})`}</span>
         ${yttEntities.length > 1 ? `<button data-del-ytt="${idx}" style="border:0;background:#fee2e2;color:#991b1b;border-radius:6px;padding:3px 8px;cursor:pointer;">×</button>` : ""}
       </div>
-    `).join("");
+    `;
+    }).join("");
 
     listBox.querySelectorAll("[data-del-ytt]").forEach((btn) => {
       btn.onclick = () => {
@@ -3007,14 +3034,23 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
     });
 
     const br = summary.breakdownByYtt || [];
+    const lblObj = trFin("fin_objects_unit", "obyekt");
+    const lblRev = trFin("fin_gross_revenue", "Tushum");
+    const lblTax1 = trFin("fin_tax_1", "1% soliq");
+    const lblSoc = trFin("fin_tax_social", "Ijtimoiy");
     document.getElementById("yttBreakdownBox").innerHTML = br.length
-      ? br.map((r) => `
+      ? br.map((r) => {
+          const rName = /^asosiy ytt$/i.test(String(r.yttName || "").trim())
+            ? trFin("fin_base_ytt", r.yttName)
+            : r.yttName;
+          return `
           <div style="padding:8px;border-bottom:1px solid #f1f5f9;">
-            <b>${r.yttName}</b> (${r.objectsCount} obyekt, ${r.hasSocialDiscount ? "0.5 BHM" : "1 BHM"})<br>
-            Tushum: ${fmt(r.yttRevenue)} · 1% soliq: ${fmt(r.yttIncomeTax)} · Ijtimoiy: ${fmt(r.yttSocialTax)}
+            <b>${rName}</b> (${r.objectsCount} ${lblObj}, ${r.hasSocialDiscount ? `0.5 ${bhmUnitLabel}` : `1 ${bhmUnitLabel}`})<br>
+            ${lblRev}: ${fmt(r.yttRevenue)} · ${lblTax1}: ${fmt(r.yttIncomeTax)} · ${lblSoc}: ${fmt(r.yttSocialTax)}
           </div>
-        `).join("")
-      : "<div style='color:#64748b;'>Hozircha obyektlar biriktirilmagan.</div>";
+        `;
+        }).join("")
+      : `<div style='color:#64748b;'>${trFin("fin_no_objects", "Hozircha obyektlar biriktirilmagan.")}</div>`;
   }
 
  function toggleFinanceSection(show) {
@@ -3168,10 +3204,19 @@ function applyFinanceTranslations() {
 })();
 const SP_FINANCE_I18N_FALLBACK = {
   nav_finance: { uz: "Moliya", "uz-Cyrl": "Молия", ru: "Финансы", en: "Finance", tr: "Finans", ja: "財務" },
+  fin_title: { uz: "Moliya va soliq (YTT)", "uz-Cyrl": "Молия ва солиқ (ЯТТ)", ru: "Финансы и налоги (ИП)", en: "Finance & Taxes (Sole Prop.)", tr: "Finans ve Vergiler (Şahıs)", ja: "財務・税金（個人事業主）" },
+  fin_bhm_label: { uz: "BHM (so‘m):", "uz-Cyrl": "БҲМ (сўм):", ru: "БРВ (сум):", en: "BHM (UZS):", tr: "BHM (UZS):", ja: "BHM（スム）：" },
+  fin_save: { uz: "Saqlash", "uz-Cyrl": "Сақлаш", ru: "Сохранить", en: "Save", tr: "Kaydet", ja: "保存" },
+  fin_close: { uz: "Yopish", "uz-Cyrl": "Ёпиш", ru: "Закрыть", en: "Close", tr: "Kapat", ja: "閉じる" },
   fin_gross_revenue: { uz: "Yalpi tushum", "uz-Cyrl": "Ялпи тушум", ru: "Валовый доход", en: "Gross revenue", tr: "Brüt gelir", ja: "総売上" },
   fin_expenses: { uz: "Xarajatlar", "uz-Cyrl": "Харажатлар", ru: "Расходы", en: "Expenses", tr: "Giderler", ja: "経費" },
   fin_tax_total: { uz: "Soliq (1% + ijtimoiy)", "uz-Cyrl": "Солиқ (1% + ижтимоий)", ru: "Налог (1% + соц.)", en: "Tax (1% + social)", tr: "Vergi (%1 + sosyal)", ja: "税金（1%＋社会保険）" },
   fin_net_profit: { uz: "Sof foyda", "uz-Cyrl": "Соф фойда", ru: "Чистая прибыль", en: "Net profit", tr: "Net kâr", ja: "純利益" },
+  fin_ytt_add_title: { uz: "YTT qo‘shish / imtiyoz", "uz-Cyrl": "ЯТТ қўшиш / имтиёз", ru: "Добавить ИП / льготу", en: "Add sole prop. / benefit", tr: "Şahıs / indirim ekle", ja: "個人事業主・優遇追加" },
+  fin_ytt_name_ph: { uz: "YTT nomi (masalan, Sogdiana YTT)", "uz-Cyrl": "ЯТТ номи (масалан, Сўғдиёна ЯТТ)", ru: "Название ИП (например, Sogdiana ИП)", en: "Entity name (e.g. Sogdiana)", tr: "İşletme adı (ör. Sogdiana)", ja: "屋号（例：Sogdiana）" },
+  fin_ytt_discount: { uz: "Nogiron yoki nafaqaxo‘r (ijtimoiy soliq 0.5 BHM)", "uz-Cyrl": "Ногирон ёки нафақахўр (ижтимоий солиқ 0.5 БҲМ)", ru: "Инвалид или пенсионер (соц. налог 0.5 БРВ)", en: "Disability/pensioner (social tax 0.5 BHM)", tr: "Engelli/emekli (sosyal vergi 0.5 BHM)", ja: "障害・年金受給（社会税 0.5 BHM）" },
+  fin_ytt_add_btn: { uz: "YTT qo‘shish", "uz-Cyrl": "ЯТТ қўшиш", ru: "Добавить ИП", en: "Add entity", tr: "Ekle", ja: "追加する" },
+  fin_ytt_breakdown_title: { uz: "YTT bo‘yicha soliq taqsimoti", "uz-Cyrl": "ЯТТ бўйича солиқ тақсимоти", ru: "Распределение налога по ИП", en: "Tax breakdown by entity", tr: "Vergi dağılımı", ja: "事業主別税額内訳" },
   fin_currency: { uz: "so‘m", "uz-Cyrl": "сўм", ru: "сум", en: "UZS", tr: "UZS", ja: "スム" },
   fin_bhm_unit: { uz: "BHM", "uz-Cyrl": "БҲМ", ru: "БРВ", en: "BHM", tr: "BHM", ja: "BHM" },
   fin_base_ytt_full: {
@@ -3190,41 +3235,42 @@ const SP_FINANCE_I18N_FALLBACK = {
     tr: "Henüz tesis atanmadı.",
     ja: "まだ物件が紐付けられていません。"
   },
-  fin_ytt_discount: {
-    uz: "Nogiron yoki nafaqaxo‘r (ijtimoiy soliq 0.5 BHM)",
-    "uz-Cyrl": "Ногирон ёки нафақахўр (ижтимоий солиқ 0.5 БҲМ)",
-    ru: "Инвалид или пенсионер (соц. налог 0.5 БРВ)",
-    en: "Disability/pensioner (social tax 0.5 BHM)",
-    tr: "Engelli/emekli (sosyal vergi 0.5 BHM)",
-    ja: "障害・年金受給（社会税 0.5 BHM）"
+  fin_objects_unit: {
+    uz: "obyekt",
+    "uz-Cyrl": "объект",
+    ru: "объектов",
+    en: "properties",
+    tr: "tesis",
+    ja: "物件"
+  },
+  fin_tax_1: {
+    uz: "1% soliq",
+    "uz-Cyrl": "1% солиқ",
+    ru: "Налог 1%",
+    en: "1% tax",
+    tr: "%1 vergi",
+    ja: "1%税"
+  },
+  fin_tax_social: {
+    uz: "Ijtimoiy",
+    "uz-Cyrl": "Ижтимоий",
+    ru: "Соц.",
+    en: "Social",
+    tr: "Sosyal",
+    ja: "社会保険"
   }
 };
 
-const SP_FINANCE_PHRASE_MAP = {
-  "yalpi tushum": "fin_gross_revenue",
-  "xarajatlar": "fin_expenses",
-  "soliq (1% + ijtimoiy)": "fin_tax_total",
-  "sof foyda": "fin_net_profit",
-  "asosiy ytt (1 bhm)": "fin_base_ytt_full",
-  "hozircha obyektlar biriktirilmagan.": "fin_no_objects",
-  "hozircha obyektlar biriktirilmagan": "fin_no_objects"
-};
-
-function spGetDict() {
-  const base = typeof SP_FINANCE_I18N === "object" && SP_FINANCE_I18N ? SP_FINANCE_I18N : {};
-  return Object.assign({}, SP_FINANCE_I18N_FALLBACK, base);
-}
-
 function spDetectLangSafe() {
-  if (typeof detectCurrentLang === "function") return detectCurrentLang();
   const raw = (
+    (typeof currentLanguage !== "undefined" && currentLanguage) ||
+    window.currentLang ||
     localStorage.getItem("staypilot-language") ||
     localStorage.getItem("sp_lang") ||
     document.documentElement.lang ||
-    window.currentLang ||
     "uz"
   ).toLowerCase();
-  if (raw.includes("cyrl") || raw.includes("ўзб")) return "uz-Cyrl";
+  if (raw.includes("cyrl") || raw.includes("uz_cy") || raw.includes("ўзб")) return "uz-Cyrl";
   if (raw.startsWith("ja") || raw.includes("日")) return "ja";
   if (raw.startsWith("ru") || raw.includes("рус")) return "ru";
   if (raw.startsWith("tr") || raw.includes("türk")) return "tr";
@@ -3233,212 +3279,137 @@ function spDetectLangSafe() {
 }
 
 function spTextSafe(key, fallback = "") {
-  const dict = spGetDict();
   const lang = spDetectLangSafe();
-  const entry = dict[key];
+  const entry = SP_FINANCE_I18N_FALLBACK[key];
   return entry ? (entry[lang] || entry.uz || fallback || key) : (fallback || key);
 }
 
-function translateTextNodeDeep(root, mapFn) {
-  if (!root) return;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const nodes = [];
-  let n;
-  while ((n = walker.nextNode())) {
-    if (n.nodeValue && n.nodeValue.trim()) nodes.push(n);
-  }
-  nodes.forEach((node) => {
-    const next = mapFn(node.nodeValue);
-    if (next !== null && next !== node.nodeValue) {
-      node.nodeValue = next;
-    }
-  });
-}
-
-function spEnsureFinanceNavButton() {
-  if (document.getElementById("navFinanceBtn")) return;
-  const sidebar =
-    document.querySelector(".app-sidebar") ||
-    document.querySelector("aside nav") ||
-    document.querySelector("aside");
-  if (!sidebar) return;
-
-  const refLink = [...sidebar.querySelectorAll("a, button")].find((el) =>
-    /channels|ical|kanallar|каналы/i.test(el.textContent || "")
-  );
-
-  const btn = document.createElement("button");
-  btn.id = "navFinanceBtn";
-  btn.type = "button";
-  btn.className = "app-nav-item";
-  btn.style.cssText =
-    "display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:#c4cee1;cursor:pointer;text-align:left;font-size:13px;padding:11px 12px;border-radius:9px;margin:2px 0;";
-  btn.textContent = "💰 " + spTextSafe("nav_finance", "Moliya");
-
-  btn.addEventListener("click", (e) => {
-    e.preventDefault();
-    if (typeof window.openFinanceModule === "function") {
-      window.openFinanceModule();
-    } else {
-      const sec = document.getElementById("financeSection");
-      if (sec) sec.style.display = "block";
-    }
-    setTimeout(applyFinanceTranslationsFixed, 50);
-  });
-
-  if (refLink) {
-    refLink.insertAdjacentElement("afterend", btn);
-  } else {
-    sidebar.appendChild(btn);
-  }
-}
-
 let spFinanceTranslating = false;
-
-function spNormalizeSpace(str) {
-  return String(str || "").replace(/\s+/g, " ").trim();
-}
-
-function spTranslatePhrase(raw) {
-  const norm = spNormalizeSpace(raw).toLowerCase();
-  if (!norm) return null;
-  if (SP_FINANCE_PHRASE_MAP[norm]) {
-    return spTextSafe(SP_FINANCE_PHRASE_MAP[norm], raw);
-  }
-  const m = norm.match(/^(.+?)\s*\((0\.5|1)\s*(bhm|бҳм|брв)\)$/);
-  if (m) {
-    const name = m[1].trim();
-    const mult = m[2];
-    const bhmUnit = spTextSafe("fin_bhm_unit");
-    if (/^asosiy ytt$/i.test(name) && mult === "1") {
-      return spTextSafe("fin_base_ytt_full");
-    }
-    return `${raw.split("(")[0].trim()} (${mult} ${bhmUnit})`;
-  }
-  return null;
-}
 
 function applyFinanceTranslationsFixed() {
   if (spFinanceTranslating) return;
   spFinanceTranslating = true;
   try {
-    spEnsureFinanceNavButton();
-    const btn = document.getElementById("navFinanceBtn");
-    if (btn) btn.textContent = "💰 " + spTextSafe("nav_finance", "Moliya");
-
-    const sec = document.getElementById("financeSection");
-    if (!sec) return;
-
-    const kpiGrid = document.getElementById("finKpiGrid");
-    if (kpiGrid) {
-      const kpiKeys = ["fin_gross_revenue", "fin_expenses", "fin_tax_total", "fin_net_profit"];
-      const cards = [...kpiGrid.children];
-      cards.forEach((card, i) => {
-        if (!kpiKeys[i]) return;
-        const labelEl = card.firstElementChild;
-        if (labelEl && labelEl.children.length === 0) {
-          labelEl.textContent = spTextSafe(kpiKeys[i]);
-        }
-      });
-    }
-
-    sec.querySelectorAll("div, span, p, label, small, button, h2, h3, b").forEach((el) => {
-      if (el.children.length > 0) return;
-      const raw = (el.textContent || "").trim();
-      if (!raw) return;
-      const mapped = spTranslatePhrase(raw);
-      if (mapped && mapped !== raw) {
-        el.textContent = mapped;
-      }
-    });
-
-    const cur = spTextSafe("fin_currency");
-    const bhmUnit = spTextSafe("fin_bhm_unit");
-    translateTextNodeDeep(sec, (txt) => {
-      let out = txt;
-      out = out.replace(/(?:^|[^\p{L}])(so['‘’`]?m|сўм|сум|UZS|スム)(?=$|[^\p{L}])/giu, (match, unit, offset) => {
-        const prefix = match.slice(0, match.length - unit.length);
-        return prefix + cur;
-      });
-      out = out.replace(/(?:^|[^\p{L}])(BHM|БҲМ|БРВ)(?=$|[^\p{L}])/giu, (match, unit) => {
-        const prefix = match.slice(0, match.length - unit.length);
-        return prefix + bhmUnit;
-      });
-      out = out.replace(/Asosiy YTT\s*\(1[^)]*\)/gi, spTextSafe("fin_base_ytt_full"));
-      out = out.replace(/Hozircha obyektlar biriktirilmagan\.?/gi, spTextSafe("fin_no_objects"));
-      out = out.replace(/Nogiron yoki nafaqaxo['‘’]?r[^)]*\)/gi, spTextSafe("fin_ytt_discount"));
-      return out;
-    });
-  } finally {
-    spFinanceTranslating = false;
-  }
-}
-
-const spFinanceObserver = new MutationObserver(() => {
-  if (spFinanceTranslating) return;
-  const sec = document.getElementById("financeSection");
-  if (!sec || sec.style.display === "none") return;
-  clearTimeout(window.__spFinObsTimer);
-  window.__spFinObsTimer = setTimeout(applyFinanceTranslationsFixed, 40);
-});
-spFinanceObserver.observe(document.body, { childList: true, subtree: true });
-
-window.applyFinanceTranslations = applyFinanceTranslationsFixed;
-window.spTranslateFinanceNow = applyFinanceTranslationsFixed;
-
-setTimeout(spEnsureFinanceNavButton, 150);
-setTimeout(applyFinanceTranslationsFixed, 400);
-document.addEventListener("click", (e) => {
-  if (e.target.closest("[data-language], .language-option")) {
-    setTimeout(applyFinanceTranslationsFixed, 100);
-  }
-});
-</script>
-<script>
-(function () {
-  function syncAllTranslationsOnLangChange() {
-    const lang =
-      (typeof currentLanguage !== "undefined" && currentLanguage) ||
-      document.documentElement.lang ||
-      localStorage.getItem("staypilot-language") ||
-      "uz";
-
+    const lang = spDetectLangSafe();
     try {
       localStorage.setItem("staypilot-language", lang);
       localStorage.setItem("sp_lang", lang);
       window.currentLang = lang;
     } catch (e) {}
 
-    if (typeof window.applyFinanceTranslations === "function") {
-      window.applyFinanceTranslations();
-    }
-    if (typeof window.spTranslateFinanceNow === "function") {
-      window.spTranslateFinanceNow();
-    }
-    if (typeof translateConnectedChannelButtons === "function") {
-      translateConnectedChannelButtons();
-    }
-    if (typeof renderBookingsTimeline === "function") {
-      try { renderBookingsTimeline(); } catch (e) {}
-    }
-  }
+    const navBtn = document.getElementById("navFinanceBtn");
+    if (navBtn) navBtn.textContent = "💰 " + spTextSafe("nav_finance");
 
-  if (typeof window.applyLanguage === "function" && !window.applyLanguage.__spSynced) {
-    const origApply = window.applyLanguage;
-    const wrapped = function (...args) {
-      const res = origApply.apply(this, args);
-      setTimeout(syncAllTranslationsOnLangChange, 20);
-      return res;
-    };
-    wrapped.__spSynced = true;
-    window.applyLanguage = wrapped;
-  }
+    const sec = document.getElementById("financeSection");
+    if (!sec) return;
 
-  document.addEventListener("click", (e) => {
-    if (e.target.closest(".app-nav-item, #navFinanceBtn, [data-language], .language-option")) {
-      setTimeout(syncAllTranslationsOnLangChange, 40);
+    const h2 = sec.querySelector("h2");
+    if (h2) h2.textContent = spTextSafe("fin_title");
+
+    const bhmLabel = sec.querySelector("label");
+    if (bhmLabel) {
+      const inp = document.getElementById("finBhmInput");
+      bhmLabel.textContent = spTextSafe("fin_bhm_label") + " ";
+      if (inp) bhmLabel.appendChild(inp);
     }
-  });
+
+    const saveBtn = document.getElementById("finSaveBhmBtn");
+    if (saveBtn) saveBtn.textContent = spTextSafe("fin_save");
+
+    const closeBtn = document.getElementById("finCloseBtn");
+    if (closeBtn) closeBtn.textContent = spTextSafe("fin_close");
+
+    const kpiGrid = document.getElementById("finKpiGrid");
+    if (kpiGrid) {
+      const kpiKeys = ["fin_gross_revenue", "fin_expenses", "fin_tax_total", "fin_net_profit"];
+      Array.from(kpiGrid.children).forEach((card, i) => {
+        const lbl = card.firstElementChild;
+        if (lbl && kpiKeys[i]) lbl.textContent = spTextSafe(kpiKeys[i]);
+      });
+    }
+
+    const h3s = sec.querySelectorAll("h3");
+    if (h3s[0]) h3s[0].textContent = spTextSafe("fin_ytt_add_title");
+    if (h3s[1]) h3s[1].textContent = spTextSafe("fin_ytt_breakdown_title");
+
+    const nameInp = document.getElementById("yttNameInput");
+    if (nameInp) nameInp.placeholder = spTextSafe("fin_ytt_name_ph");
+
+    const discCb = document.getElementById("yttDiscountInput");
+    if (discCb && discCb.parentElement) {
+      discCb.parentElement.textContent = " " + spTextSafe("fin_ytt_discount");
+      discCb.parentElement.prepend(discCb);
+    }
+
+    const addBtn = document.getElementById("yttAddBtn");
+    if (addBtn) addBtn.textContent = spTextSafe("fin_ytt_add_btn");
+
+    const listBox = document.getElementById("yttListBox");
+    if (listBox && listBox.children.length === 1) {
+      const span = listBox.firstElementChild?.querySelector("span");
+      if (span && /asosiy ytt|основное ип|default entity/i.test(span.textContent || "")) {
+        span.textContent = spTextSafe("fin_base_ytt_full");
+      }
+    }
+
+    const breakdownBox = document.getElementById("yttBreakdownBox");
+    if (breakdownBox && breakdownBox.children.length === 0) {
+      breakdownBox.textContent = spTextSafe("fin_no_objects");
+    }
+
+    const cur = spTextSafe("fin_currency");
+    const bhmUnit = spTextSafe("fin_bhm_unit");
+    const walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const p = node.parentElement;
+      if (!p || ["SCRIPT", "STYLE", "INPUT"].includes(p.tagName)) continue;
+      let txt = node.nodeValue || "";
+      if (!txt.trim()) continue;
+      txt = txt.replace(/(so['‘’`]?m|сўм|сум|UZS|スム)/gi, cur);
+      txt = txt.replace(/(BHM|БҲМ|БРВ)/gi, bhmUnit);
+      node.nodeValue = txt;
+    }
+  } finally {
+    spFinanceTranslating = false;
+  }
+}
+
+window.applyFinanceTranslations = applyFinanceTranslationsFixed;
+window.spTranslateFinanceNow = applyFinanceTranslationsFixed;
+
+function syncAllTranslationsOnLangChange() {
+  const sec = document.getElementById("financeSection");
+  if (typeof renderFinanceUI === "function" && sec && sec.style.display !== "none") {
+    try { renderFinanceUI(); } catch (e) {}
+  }
+  applyFinanceTranslationsFixed();
+  if (typeof translateConnectedChannelButtons === "function") {
+    translateConnectedChannelButtons();
+  }
+  if (typeof renderBookingsTimeline === "function") {
+    try { renderBookingsTimeline(); } catch (e) {}
+  }
+}
+
+if (typeof window.applyLanguage === "function" && !window.applyLanguage.__spSyncedV2) {
+  const origApply = window.applyLanguage;
+  const wrapped = function (...args) {
+    const res = origApply.apply(this, args);
+    setTimeout(syncAllTranslationsOnLangChange, 25);
+    return res;
+  };
+  wrapped.__spSyncedV2 = true;
+  window.applyLanguage = wrapped;
+}
+
+document.addEventListener("click", (e) => {
+  if (e.target.closest(".app-nav-item, #navFinanceBtn, [data-language], .language-option")) {
+    setTimeout(syncAllTranslationsOnLangChange, 50);
+  }
+});
+
+setTimeout(syncAllTranslationsOnLangChange, 200);
 })();
 </script>
 </body>
