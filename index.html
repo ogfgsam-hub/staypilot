@@ -2426,7 +2426,59 @@ $("timelineToday")?.addEventListener("click", () => {
   }, true);
 
   window.StayPilotSafeSetLang = safeSetLang;
+(function attachLanguageMenuObserver() {
+  const LANG_TEXT_MAP = {
+    uz: 'Oʻzbekcha',
+    uz_cyr: 'Ўзбекча',
+    ru: 'Русский',
+    en: 'English',
+    tr: 'Türkçe',
+    ja: '日本語'
+  };
 
+  function detectLangFromText(txt) {
+    const t = (txt || '').trim().toLowerCase();
+    if (t.includes('oʻzbekcha') || t.includes("o'zbekcha")) return 'uz';
+    if (t.includes('ўзбекча')) return 'uz_cyr';
+    if (t.includes('русский')) return 'ru';
+    if (t.includes('english')) return 'en';
+    if (t.includes('türkçe')) return 'tr';
+    if (t.includes('日本語')) return 'ja';
+    return null;
+  }
+
+  document.addEventListener('click', function (e) {
+    const leaf = e.target.closest('button, a, li, div, span');
+    if (!leaf) return;
+    const lang = detectLangFromText(leaf.textContent);
+    if (!lang) return;
+
+    const inLangArea = leaf.closest('[class*="lang" i], [id*="lang" i], .dropdown, .menu');
+    if (!inLangArea && !LANG_TEXT_MAP[lang]) return;
+
+    window.StayPilotSafeSetLang(lang);
+
+    const activeBtn = document.querySelector('button[class*="lang" i], [data-lang-toggle], header button');
+    if (activeBtn && detectLangFromText(activeBtn.textContent)) {
+      activeBtn.textContent = LANG_TEXT_MAP[lang];
+    }
+  }, true);
+
+  let scheduled = false;
+  const observer = new MutationObserver(() => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      const lang = localStorage.getItem('staypilot_lang') || window.currentLang || 'uz';
+      window.StayPilotSafeSetLang(lang);
+    });
+  });
+
+  if (document.body) {
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+})();
   // Initial sync on load
   document.addEventListener('DOMContentLoaded', function () {
     mergeExtraTranslations();
