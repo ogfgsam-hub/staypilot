@@ -2,6 +2,2232 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b35">
+<meta name="description" content="StayPilot — mehmonxonalar, hostel va mehmon uylari uchun boshqaruv platformasi.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%234169e1'/%3E%3Cpath d='M7 24V13l11-6 11 6v11M12 24v-7h12v7M7 15h22' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>StayPilot — Hospitality Management</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --navy:#101b35;--navy-2:#172746;--blue:#4169e1;--blue-dark:#3154c8;
+  --ink:#172033;--muted:#667085;--line:#e7ebf2;--bg:#f6f8fc;
+  --white:#fff;--green:#15966a;--shadow:0 18px 55px rgba(20,35,70,.10);
+  --radius:18px;
+}
+
+.timeline-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 12px}
+.timeline-nav{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.tl-nav-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:auto;min-width:34px;height:32px;padding:0 10px;
+  border:1px solid var(--line,#e7ebf2);border-radius:8px;
+  background:#fff;color:var(--ink,#172033);font-size:12px;font-weight:600;
+  cursor:pointer;white-space:nowrap;flex:0 0 auto
+}
+.tl-nav-btn:hover{background:#f1f5ff;border-color:#c9d6f8}
+.timeline-range{font-weight:600;font-size:13px;min-width:150px;text-align:center}
+.timeline-legend{display:flex;gap:10px;align-items:center;flex-wrap:nowrap;font-size:12px;color:var(--muted,#667085);white-space:nowrap}
+.tl-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.tl-confirmed{background:#2d6cdf}
+.tl-cancelled{background:#d97706}
+.timeline-wrap{width:100%;max-width:100%;min-width:0;overflow:auto;border:1px solid var(--border,#e4e7ec);border-radius:12px;background:var(--card,#fff)}
+.tl-table{width:max-content;min-width:100%;border-collapse:collapse;font-size:12px}
+.tl-table th,.tl-table td{border:1px solid var(--border,#eef2f6);padding:6px;text-align:center;vertical-align:middle}
+.tl-table th.tl-room-col,.tl-table td.tl-room-cell{position:sticky;left:0;z-index:2;background:var(--card,#fff);text-align:left;min-width:145px;max-width:185px;font-weight:600}
+.tl-table thead th{background:var(--surface,#f8fafc);font-weight:600;white-space:nowrap}
+.tl-cell{height:38px;min-width:56px;cursor:pointer;transition:background .15s}
+.tl-cell:hover{background:rgba(45,108,223,.08)}
+.tl-bar{display:block;width:100%;padding:4px 6px;border-radius:6px;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;border:0;cursor:pointer}
+.tl-bar.status-confirmed{background:#2d6cdf}
+.tl-bar.status-cancelled{background:#d97706;opacity:.85}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff;overflow-x:clip}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.container{width:min(1400px,calc(100% - 64px));margin-inline:auto}
+.site-header>.container{width:min(1400px,calc(100% - 96px))}
+.site-header{height:76px;display:flex;align-items:center;border-bottom:1px solid rgba(231,235,242,.8);background:rgba(255,255,255,.94);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:clamp(14px,2vw,30px);min-width:0;width:100%}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;letter-spacing:-.7px;color:var(--navy);flex:0 0 auto;white-space:nowrap}
+.brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#6388ff,#3154c8);display:grid;place-items:center;color:white;font-weight:900;box-shadow:0 6px 16px #4169e144}
+.brand-mark svg{width:21px;height:21px}
+.nav-links{display:flex;align-items:center;gap:clamp(16px,2.2vw,30px);color:#536078;font-size:14px;font-weight:600;min-width:0}
+.nav-links a:hover{color:var(--blue)}
+.nav-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.btn{border:0;border-radius:11px;padding:12px 18px;font-weight:700;font-size:14px;transition:.18s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:var(--blue);color:white;box-shadow:0 7px 18px #4169e133}
+.btn-primary:hover{background:var(--blue-dark);transform:translateY(-1px)}
+.btn-outline{background:#fff;color:var(--navy);border:1px solid #dce2ed}
+.btn-outline:hover{border-color:#aab9df;background:#f8faff}
+.menu-toggle{display:none;width:42px;height:42px;flex:0 0 42px;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0;color:var(--navy);font-size:21px;line-height:1}
+.hero{padding:82px 0 76px;overflow:hidden;background:radial-gradient(ellipse at 80% 25%,#edf2ff 0,rgba(237,242,255,0) 40%),linear-gradient(180deg,#fff 0%,#fbfcff 100%)}
+.hero-grid{display:grid;grid-template-columns:1fr 1.04fr;align-items:center;gap:54px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #dfe7ff;background:#f3f6ff;color:#385ac3;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.5px}
+.eyebrow-dot{width:7px;height:7px;border-radius:50%;background:#4f74e8}
+.hero h1{font-size:clamp(38px,5.2vw,60px);line-height:1.07;letter-spacing:-2.6px;color:var(--navy);margin:22px 0 20px;max-width:600px}
+.hero-copy{font-size:17px;line-height:1.75;color:#65718a;max-width:560px;margin:0}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.hero-note{margin-top:18px;color:#8993a7;font-size:12px}
+.product-visual{position:relative;min-width:0}
+.visual-glow{position:absolute;inset:8% -5% -5% 5%;background:#dce6ff;filter:blur(45px);opacity:.7;border-radius:50%}
+.dashboard-window{position:relative;background:#fff;border:1px solid #e4e9f3;border-radius:18px;box-shadow:0 28px 75px rgba(35,55,105,.16);overflow:hidden;transform:perspective(1200px) rotateY(-5deg) rotateX(2deg)}
+.window-top{height:47px;border-bottom:1px solid #edf0f5;display:flex;align-items:center;padding:0 16px;gap:7px}
+.window-dot{width:8px;height:8px;border-radius:50%;background:#d7dce6}
+.window-title{margin-left:8px;font-size:10px;color:#9aa3b3;font-weight:700}
+.mock-body{display:grid;grid-template-columns:112px 1fr;min-height:335px}
+.mock-sidebar{background:#111e3b;padding:17px 11px;color:#c7d2ea}
+.mock-logo{font-size:11px;font-weight:800;color:#fff;margin-bottom:24px}
+.mock-nav{font-size:9px;padding:9px 8px;border-radius:6px;margin:4px 0;color:#aab7d2}
+.mock-nav.active{background:#2c477e;color:#fff}
+.mock-content{padding:20px 19px;background:#fbfcff}
+.mock-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.mock-heading strong{font-size:14px;color:#1a2743}
+.mock-heading span{font-size:8px;color:#71809b;background:#fff;border:1px solid #e8ecf3;padding:6px 8px;border-radius:6px}
+.mock-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:15px}
+.mock-stat{background:#fff;border:1px solid #edf0f5;border-radius:8px;padding:10px}
+.mock-stat small{display:block;color:#8b96a9;font-size:8px}
+.mock-stat b{display:block;color:#172746;font-size:17px;margin-top:5px}
+.mock-stat em{font-style:normal;color:#15966a;font-size:8px}
+.mock-calendar{background:#fff;border:1px solid #edf0f5;border-radius:9px;padding:12px}
+.mock-cal-head{display:flex;justify-content:space-between;font-size:9px;font-weight:800;color:#35435e;margin-bottom:12px}
+.mock-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.mock-day{font-size:7px;color:#9aa3b3;text-align:center;padding:4px 0}
+.mock-cell{height:23px;border-radius:4px;background:#f2f5fa}
+.mock-cell.booked{background:#dce6ff}
+.mock-cell.green{background:#d8f4e9}
+.mock-cell.dark{background:#4169e1}
+.mock-legend{display:flex;gap:12px;margin-top:10px;color:#8792a5;font-size:7px}
+.legend-dot{display:inline-block;width:6px;height:6px;border-radius:2px;margin-right:4px}
+.visual-tag{position:absolute;right:-20px;bottom:23px;background:#fff;border:1px solid #e8edf5;border-radius:12px;padding:12px 15px;box-shadow:var(--shadow);font-size:11px;color:#56627a}
+.visual-tag b{display:block;color:#172746;font-size:14px;margin-bottom:3px}
+.section{padding:78px 0}
+.section-soft{background:#f7f9fd}
+.section-head{text-align:center;max-width:650px;margin:0 auto 38px}
+.section-kicker{color:#4169e1;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.section-head h2{font-size:clamp(28px,3.4vw,39px);letter-spacing:-1.3px;color:var(--navy);margin:12px 0}
+.section-head p{color:var(--muted);line-height:1.7;margin:0}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature-card{padding:27px;border:1px solid var(--line);border-radius:16px;background:#fff;transition:.2s}
+.feature-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:#d7e0f6}
+.feature-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#edf2ff;color:#4169e1;margin-bottom:19px}
+.feature-icon svg{width:22px;height:22px}
+.feature-card h3{margin:0 0 9px;font-size:17px;color:var(--navy)}
+.feature-card p{margin:0;color:#69758b;line-height:1.7;font-size:14px}
+.workflow-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.workflow-copy h2{font-size:36px;line-height:1.15;letter-spacing:-1.3px;color:var(--navy);margin:12px 0 16px}
+.workflow-copy p{color:var(--muted);line-height:1.8}
+.workflow-list{display:grid;gap:13px;margin-top:24px}
+.workflow-item{display:flex;gap:12px;align-items:flex-start;color:#46536b;font-size:14px;line-height:1.6}
+.check{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#e7f7f0;color:#15966a;display:grid;place-items:center;font-size:12px;font-weight:900}
+.workflow-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:23px;box-shadow:var(--shadow)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.panel-head b{font-size:14px;color:var(--navy)}
+.panel-head span{font-size:11px;color:#8490a5}
+.panel-row{display:grid;grid-template-columns:1.2fr 1fr .7fr;gap:10px;padding:13px 0;border-bottom:1px solid #eef1f6;font-size:11px;color:#667085}
+.panel-row.header{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:#9aa3b3;font-weight:800}
+.status{display:inline-block;padding:4px 7px;border-radius:99px;background:#e9f8f1;color:#13845e;font-size:9px;font-weight:700}
+.pricing-note{max-width:700px;margin:auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;text-align:center}
+.pricing-note h3{margin:0 0 9px;color:var(--navy)}
+.pricing-note p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.pricing-note .btn{margin-top:18px}
+.help-band{background:var(--navy);color:#fff;border-radius:20px;padding:38px 42px;display:flex;justify-content:space-between;align-items:center;gap:25px}
+.help-band h2{margin:0 0 8px;font-size:25px;letter-spacing:-.7px}
+.help-band p{margin:0;color:#c2cce0;font-size:14px}
+.help-band .btn{background:#fff;color:var(--navy);white-space:nowrap}
+.site-footer{padding:32px 0;color:#8791a5;font-size:12px}
+.footer-inner{display:flex;justify-content:space-between;gap:20px;align-items:center}
+.footer-brand{font-weight:800;color:var(--navy);font-size:16px}
+#auth{scroll-margin-top:95px}
+.auth-section{background:#f7f9fd;padding:72px 0}
+.auth-card{max-width:470px;margin:auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 16px 45px rgba(20,35,70,.07)}
+.auth-card h2{margin:0 0 7px;color:var(--navy);font-size:25px}
+.auth-subtitle{color:var(--muted);font-size:13px;margin:0 0 22px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#f2f4f8;border-radius:10px;margin-bottom:20px}
+.auth-tab{border:0;border-radius:7px;padding:10px;background:transparent;color:#69758b;font-weight:700;font-size:13px}
+.auth-tab.active{background:#fff;color:var(--navy);box-shadow:0 1px 4px #182b4b18}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;color:#46536b;margin-bottom:7px}
+.field input{width:100%;padding:13px 14px;border:1px solid #dce2eb;border-radius:9px;outline:none;background:#fff;color:var(--ink)}
+.field input:focus{border-color:#7793ef;box-shadow:0 0 0 3px #4169e118}
+.auth-submit{width:100%;margin-top:5px}
+#message{min-height:20px;margin-top:13px;font-size:12px;color:#b42318;line-height:1.5}
+.auth-hint{font-size:11px;color:#929bad;text-align:center;margin-top:14px}
+#app{display:none;min-height:100vh;background:var(--bg)}
+.app-shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
+.app-sidebar{background:var(--navy);color:#d7e0f2;padding:24px 16px;display:flex;flex-direction:column;min-width:0}
+.app-sidebar .brand{color:#fff;margin:0 9px 35px}
+.app-nav-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#8797b7;margin:18px 10px 9px}
+.app-nav-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:9px;color:#c4cee1;font-size:13px;margin:2px 0}
+.app-nav-item.active,.app-nav-item:hover{background:#263b64;color:#fff}
+.app-nav-item svg{width:17px;height:17px}
+.sidebar-bottom{margin-top:auto;padding:14px 10px;color:#8fa0c0;font-size:11px;line-height:1.6}
+.app-main{min-width:0;overflow-x:clip}
+.app-topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:12px}
+.app-topbar h1{font-size:18px;margin:0;color:var(--navy)}
+.user-chip{font-size:12px;color:#56627a;background:#f4f6fa;border:1px solid var(--line);padding:9px 12px;border-radius:9px;white-space:nowrap}
+.app-content{padding:28px 30px;max-width:1360px;margin:auto;min-width:0}
+.welcome-row{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px;flex-wrap:wrap}
+.welcome-row h2{font-size:23px;margin:0 0 5px;color:var(--navy)}
+.welcome-row p{margin:0;color:var(--muted);font-size:13px}
+
+/* Extranet uslubida obyekt almashtirgich va tablar */
+.extranet-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:18px;min-width:0}
+.extranet-prop-picker{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 320px}
+.extranet-prop-picker label{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.extranet-prop-picker select{width:100%;max-width:420px;padding:9px 12px;border:1px solid #dce2eb;border-radius:10px;background:#fff;color:var(--ink)}
+.extranet-status{font-size:12px;font-weight:700;color:var(--green);white-space:nowrap}
+.extranet-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.extranet-tab{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#f8faff;color:var(--navy);font-weight:700;font-size:13px;width:auto!important;cursor:pointer}
+.extranet-tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* Kartalar va kalendar/timeline joylashuvi (2+1) */
+.data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}
+.data-grid>*{min-width:0}
+.data-grid>*:last-child{grid-column:1 / -1}
+.data-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:16px;min-width:0;max-width:100%}
+.data-card h3{font-size:15px;color:var(--navy);margin:0 0 16px}
+.data-card input,.data-card select{width:100%;max-width:100%;padding:11px 12px;border:1px solid #dce2eb;border-radius:8px;margin:5px 0 12px;background:#fff}
+.data-card label{display:block;font-size:11px;color:#667085;font-weight:700;margin-top:6px}
+.data-card button{width:100%;max-width:100%}
+
+.extranet-grid-scroll,.timeline-wrap{width:100%;max-width:100%;min-width:0;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+.tl-table{width:max-content;min-width:100%;border-collapse:collapse}
+.tl-table th.tl-room-col,.tl-table td.tl-room-cell{position:sticky;left:0;z-index:2;background:#fff;min-width:175px;max-width:220px}
+
+.item{padding:12px 4px;border-bottom:1px solid #edf0f5;font-size:12px;color:#4e5b72;line-height:1.6;overflow-wrap:anywhere;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.item>span:first-child{flex:1 1 200px;min-width:0}
+.item:last-child{border-bottom:0}
+.data-card form{margin:0}
+#propertiesList,#roomsList,#bookingsList{max-height:300px;overflow:auto;min-width:0}
+#appMessage{font-size:12px;color:#b42318;margin-top:10px}
+.empty-note{color:#9aa3b3;font-size:12px;padding:10px 0}
+.hidden{display:none!important}
+.item-actions{display:flex;gap:6px;flex-shrink:0}
+.btn-sm{padding:5px 10px;font-size:12px;line-height:1.2;border-radius:8px;border:1px solid transparent;font-weight:600;white-space:nowrap;cursor:pointer;width:auto!important}
+.btn-edit{background:#eef2ff;color:#3154c8;border-color:#c7d2fe}
+.btn-edit:hover{background:#e0e7ff}
+.btn-warn{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.btn-warn:hover{background:#fde68a}
+.btn-danger{background:#fee2e2;color:#b42318;border-color:#fecaca}
+.btn-danger:hover{background:#fecaca}
+
+@media(max-width:1100px){
+ .nav-links{display:none;position:absolute;top:calc(100% + 1px);left:0;right:0;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 18px 28px rgba(20,35,70,.10);padding:20px max(24px,calc((100vw - 900px)/2));flex-direction:column;align-items:stretch;gap:0;z-index:30}
+ .nav-links.open{display:flex}.nav-links>a{padding:13px 0;border-bottom:1px solid #f0f2f6}
+ .mobile-nav-auth{display:flex!important;gap:10px;padding-top:16px;flex-wrap:wrap}.mobile-nav-auth .btn{flex:1}
+ .menu-toggle{display:inline-flex}.nav-actions>.btn{display:none}
+ .hero-grid{gap:28px}.hero{padding:62px 0}.mock-body{grid-template-columns:90px 1fr}
+ .app-shell{grid-template-columns:205px minmax(0,1fr)}
+}
+@media(max-width:700px){
+ .container{width:calc(100% - 32px);max-width:560px}
+ .site-header>.container{width:calc(100% - 32px)}
+ .site-header{height:66px}.nav{gap:8px}.brand{font-size:19px;gap:8px}.brand-mark{width:33px;height:33px}.nav-actions{gap:7px}.menu-toggle{width:40px;height:40px;flex-basis:40px}.nav-links{top:65px;left:0;right:0;padding:14px 20px 20px}.mobile-nav-auth{display:flex!important}
+ .hero{padding:48px 0 58px}.hero-grid{grid-template-columns:1fr;gap:38px}.hero h1{font-size:42px;letter-spacing:-1.8px}
+ .product-visual{margin:0 5px}.dashboard-window{transform:none}.mock-body{min-height:280px;grid-template-columns:82px 1fr}
+ .mock-content{padding:13px 10px}.mock-sidebar{padding:13px 7px}.mock-stats{gap:5px}.mock-stat{padding:7px}.mock-stat b{font-size:14px}
+ .visual-tag{right:-4px;bottom:-20px}.section{padding:58px 0}.features{grid-template-columns:1fr}.workflow-grid{grid-template-columns:1fr;gap:28px}
+ .workflow-copy h2{font-size:30px}.help-band{padding:27px;display:block}.help-band .btn{margin-top:18px}
+ .footer-inner{align-items:flex-start;flex-direction:column}
+ .app-shell{grid-template-columns:1fr}.app-sidebar{display:none}.app-topbar{height:62px;padding:0 16px}.app-content{padding:18px 14px}
+ .data-grid{grid-template-columns:1fr}.data-grid>*:last-child{grid-column:auto}.welcome-row{align-items:flex-start;flex-direction:column}
+ .extranet-prop-picker{flex-direction:column;align-items:stretch}
+ .extranet-prop-picker select{max-width:none}
+ .auth-card{padding:23px 18px}
+}
+@media(min-width:701px) and (max-width:1050px){.data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+html{font-size:calc(16px * var(--font-scale,1))}
+body{font-size:1rem}
+body :is(p,a,button,label,input,select,textarea,li,.item,.user-chip){font-size:calc(1em * var(--font-scale,1))}
+body :is(h1,h2,h3){font-size:calc(1em * var(--font-scale,1))}
+.preference-controls{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.preference-btn{min-width:34px;height:36px;padding:0 7px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#344054;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.preference-btn:hover{border-color:#9aace0;background:#f4f7ff}
+.theme-toggle{font-size:16px;min-width:36px}
+.mobile-preferences{display:none}
+.app-topbar-actions{display:flex;align-items:center;gap:9px;min-width:0}
+html[data-theme="dark"] body{background:#0d1424;color:#e7ecf5}
+html[data-theme="dark"] #app{background:#0d1424}
+html[data-theme="dark"] .site-header{background:rgba(15,24,42,.96);border-color:#293650}
+html[data-theme="dark"] .brand,html[data-theme="dark"] .hero h1,html[data-theme="dark"] .section-head h2,html[data-theme="dark"] .workflow-copy h2,html[data-theme="dark"] .feature-card h3,html[data-theme="dark"] .pricing-note h3,html[data-theme="dark"] .auth-card h2,html[data-theme="dark"] .app-topbar h1,html[data-theme="dark"] .welcome-row h2{color:#edf2ff}
+html[data-theme="dark"] .hero{background:radial-gradient(ellipse at 80% 25%,#1b2b4c 0,rgba(27,43,76,0) 42%),linear-gradient(180deg,#0d1424 0%,#111b2e 100%)}
+html[data-theme="dark"] .section-soft,html[data-theme="dark"] .auth-section{background:#111b2e}
+html[data-theme="dark"] .feature-card,html[data-theme="dark"] .workflow-panel,html[data-theme="dark"] .pricing-note,html[data-theme="dark"] .auth-card,html[data-theme="dark"] .dashboard-window,html[data-theme="dark"] .mock-content,html[data-theme="dark"] .mock-calendar,html[data-theme="dark"] .mock-stat,html[data-theme="dark"] .app-topbar,html[data-theme="dark"] .data-card{background:#17243a;border-color:#2a3a56;color:#e7ecf5}
+html[data-theme="dark"] .feature-card p,html[data-theme="dark"] .section-head p,html[data-theme="dark"] .workflow-copy p,html[data-theme="dark"] .hero-copy,html[data-theme="dark"] .auth-subtitle,html[data-theme="dark"] .workflow-item,html[data-theme="dark"] .pricing-note p,html[data-theme="dark"] .welcome-row p{color:#b4c0d5}
+html[data-theme="dark"] .field input,html[data-theme="dark"] .data-card input,html[data-theme="dark"] .data-card select,html[data-theme="dark"] .preference-btn{background:#101a2d;color:#e7ecf5;border-color:#344663}
+html[data-theme="dark"] .field label,html[data-theme="dark"] .data-card label,html[data-theme="dark"] .item{color:#c3cde0}
+html[data-theme="dark"] .btn-outline{background:#17243a;color:#e7ecf5;border-color:#40516e}
+html[data-theme="dark"] .auth-tabs{background:#101a2d}
+html[data-theme="dark"] .auth-tab{color:#bdc9dc}
+html[data-theme="dark"] .auth-tab.active{background:#263653;color:#fff}
+html[data-theme="dark"] .mock-heading strong,html[data-theme="dark"] .mock-stat b,html[data-theme="dark"] .panel-head b{color:#e7ecf5}
+html[data-theme="dark"] .mock-calendar,html[data-theme="dark"] .mock-stat{border-color:#2d3d59}
+html[data-theme="dark"] .panel-row,html[data-theme="dark"] .item{border-color:#2b3b56}
+html[data-theme="dark"] .user-chip{background:#101a2d;color:#d7e0ef;border-color:#344663}
+html[data-theme="dark"] .site-footer{color:#9eacc3}
+@media(max-width:1100px){
+ .mobile-preferences{display:flex;align-items:center;gap:7px;padding:14px 0 4px;border-top:1px solid var(--line);margin-top:7px}
+ html[data-theme="dark"] .nav-links{background:#142139;border-color:#2b3b56}
+}
+@media(max-width:700px){
+ .header-preferences,.header-font-controls{display:none}
+ .app-topbar{height:auto;min-height:62px;padding:10px 12px;align-items:flex-start;gap:8px;flex-direction:column}
+ .app-topbar-actions{width:100%;flex-wrap:wrap;gap:7px}
+ .app-topbar-actions .user-chip{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .app-topbar-actions #logout{padding:9px 12px}
+}
+@media(min-width:701px) and (max-width:1100px){.app-topbar{padding:0 18px}.app-topbar-actions{gap:6px}}
+
+.language-picker{position:relative;width:145px;flex:0 0 auto;color:#344054;font-size:13px;z-index:30}
+.language-trigger{width:100%;min-height:39px;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;text-align:left;font-weight:600}
+.language-trigger img,.language-option img{width:22px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px #00000012;flex:0 0 auto}
+.language-current-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.language-chevron{margin-left:auto;color:#667085}
+.language-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:280px;overflow:auto;padding:5px;background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #101b3526}
+.language-menu[hidden]{display:none}
+.language-option{width:100%;display:flex;align-items:center;gap:9px;padding:9px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;font-size:13px}
+.language-option:hover,.language-option[aria-selected="true"]{background:var(--bg)}
+html[data-theme="dark"] .language-trigger{background:#101a2d;color:#e7ecf5;border-color:#344663}
+html[data-theme="dark"] .language-menu{background:#101a2d;border-color:#344663}
+html[data-theme="dark"] .language-option{color:#e7ecf5}
+@media(max-width:1100px){.language-picker-desktop{width:140px}}
+@media(max-width:700px){.language-picker-desktop{width:clamp(100px,31vw,130px)}.language-picker-mobile{width:155px}}
+@media(min-width:701px) and (max-width:1100px){.language-picker-app{width:130px}}
+@media(max-width:700px){.language-picker-app{width:125px}}
+
+#staypilot-snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:15;contain:layout paint}
+.staypilot-snowflake{position:absolute;top:-32px;left:var(--snow-left);color:#8db9e8;opacity:var(--snow-opacity);font-size:var(--snow-size);line-height:1;user-select:none;text-shadow:0 1px 3px #fff9;animation:staypilot-snow-fall var(--snow-duration) linear var(--snow-delay) infinite}
+@keyframes staypilot-snow-fall{0%{transform:translate3d(0,-3vh,0) rotate(0deg)}50%{transform:translate3d(var(--snow-drift),52vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--snow-drift) * -.45),108vh,0) rotate(360deg)}}
+@media(max-width:700px){.staypilot-snowflake{opacity:calc(var(--snow-opacity) * .8)}}
+@media(prefers-reduced-motion:reduce){.staypilot-snowflake{animation:none;top:var(--snow-static-top);opacity:.28}}
+
+#staypilot-chat{position:fixed;right:22px;bottom:22px;z-index:60;font-family:inherit;color:#172033}
+#staypilot-chat-launcher{width:60px;height:60px;border:0;border-radius:50%;background:linear-gradient(145deg,#6388ff,#3154c8);color:#fff;box-shadow:0 10px 28px #3154c84a;display:grid;place-items:center;position:relative}
+#staypilot-chat-launcher svg{width:27px;height:27px}
+#staypilot-chat-launcher:focus-visible,#staypilot-chat button:focus-visible,#staypilot-chat input:focus-visible,#staypilot-chat textarea:focus-visible{outline:3px solid #91b4ff;outline-offset:3px}
+#staypilot-chat .chat-pulse{position:absolute;right:2px;top:2px;width:12px;height:12px;border:2px solid white;background:#22c58b;border-radius:50%}
+#staypilot-chat-greeting{position:absolute;right:72px;bottom:8px;width:min(330px,calc(100vw - 112px));background:#fff;border:1px solid #e3e9f3;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px #17274620;font-size:13px;line-height:1.45;cursor:pointer;display:flex;align-items:center;gap:10px}
+#staypilot-chat-greeting-copy{min-width:0}
+#staypilot-chat-greeting strong{display:block;margin-bottom:3px;color:#172746}
+#staypilot-chat-panel{position:absolute;right:0;bottom:74px;width:min(370px,calc(100vw - 28px));height:min(550px,calc(100dvh - 120px));min-height:360px;background:#fff;border:1px solid #e3e9f3;border-radius:19px;box-shadow:0 18px 60px #17274630;display:flex;flex-direction:column;overflow:hidden}
+#staypilot-chat-panel[hidden],#staypilot-chat-greeting[hidden]{display:none}
+.staypilot-chat-head{background:linear-gradient(120deg,#101b35,#203c68);color:#fff;padding:15px 16px;display:flex;align-items:center;gap:11px}
+.staypilot-chat-avatar{width:40px;height:40px;border-radius:13px;background:#ffffff20;display:grid;place-items:center;font-size:20px;flex:0 0 auto;overflow:hidden}
+.staypilot-chat-head-copy{min-width:0;flex:1}.staypilot-chat-head-copy strong{display:block;font-size:14px}.staypilot-chat-head-copy span{font-size:11px;color:#d7e3f8}
+.staypilot-chat-close{border:0;background:#ffffff18;color:#fff;border-radius:9px;width:32px;height:32px;font-size:20px}
+#staypilot-chat-messages{flex:1;overflow:auto;padding:14px;background:#f7f9fd;display:flex;flex-direction:column;gap:10px}
+.staypilot-chat-message{max-width:88%;padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.staypilot-chat-message.assistant{align-self:flex-start;background:#fff;border:1px solid #e7ebf2;border-top-left-radius:4px;color:#27364f}
+.staypilot-chat-message.user{align-self:flex-end;background:#4169e1;color:#fff;border-top-right-radius:4px}
+.staypilot-chat-status{font-size:11px;color:#667085;padding:0 14px 7px;background:#f7f9fd;min-height:18px}
+.staypilot-chat-compose{padding:10px;border-top:1px solid #e7ebf2;background:#fff;display:flex;gap:8px;align-items:flex-end}
+#staypilot-chat-input{flex:1;min-width:0;resize:none;max-height:100px;min-height:42px;border:1px solid #dce3ee;border-radius:12px;padding:10px 11px;font-size:13px;line-height:1.4;color:#172033;background:#fff}
+#staypilot-chat-send{width:42px;height:42px;border:0;border-radius:12px;background:#4169e1;color:#fff;font-size:18px;flex:0 0 auto}
+#staypilot-chat-send:disabled{opacity:.5;cursor:not-allowed}
+.staypilot-chat-footnote{text-align:center;font-size:10px;color:#8a94a6;padding:0 10px 9px;background:#fff}
+html[data-theme="dark"] #staypilot-chat{color:#e7ecf5}
+html[data-theme="dark"] #staypilot-chat-greeting,html[data-theme="dark"] #staypilot-chat-panel{background:#101a2d;border-color:#344663;color:#e7ecf5}
+html[data-theme="dark"] #staypilot-chat-greeting strong{color:#fff}
+html[data-theme="dark"] #staypilot-chat-messages,html[data-theme="dark"] .staypilot-chat-status{background:#0c1525}
+html[data-theme="dark"] .staypilot-chat-message.assistant{background:#17263d;border-color:#344663;color:#e7ecf5}
+html[data-theme="dark"] .staypilot-chat-compose,html[data-theme="dark"] .staypilot-chat-footnote{background:#101a2d;border-color:#344663}
+html[data-theme="dark"] #staypilot-chat-input{background:#0c1525;color:#e7ecf5;border-color:#344663}
+@media(max-width:600px){#staypilot-chat{right:14px;bottom:14px}#staypilot-chat-launcher{width:56px;height:56px}#staypilot-chat-panel{bottom:68px;width:calc(100vw - 28px);height:min(560px,calc(100dvh - 100px))}#staypilot-chat-greeting{right:65px;bottom:5px;width:min(300px,calc(100vw - 95px));padding:8px 9px;font-size:12px}}
+
+.help-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.staypilot-support-modal[hidden]{display:none!important}
+.staypilot-support-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px}
+.staypilot-support-backdrop{position:absolute;inset:0;background:rgba(12,22,42,.62);backdrop-filter:blur(3px)}
+.staypilot-support-dialog{position:relative;z-index:1;width:min(560px,100%);max-height:min(90vh,850px);overflow:auto;background:#fff;border-radius:20px;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,.24)}
+.staypilot-support-dialog h2{margin:0 40px 8px 0;color:var(--navy);font-size:24px}
+.staypilot-support-dialog p{color:var(--muted);line-height:1.55}
+.staypilot-support-dialog label{display:block;margin:14px 0 6px;font-size:13px;font-weight:700;color:#344054}
+.staypilot-support-dialog input,.staypilot-support-dialog textarea{width:100%;border:1px solid #d7deea;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}
+.staypilot-support-dialog input:focus,.staypilot-support-dialog textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4169e11c}
+.staypilot-support-contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.staypilot-support-close{position:absolute;right:16px;top:12px;border:0;background:transparent;color:#667085;font-size:30px;line-height:1;padding:4px 8px}
+.staypilot-turnstile{margin:16px 0;min-height:65px}
+.staypilot-support-status{min-height:22px;margin:8px 0;font-size:13px}
+.staypilot-support-status.error{color:#b42318}
+.staypilot-support-status.success{color:#067647}
+.staypilot-support-dialog button[type=submit]{width:100%}
+.staypilot-support-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+@media(max-width:600px){.staypilot-support-dialog{padding:22px 18px}.staypilot-support-contact-grid{grid-template-columns:1fr}.help-actions{width:100%}.help-actions .btn{flex:1}}
+</style>
+</head>
+<body>
+<div id="staypilot-snow-layer" aria-hidden="true"></div>
+<header class="site-header" id="siteHeader">
+  <div class="container nav">
+    <a class="brand" href="#home" aria-label="StayPilot home">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19V8l8-4 8 4v11M8 19v-6h8v6M4 10h16"/></svg></span>
+      <span>StayPilot</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <div class="preference-controls header-font-controls" aria-label="Text size">
+        <button class="preference-btn font-down" type="button" data-font="down" aria-label="Decrease text size" title="Decrease text size">A−</button>
+        <button class="preference-btn font-up" type="button" data-font="up" aria-label="Increase text size" title="Increase text size">A+</button>
+      </div>
+      <a href="#features" data-i18n="navFeatures">Imkoniyatlar</a>
+      <a href="#pricing" data-i18n="navPricing">Narxlar</a>
+      <a href="#help" data-i18n="navHelp">Yordam</a>
+      <div class="mobile-preferences preference-controls" aria-label="Display preferences">
+        <button class="preference-btn font-down" type="button" data-font="down" aria-label="Decrease text size" title="Decrease text size">A−</button>
+        <button class="preference-btn font-up" type="button" data-font="up" aria-label="Increase text size" title="Increase text size">A+</button>
+        <button class="preference-btn theme-toggle" type="button" aria-label="Change colour theme" title="Change colour theme" data-theme-toggle>☀️</button>
+        <div class="language-picker language-picker-mobile" data-language-picker>
+          <button type="button" class="language-trigger" aria-haspopup="listbox" aria-expanded="false"><img class="language-current-flag" src="" alt=""><span class="language-current-label">Özbekça</span><span class="language-chevron" aria-hidden="true">▾</span></button>
+          <div class="language-menu" role="listbox" hidden>
+            <button type="button" class="language-option" data-language="uz" role="option"><span>Özbekça</span></button>
+            <button type="button" class="language-option" data-language="uz-Cyrl" role="option"><span>Ўзбекча</span></button>
+            <button type="button" class="language-option" data-language="ru" role="option"><span>Русский</span></button>
+            <button type="button" class="language-option" data-language="en" role="option"><span>English</span></button>
+            <button type="button" class="language-option" data-language="tr" role="option"><span>Türkçe</span></button>
+            <button type="button" class="language-option" data-language="ja" role="option"><span>日本語</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="mobile-nav-auth" style="display:none">
+        <a class="btn btn-outline" href="#auth" data-auth-mode="login" data-i18n="login">Kirish</a>
+        <a class="btn btn-primary" href="#auth" data-auth-mode="signup" data-i18n="signup">Ro‘yxatdan o‘tish</a>
+      </div>
+    </nav>
+    <div class="nav-actions">
+      <div class="preference-controls header-preferences" aria-label="Colour theme">
+        <button class="preference-btn theme-toggle" type="button" aria-label="Change colour theme" title="Change colour theme" data-theme-toggle>☀️</button>
+      </div>
+      <div class="language-picker language-picker-desktop" data-language-picker>
+        <button type="button" class="language-trigger" aria-haspopup="listbox" aria-expanded="false"><img class="language-current-flag" src="" alt=""><span class="language-current-label">Özbekça</span><span class="language-chevron" aria-hidden="true">▾</span></button>
+        <div class="language-menu" role="listbox" hidden>
+          <button type="button" class="language-option" data-language="uz" role="option"><span>Özbekça</span></button>
+          <button type="button" class="language-option" data-language="uz-Cyrl" role="option"><span>Ўзбекча</span></button>
+          <button type="button" class="language-option" data-language="ru" role="option"><span>Русский</span></button>
+          <button type="button" class="language-option" data-language="en" role="option"><span>English</span></button>
+          <button type="button" class="language-option" data-language="tr" role="option"><span>Türkçe</span></button>
+          <button type="button" class="language-option" data-language="ja" role="option"><span>日本語</span></button>
+        </div>
+      </div>
+      <a class="btn btn-outline" href="#auth" data-auth-mode="login" data-i18n="login">Kirish</a>
+      <a class="btn btn-primary" href="#auth" data-auth-mode="signup" data-i18n="signup">Ro‘yxatdan o‘tish</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<div id="landingPage">
+<main id="home">
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="eyebrow">MEHMONXONALAR UCHUN BOSHQARUV TIZIMI</span></span>
+      <h1 data-i18n="heroTitle">Mehmonxona biznesingizni bitta tizimda boshqaring</h1>
+      <p class="hero-copy" data-i18n="heroText">Bronlar, xonalar va mehmonlar haqidagi ma’lumotlarni bir joyda jamlang. Kundalik ishlarni tartibli va qulay boshqaring.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#auth" data-auth-mode="signup"><span data-i18n="startFree">Bepul boshlash</span> <span aria-hidden="true">→</span></a>
+        <a class="btn btn-outline" href="#features" data-i18n="learnMore">Imkoniyatlarni ko‘rish</a>
+      </div>
+      <div class="hero-note" data-i18n="heroNote">Mehmon uylari, hostel va mehmonxonalar uchun.</div>
+    </div>
+    <div class="product-visual" aria-label="StayPilot dashboard preview">
+      <div class="visual-glow"></div>
+      <div class="dashboard-window">
+        <div class="window-top"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="window-title">app.staypilot.uz</span></div>
+        <div class="mock-body">
+          <aside class="mock-sidebar">
+            <div class="mock-logo">✦ StayPilot</div>
+            <div class="mock-nav active">▦ &nbsp; Overview</div>
+            <div class="mock-nav">▤ &nbsp; Bookings</div>
+            <div class="mock-nav">▥ &nbsp; Rooms</div>
+            <div class="mock-nav">⌂ &nbsp; Properties</div>
+            <div class="mock-nav">◷ &nbsp; Reports</div>
+          </aside>
+          <div class="mock-content">
+            <div class="mock-heading"><strong data-i18n="previewOverview">Umumiy ko‘rinish</strong><span data-i18n="previewPeriod">Oxirgi 30 kun</span></div>
+            <div class="mock-stats">
+              <div class="mock-stat"><small data-i18n="previewBookings">Bronlar</small><b>128</b><em>↗ 12%</em></div>
+              <div class="mock-stat"><small data-i18n="previewOccupancy">Bandlik</small><b>76%</b><em>↗ 8%</em></div>
+              <div class="mock-stat"><small data-i18n="previewRevenue">Daromad</small><b>$4.8k</b><em>↗ 9%</em></div>
+            </div>
+            <div class="mock-calendar">
+              <div class="mock-cal-head"><span data-i18n="previewCalendar">Bronlar taqvimi</span><span>‹ &nbsp; Dec 2026 &nbsp; ›</span></div>
+              <div class="mock-grid">
+                <div class="mock-day">MON</div><div class="mock-day">TUE</div><div class="mock-day">WED</div><div class="mock-day">THU</div><div class="mock-day">FRI</div><div class="mock-day">SAT</div><div class="mock-day">SUN</div>
+                <div class="mock-cell"></div><div class="mock-cell booked"></div><div class="mock-cell booked"></div><div class="mock-cell"></div><div class="mock-cell green"></div><div class="mock-cell green"></div><div class="mock-cell"></div>
+                <div class="mock-cell booked"></div><div class="mock-cell dark"></div><div class="mock-cell dark"></div><div class="mock-cell booked"></div><div class="mock-cell"></div><div class="mock-cell green"></div><div class="mock-cell green"></div>
+                <div class="mock-cell"></div><div class="mock-cell"></div><div class="mock-cell booked"></div><div class="mock-cell booked"></div><div class="mock-cell booked"></div><div class="mock-cell"></div><div class="mock-cell"></div>
+              </div>
+              <div class="mock-legend"><span><i class="legend-dot" style="background:#4169e1"></i>Reserved</span><span><i class="legend-dot" style="background:#d8f4e9"></i>Available</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="visual-tag"><b data-i18n="previewTagTitle">Barchasi bir joyda</b><span data-i18n="previewTagText">Boshqaruv uchun yagona panel</span><span style="display:block;margin-top:5px;color:#929bad;font-size:9px" data-i18n="sampleDisclaimer">Bu — interfeys namunasi, haqiqiy bronlar emas.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker" data-i18n="featuresKicker">IMKONIYATLAR</span>
+      <h2 data-i18n="featuresTitle">Mehmonxona boshqaruvi — soddaroq</h2>
+      <p data-i18n="featuresIntro">Asosiy kundalik jarayonlarni bitta boshqaruv panelida tartibga soling.</p>
+    </div>
+    <div class="features">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3M8 17h7"/></svg></div>
+        <h3 data-i18n="featureBookings">Bronlarni boshqarish</h3>
+        <p data-i18n="featureBookingsText">Mehmonlar, kelish va ketish sanalari hamda bron ma’lumotlarini bir joyda saqlang.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V7l9-4 9 4v14M7 21v-7h10v7M3 10h18"/></svg></div>
+        <h3 data-i18n="featureRooms">Xonalarni boshqarish</h3>
+        <p data-i18n="featureRoomsText">Xonalar, xona turlari va bir kechalik narxlarni boshqaring.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v15M2 20h20M8 7h8M8 11h8M8 15h5"/></svg></div>
+        <h3 data-i18n="featureProperties">Bir nechta obyekt</h3>
+        <p data-i18n="featurePropertiesText">Barcha mehmon uylari va mehmonxonalaringizni yagona kabinetda boshqaring.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container workflow-grid">
+    <div class="workflow-copy">
+      <span class="section-kicker" data-i18n="workflowKicker">YAGONA BOSHQARUV</span>
+      <h2 data-i18n="workflowTitle">Kundalik ishlaringiz uchun yagona ish maydoni</h2>
+      <p data-i18n="workflowText">Obyektlaringiz, xonalar va bronlar haqidagi ma’lumotlar bitta kabinetda jamlanadi. Jamoangiz bilan bir xil ma’lumot asosida ishlang.</p>
+      <div class="workflow-list">
+        <div class="workflow-item"><span class="check">✓</span><span data-i18n="workflowOne">Obyekt va xonalar ma’lumotlarini bir joyda saqlash.</span></div>
+        <div class="workflow-item"><span class="check">✓</span><span data-i18n="workflowTwo">Mehmon va bron ma’lumotlarini tartibli yuritish.</span></div>
+        <div class="workflow-item"><span class="check">✓</span><span data-i18n="workflowThree">Istalgan qurilmadan kabinetga kirish.</span></div>
+      </div>
+    </div>
+    <div class="workflow-panel">
+      <div class="panel-head"><b data-i18n="sampleBookings">Bronlar namunasi</b><span data-i18n="sampleData">Namuna ma’lumotlar</span></div>
+      <div class="panel-row header"><span data-i18n="guest">Mehmon</span><span data-i18n="room">Xona</span><span data-i18n="state">Holat</span></div>
+      <div class="panel-row"><span>Alex Morgan</span><span>Deluxe 02</span><span><i class="status">Confirmed</i></span></div>
+      <div class="panel-row"><span>Yuki Tanaka</span><span>Standard 04</span><span><i class="status">Confirmed</i></span></div>
+      <div class="panel-row"><span>Anna Petrova</span><span>Family 01</span><span><i class="status">Confirmed</i></span></div>
+      <div style="font-size:10px;color:#a0a8b7;margin-top:13px" data-i18n="sampleDisclaimer">Bu — interfeys namunasi, haqiqiy bronlar emas.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker" data-i18n="pricingKicker">NARXLAR</span>
+      <h2 data-i18n="pricingTitle">Sizga mos tariflar</h2>
+      <p data-i18n="pricingIntro">Tariflar va obuna shartlari tayyorlanmoqda. Hozir StayPilot’dan foydalanishni boshlash uchun ro‘yxatdan o‘ting.</p>
+    </div>
+    <div class="pricing-note">
+      <h3 data-i18n="pricingComing">Tariflar tez orada e’lon qilinadi</h3>
+      <p data-i18n="pricingText">Dastlabki foydalanuvchilar uchun takliflar haqida ma’lumot olish uchun biz bilan bog‘laning.</p>
+      <a class="btn btn-primary" href="#auth" data-auth-mode="signup" data-i18n="createAccount">Hisob yaratish</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="help">
+  <div class="container">
+    <div class="help-band">
+      <div><h2 data-i18n="helpTitle">StayPilot bo‘yicha savolingiz bormi?</h2><p data-i18n="helpText">Yordam va hamkorlik masalalari bo‘yicha biz bilan bog‘laning.</p></div>
+      <div class="help-actions">
+        <button class="btn btn-outline" type="button" id="staypilot-support-open">Yordamga murojaat</button>
+        <a class="btn" href="#auth" data-auth-mode="signup" data-i18n="startFree">Bepul boshlash</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="staypilot-support-modal" class="staypilot-support-modal" hidden>
+  <div class="staypilot-support-backdrop" data-support-close></div>
+  <section class="staypilot-support-dialog" role="dialog" aria-modal="true" aria-labelledby="staypilot-support-title">
+    <button type="button" class="staypilot-support-close" data-support-close aria-label="Close">×</button>
+    <h2 id="staypilot-support-title">StayPilot yordam markazi</h2>
+    <p id="staypilot-support-intro">Savolingizni yuboring. Siz bilan bog‘lanishimiz uchun email yoki telefon raqamingizdan kamida bittasini kiriting.</p>
+    <form id="staypilot-support-form">
+      <label for="staypilot-support-name" id="staypilot-support-name-label">Ismingiz (ixtiyoriy)</label>
+      <input id="staypilot-support-name" name="guest_name" type="text" maxlength="120" autocomplete="name">
+      <div class="staypilot-support-contact-grid">
+        <div>
+          <label for="staypilot-support-email" id="staypilot-support-email-label">Email (email yoki telefon)</label>
+          <input id="staypilot-support-email" name="email" type="email" maxlength="254" autocomplete="email">
+        </div>
+        <div>
+          <label for="staypilot-support-phone" id="staypilot-support-phone-label">Telefon (email yoki telefon)</label>
+          <input id="staypilot-support-phone" name="phone" type="tel" maxlength="30" autocomplete="tel">
+        </div>
+      </div>
+      <label for="staypilot-support-message" id="staypilot-support-message-label">Xabaringiz</label>
+      <textarea id="staypilot-support-message" name="message" rows="4" maxlength="3000" required></textarea>
+      <div class="staypilot-support-honeypot" aria-hidden="true">
+        <label for="staypilot-support-website">Website</label>
+        <input id="staypilot-support-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <div id="staypilot-turnstile-container" class="staypilot-turnstile"></div>
+      <p id="staypilot-support-status" class="staypilot-support-status" role="status" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary" id="staypilot-support-submit">Murojaatni yuborish</button>
+    </form>
+  </section>
+</div>
+
+<section class="auth-section" id="auth">
+  <div class="container">
+    <div class="auth-card">
+      <h2 data-i18n="authTitle">StayPilot’ga xush kelibsiz</h2>
+      <p class="auth-subtitle" data-i18n="authSubtitle">Kabinetga kirish yoki yangi hisob yaratish.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab" type="button" data-mode="login" data-i18n="login">Kirish</button>
+        <button class="auth-tab" id="signupTab" type="button" data-mode="signup" data-i18n="signup">Ro‘yxatdan o‘tish</button>
+      </div>
+      <form id="authForm">
+        <div class="field"><label for="email" data-i18n="emailLabel">Email manzil</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com" required></div>
+        <div class="field"><label for="password" data-i18n="passwordLabel">Parol</label><input id="password" type="password" autocomplete="current-password" minlength="6" data-i18n-placeholder="passwordPlaceholder" placeholder="Kamida 6 belgi" required></div>
+        <button class="btn btn-primary auth-submit" id="authSubmit" type="submit" data-i18n="login">Kirish</button>
+      </form>
+      <div id="message" role="status" aria-live="polite"></div>
+      <div class="auth-hint" data-i18n="authHint">Ro‘yxatdan o‘tishda emailingizni tasdiqlash talab qilinishi mumkin.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-inner"><div><div class="footer-brand">StayPilot</div><div>© <span id="year"></span> StayPilot. <span data-i18n="rights">Barcha huquqlar himoyalangan.</span></div></div><div data-i18n="footerTagline">Hospitality Management Platform</div></div>
+</footer>
+</div>
+
+<section id="app">
+  <div class="app-shell">
+   <aside class="app-sidebar">
+      <a class="brand" href="#home" id="sidebarHomeLink" aria-label="StayPilot home">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19V8l8-4 8 4v11M8 19v-6h8v6M4 10h16"/></svg></span>
+        <span>StayPilot</span>
+      </a>
+      <div class="app-nav-label" data-i18n="workspace">Ish maydoni</div>
+      <a class="app-nav-item active" href="#dashboard" data-app-section="all"><span>▦</span><span data-i18n="dashboard">Boshqaruv paneli</span></a>
+      <a class="app-nav-item" href="#bookingsArea" data-app-section="bookingsArea"><span>▤</span><span data-i18n="bookings">Bronlar</span></a>
+      <a class="app-nav-item" href="#roomsArea" data-app-section="roomsArea"><span>▥</span><span data-i18n="rooms">Xonalar</span></a>
+      <a class="app-nav-item" href="#propertiesArea" data-app-section="propertiesArea"><span>⌂</span><span data-i18n="properties">Obyektlar</span></a>
+      <a class="app-nav-item" href="#channelsSection" data-app-section="channelsArea"><span>⇄</span><span data-i18n="icalNav">Kanallar (iCal)</span></a>
+      <div class="sidebar-bottom">StayPilot<br><span data-i18n="workspaceCaption">Mehmondo‘stlik boshqaruvi</span></div>
+    </aside>
+   <div class="app-main">
+    <div class="app-topbar">
+      <h1 data-i18n="dashboard">Boshqaruv paneli</h1>
+      <div class="app-topbar-actions">
+        <span class="user-chip" id="userEmail"></span>
+        <button class="btn btn-outline" id="logout" type="button" data-i18n="logout">Chiqish</button>
+        <div class="preference-controls" aria-label="Display preferences">
+          <button class="preference-btn font-down" type="button" data-font="down" aria-label="Decrease text size" title="Decrease text size">A−</button>
+          <button class="preference-btn font-up" type="button" data-font="up" aria-label="Increase text size" title="Increase text size">A+</button>
+          <button class="preference-btn theme-toggle" type="button" aria-label="Change colour theme" title="Change colour theme" data-theme-toggle>☀️</button>
+        </div>
+          <div class="language-picker language-picker-app" data-language-picker>
+            <button type="button" class="language-trigger" aria-haspopup="listbox" aria-expanded="false"><img class="language-current-flag" src="" alt=""><span class="language-current-label">Özbekça</span><span class="language-chevron" aria-hidden="true">▾</span></button>
+            <div class="language-menu" role="listbox" hidden>
+              <button type="button" class="language-option" data-language="uz" role="option"><span>Özbekça</span></button>
+              <button type="button" class="language-option" data-language="uz-Cyrl" role="option"><span>Ўзбекча</span></button>
+              <button type="button" class="language-option" data-language="ru" role="option"><span>Русский</span></button>
+              <button type="button" class="language-option" data-language="en" role="option"><span>English</span></button>
+              <button type="button" class="language-option" data-language="tr" role="option"><span>Türkçe</span></button>
+              <button type="button" class="language-option" data-language="ja" role="option"><span>日本語</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+     <section id="channelsSection" class="card" style="padding:20px; border-radius:12px; border:1px solid #e5e7eb; background:#fff; max-width:720px; margin-top:16px;">
+  <h3 style="margin:0 0 8px;" data-i18n="icalTitle">Kanallarni ulash (iCal)</h3>
+  <p style="margin:0 0 16px; color:#6b7280; font-size:14px;" data-i18n="icalDesc">
+    Airbnb, Booking.com yoki Trip.com’dan olingan <strong data-i18n="icalFormat">.ics</strong> eksport havolasini bir marta joylashtiring — bronlar avtomatik kalendarga tushadi.
+  </p>
+</section>
+
+      <div class="app-content" id="dashboard">
+        <div class="welcome-row">
+          <div>
+            <h2 data-i18n="welcome">Xush kelibsiz!</h2>
+            <p data-i18n="workspaceIntro">Mehmonxona faoliyatingizni shu yerdan boshqaring.</p>
+          </div>
+        </div>
+
+        <div class="extranet-bar" id="extranetBar">
+          <div class="extranet-prop-picker">
+            <label for="extranetPropertySelect" data-i18n="extranetPropertyLabel">Obyekt:</label>
+            <select id="extranetPropertySelect">
+              <option value="ALL" data-i18n="extranetAllProperties">Barcha obyektlar</option>
+            </select>
+            <span class="extranet-status" id="extranetPropertyStatus" data-i18n="extranetAllStatus">• Barchasi</span>
+          </div>
+          <div class="extranet-tabs" role="tablist">
+            <button type="button" class="extranet-tab active" data-tab="overview" data-i18n="extranetTabCalendar">Kalendar</button>
+            <button type="button" class="extranet-tab" data-tab="bookings" data-i18n="extranetTabBookings">Bronlar</button>
+            <button type="button" class="extranet-tab" data-tab="rooms" data-i18n="extranetTabRooms">Xonalar</button>
+            <button type="button" class="extranet-tab" data-tab="properties" data-i18n="extranetTabProperties">Obyektlar</button>
+          </div>
+        </div>
+
+        <div class="data-grid">
+          <section class="data-card" id="propertiesArea">
+            <h3 data-i18n="addProperty">Obyekt qo‘shish</h3>
+            <form id="propertyForm">
+              <input id="propertyName" data-i18n-placeholder="propertyNamePlaceholder" placeholder="Obyekt nomi" required>
+              <input id="propertyAddress" data-i18n-placeholder="addressPlaceholder" placeholder="Manzil">
+              <button class="btn btn-primary" type="submit" data-i18n="saveProperty">Obyektni saqlash</button>
+            </form>
+            <div id="propertiesList"></div>
+          </section>
+
+          <section class="data-card" id="roomsArea">
+            <h3 data-i18n="addRoom">Xona qo‘shish</h3>
+            <form id="roomForm">
+              <label for="propertySelect" data-i18n="selectProperty">Obyektni tanlang</label>
+              <select id="propertySelect" required><option value="" data-i18n="chooseProperty">Avval obyekt qo‘shing</option></select>
+              <input id="roomName" data-i18n-placeholder="roomNamePlaceholder" placeholder="Xona nomi yoki raqami" required>
+              <input id="roomType" data-i18n-placeholder="roomTypePlaceholder" placeholder="Xona turi (masalan, Double)" required>
+              <input id="roomPrice" type="number" min="0" step="0.01" data-i18n-placeholder="roomPricePlaceholder" placeholder="Bir kechalik narx" required>
+              <button class="btn btn-primary" type="submit" data-i18n="saveRoom">Xonani saqlash</button>
+            </form>
+            <div id="roomsList"></div>
+          </section>
+
+          <section class="data-card" id="bookingsArea">
+            <h3 data-i18n="addBooking">Bron qo‘shish</h3>
+            <form id="bookingForm">
+              <label for="roomSelect" data-i18n="selectRoom">Xonani tanlang</label>
+              <select id="roomSelect" required><option value="" data-i18n="chooseRoom">Xonani tanlang</option></select>
+              <input id="guestName" data-i18n-placeholder="guestNamePlaceholder" placeholder="Mehmon ismi" required>
+              <input id="guestPhone" data-i18n-placeholder="phonePlaceholder" placeholder="Telefon raqami">
+              <label for="checkIn" data-i18n="checkIn">Kirish sanasi</label><input id="checkIn" type="date" required>
+              <label for="checkOut" data-i18n="checkOut">Chiqish sanasi</label><input id="checkOut" type="date" required>
+              <input id="totalPrice" type="number" min="0" step="0.01" data-i18n-placeholder="totalPricePlaceholder" placeholder="Umumiy narx" required>
+              <button class="btn btn-primary" type="submit" data-i18n="saveBooking">Bronni saqlash</button>
+            </form>
+            <div class="timeline-toolbar" id="timelineToolbar">
+              <div class="timeline-nav">
+                <button type="button" class="tl-nav-btn" id="timelinePrev" aria-label="Previous">◀</button>
+                <span class="timeline-range" id="timelineRange"></span>
+                <button type="button" class="tl-nav-btn" id="timelineNext" aria-label="Next">▶</button>
+                <button type="button" class="tl-nav-btn" id="timelineToday" data-i18n="timelineToday">Bugun</button>
+              </div>
+              <div class="timeline-legend">
+                <span class="tl-dot tl-confirmed"></span><span id="tlLegendConfirmed" data-i18n="timelineConfirmed">Tasdiqlangan</span>
+                <span class="tl-dot tl-cancelled"></span><span id="tlLegendCancelled" data-i18n="timelineCancelled">Bekor qilingan</span>
+              </div>
+            </div>
+            <div class="timeline-wrap" id="bookingsTimeline"></div>
+            <div id="bookingsList"></div>
+          </section>
+        </div>
+
+        <section class="data-card" id="icalChannelsArea" style="margin-top:20px;">
+          <h3 data-i18n="icalTitle">Kanallarni ulash (iCal)</h3>
+          <form id="icalChannelForm" style="display:grid; gap:12px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div>
+                <label for="chPropertyId" data-i18n="icalPropertyLabel" style="display:block; font-size:13px; margin-bottom:4px;">Obyekt (Property ID)</label>
+                <input id="chPropertyId" type="text" required data-i18n-placeholder="icalPropertyPlaceholder" placeholder="Obyekt UUID" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;" />
+              </div>
+              <div>
+                <label for="chRoomId" data-i18n="icalRoomLabel" style="display:block; font-size:13px; margin-bottom:4px;">Xona (Room ID)</label>
+                <input id="chRoomId" type="text" required data-i18n-placeholder="icalRoomPlaceholder" placeholder="Xona UUID" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;" />
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 2fr; gap:12px;">
+              <div>
+                <label for="chProvider" data-i18n="icalPlatformLabel" style="display:block; font-size:13px; margin-bottom:4px;">Platforma</label>
+                <select id="chProvider" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;">
+                  <option value="airbnb">Airbnb</option>
+                  <option value="booking">Booking.com</option>
+                  <option value="trip">Trip.com</option>
+                  <option value="other" data-i18n="icalOther">Boshqa (.ics)</option>
+                </select>
+              </div>
+              <div>
+                <label for="chLabel" data-i18n="icalChannelNameLabel" style="display:block; font-size:13px; margin-bottom:4px;">Kanal nomi</label>
+                <input id="chLabel" type="text" data-i18n-placeholder="icalChannelNamePlaceholder" placeholder="Masalan: Airbnb - Room 1" style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;" />
+              </div>
+            </div>
+
+            <div>
+              <label for="chIcalUrl" data-i18n="icalUrlLabel" style="display:block; font-size:13px; margin-bottom:4px;">iCal (.ics) havola</label>
+              <input id="chIcalUrl" type="url" required placeholder="https://www.airbnb.com/calendar/ical/..." style="width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px;" />
+            </div>
+
+            <button id="chSaveBtn" type="submit" data-i18n="icalSaveSync" style="padding:12px 16px; border:none; border-radius:8px; background:#16a34a; color:#fff; font-weight:600; cursor:pointer;">
+              Saqlash va sinxronlash
+            </button>
+          </form>
+
+          <div id="chStatus" style="margin-top:12px; font-size:14px;"></div>
+
+          <hr style="margin:20px 0; border:none; border-top:1px solid #e5e7eb;" />
+
+          <h4 data-i18n="icalConnectedTitle" style="margin:0 0 10px;">Ulangan kanallar</h4>
+          <div id="chList" style="display:grid; gap:10px;"></div>
+        </section>
+
+        <div id="appMessage" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const SUPABASE_URL = "https://kdvfjgquzixlpskmcheu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iti1U0XAK6ochF4cMuFsIg_X3JVSwDv";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function toNewUzbek(text){
+  return String(text)
+    .replace(/O[‘’ʻʼ`']/g,'Ö')
+    .replace(/o[‘’ʻʼ`']/g,'ö')
+    .replace(/G[‘’ʻʼ`']/g,'Ğ')
+    .replace(/g[‘’ʻʼ`']/g,'ğ')
+    .replace(/Sh/g,'Ş')
+    .replace(/sh/g,'ş')
+    .replace(/Ch/g,'Ç')
+    .replace(/ch/g,'ç')
+    .replace(/[‘’ʻ]/g,'ʼ');
+}
+function localizeUzbekCopy(object){
+  for(const key of Object.keys(object)) if(typeof object[key]==='string') object[key]=toNewUzbek(object[key]);
+}
+
+const translations = {
+uz:{edit:"Tahrirlash",cancelBooking:"Bekor qilish",delete:"O‘chirish",deleted:"O‘chirildi.",confirmDeleteProperty:"Obyektni o‘chirasizmi?",confirmDeleteRoom:"Xonani o‘chirasizmi?",confirmDeleteBooking:"Bronni o‘chirasizmi?",confirmCancelBooking:"Bronni bekor qilasizmi?",propertyUpdated:"Obyekt yangilandi.",roomUpdated:"Xona yangilandi.",bookingUpdated:"Bron yangilandi.",bookingCancelled:"Bron bekor qilindi.",invalidPrice:"Narx noto‘g‘ri.",dateOverlap:"Tanlangan sanalarda bu xona allaqachon band.",promptPropertyName:"Obyekt nomi:",promptAddress:"Manzil:",promptRoomName:"Xona nomi:",promptRoomType:"Xona turi:",promptNightlyPrice:"Bir kechalik narx:",promptGuestName:"Mehmon ismi:",promptCheckIn:"Kirish sanasi (YYYY-MM-DD):",promptCheckOut:"Chiqish sanasi (YYYY-MM-DD):",promptTotalPrice:"Umumiy narx:",timelineToday:"Bugun",timelineConfirmed:"Tasdiqlangan",timelineCancelled:"Bekor qilingan",navFeatures:"Imkoniyatlar",navPricing:"Narxlar",navHelp:"Yordam",login:"Kirish",signup:"Ro‘yxatdan o‘tish",eyebrow:"MEHMONXONALAR UCHUN BOSHQARUV TIZIMI",heroTitle:"Mehmonxona biznesingizni bitta tizimda boshqaring",heroText:"Bronlar, xonalar va mehmonlar haqidagi ma’lumotlarni bir joyda jamlang. Kundalik ishlarni tartibli va qulay boshqaring.",startFree:"Bepul boshlash",learnMore:"Imkoniyatlarni ko‘rish",heroNote:"Mehmon uylari, hostel va mehmonxonalar uchun.",previewOverview:"Umumiy ko‘rinish",previewPeriod:"Oxirgi 30 kun",previewBookings:"Bronlar",previewOccupancy:"Bandlik",previewRevenue:"Daromad",previewCalendar:"Bronlar taqvimi",previewTagTitle:"Barchasi bir joyda",previewTagText:"Boshqaruv uchun yagona panel",featuresKicker:"IMKONIYATLAR",featuresTitle:"Mehmonxona boshqaruvi — soddaroq",featuresIntro:"Asosiy kundalik jarayonlarni bitta boshqaruv panelida tartibga soling.",featureBookings:"Bronlarni boshqarish",featureBookingsText:"Mehmonlar, kelish va ketish sanalari hamda bron ma’lumotlarini bir joyda saqlang.",featureRooms:"Xonalarni boshqarish",featureRoomsText:"Xonalar, xona turlari va bir kechalik narxlarni boshqaring.",featureProperties:"Bir nechta obyekt",featurePropertiesText:"Barcha mehmon uylari va mehmonxonalaringizni yagona kabinetda boshqaring.",workflowKicker:"YAGONA BOSHQARUV",workflowTitle:"Kundalik ishlaringiz uchun yagona ish maydoni",workflowText:"Obyektlaringiz, xonalar va bronlar haqidagi ma’lumotlar bitta kabinetda jamlanadi. Jamoangiz bilan bir xil ma’lumot asosida ishlang.",workflowOne:"Obyekt va xonalar ma’lumotlarini bir joyda saqlash.",workflowTwo:"Mehmon va bron ma’lumotlarini tartibli yuritish.",workflowThree:"Istalgan qurilmadan kabinetga kirish.",sampleBookings:"Bronlar namunasi",sampleData:"Namuna ma’lumotlar",guest:"Mehmon",room:"Xona",state:"Holat",sampleDisclaimer:"Bu — interfeys namunasi, haqiqiy bronlar emas.",pricingKicker:"NARXLAR",pricingTitle:"Sizga mos tariflar",pricingIntro:"Tariflar va obuna shartlari tayyorlanmoqda. Hozir StayPilot’dan foydalanishni boshlash uchun ro‘yxatdan o‘ting.",pricingComing:"Tariflar tez orada e’lon qilinadi",pricingText:"Dastlabki foydalanuvchilar uchun takliflar haqida ma’lumot olish uchun biz bilan bog‘laning.",createAccount:"Hisob yaratish",helpTitle:"StayPilot bo‘yicha savolingiz bormi?",helpText:"Yordam va hamkorlik masalalari bo‘yicha biz bilan bog‘laning.",contactSupport:"Yordam bilan bog‘lanish",authTitle:"StayPilot’ga xush kelibsiz",authSubtitle:"Kabinetga kirish yoki yangi hisob yaratish.",emailLabel:"Email manzil",passwordLabel:"Parol",passwordPlaceholder:"Kamida 6 belgi",authHint:"Ro‘yxatdan o‘tishda emailingizni tasdiqlash talab qilinishi mumkin.",rights:"Barcha huquqlar himoyalangan.",footerTagline:"Hospitality Management Platform",workspace:"Ish maydoni",dashboard:"Boshqaruv paneli",bookings:"Bronlar",rooms:"Xonalar",properties:"Obyektlar",workspaceCaption:"Mehmondo‘stlik boshqaruvi",logout:"Chiqish",welcome:"Xush kelibsiz!",workspaceIntro:"Mehmonxona faoliyatingizni shu yerdan boshqaring.",addProperty:"Obyekt qo‘shish",propertyNamePlaceholder:"Obyekt nomi",addressPlaceholder:"Manzil",saveProperty:"Obyektni saqlash",addRoom:"Xona qo‘shish",selectProperty:"Obyektni tanlang",chooseProperty:"Avval obyekt qo‘shing",roomNamePlaceholder:"Xona nomi yoki raqami",roomTypePlaceholder:"Xona turi (masalan, Double)",roomPricePlaceholder:"Bir kechalik narx",saveRoom:"Xonani saqlash",addBooking:"Bron qo‘shish",selectRoom:"Xonani tanlang",chooseRoom:"Xonani tanlang",guestNamePlaceholder:"Mehmon ismi",phonePlaceholder:"Telefon raqami",checkIn:"Kirish sanasi",checkOut:"Chiqish sanasi",totalPricePlaceholder:"Umumiy narx",saveBooking:"Bronni saqlash",noProperties:"Hozircha obyekt yo‘q.",noRooms:"Hozircha xona yo‘q.",noBookings:"Hozircha bron yo‘q.",noAddress:"Manzil ko‘rsatilmagan",propertySaved:"Obyekt saqlandi.",roomSaved:"Xona saqlandi.",bookingSaved:"Bron saqlandi.",dateError:"Chiqish sanasi kirish sanasidan keyin bo‘lishi kerak.",loading:"Yuklanmoqda...",loginError:"Kirishda xatolik: ",signupError:"Ro‘yxatdan o‘tishda xatolik: ",emailRequired:"Email manzilingizni kiriting.",passwordRequired:"Parolni kiriting.",passwordShort:"Parol kamida 6 belgidan iborat bo‘lishi kerak.",confirmEmail:"Emailingizga tasdiqlash xabari yuborildi. Emailni tekshiring.",dataError:"Ma’lumotlarni yuklashda xato: ",unknownError:"Noma’lum xatolik.",icalTitle:"Kanallarni ulash (iCal)",icalPropertyLabel:"Obyekt (Property ID)",icalPropertyPlaceholder:"Obyekt UUID",icalRoomLabel:"Xona (Room ID)",icalRoomPlaceholder:"Xona UUID",icalPlatformLabel:"Platforma",icalOther:"Boshqa (.ics)",icalChannelNameLabel:"Kanal nomi",icalChannelNamePlaceholder:"Masalan: Airbnb - Room 1",icalUrlLabel:"iCal (.ics) havola",icalSaveSync:"Saqlash va sinxronlash",icalConnectedTitle:"Ulangan kanallar",icalEmpty:"Hozircha ulangan kanal yo‘q.",icalSyncBtn:"Sinxronlash",icalDeleteBtn:"O‘chirish",icalSyncing:"Sinxronizatsiya ketmoqda...",icalSaving:"Saqlanmoqda...",icalConfirmDelete:"Kanalni o‘chirasizmi?"},
+"uz-Cyrl":{edit:"Таҳрирлаш",cancelBooking:"Бекор қилиш",delete:"Ўчириш",deleted:"Ўчирилди.",confirmDeleteProperty:"Объектни ўчирасизми?",confirmDeleteRoom:"Хонани ўчирасизми?",confirmDeleteBooking:"Бронни ўчирасизми?",confirmCancelBooking:"Бронни бекор қиласизми?",propertyUpdated:"Объект янгиланди.",roomUpdated:"Хона янгиланди.",bookingUpdated:"Брон янгиланди.",bookingCancelled:"Брон бекор қилинди.",invalidPrice:"Нарх нотўғри.",dateOverlap:"Танланган саналарда бу хона аллақачон банд.",promptPropertyName:"Объект номи:",promptAddress:"Манзил:",promptRoomName:"Хона номи:",promptRoomType:"Хона тури:",promptNightlyPrice:"Бир кечалик нарх:",promptGuestName:"Меҳмон исми:",promptCheckIn:"Кириш санаси (YYYY-MM-DD):",promptCheckOut:"Чиқиш санаси (YYYY-MM-DD):",promptTotalPrice:"Умумий нарх:",timelineToday:"Бугун",timelineConfirmed:"Тасдиқланган",timelineCancelled:"Бекор қилинган",navFeatures:"Имкониятлар",navPricing:"Нархлар",navHelp:"Ёрдам",login:"Кириш",signup:"Рўйхатдан ўтиш",eyebrow:"МЕҲМОНХОНАЛАР УЧУН БОШҚАРУВ ТИЗИМИ",heroTitle:"Меҳмонхона бизнесингизни битта тизимда бошқаринг",heroText:"Бронлар, хоналар ва меҳмонлар ҳақидаги маълумотларни бир жойда жамланг. Кундалик ишларни тартибли ва қулай бошқаринг.",startFree:"Бепул бошлаш",learnMore:"Имкониятларни кўриш",heroNote:"Меҳмон уйлари, хостел ва меҳмонхоналар учун.",previewOverview:"Умумий кўриниш",previewPeriod:"Охирги 30 кун",previewBookings:"Бронлар",previewOccupancy:"Бандлик",previewRevenue:"Даромад",previewCalendar:"Бронлар тақвими",previewTagTitle:"Барчаси бир жойда",previewTagText:"Бошқарув учун ягона панель",featuresKicker:"ИМКОНИЯТЛАР",featuresTitle:"Меҳмонхона бошқаруви — соддароқ",featuresIntro:"Асосий кундалик жараёнларни битта бошqaruv панелида тартибга солинг.",featureBookings:"Бронларни бошқариш",featureBookingsText:"Меҳмонлар, келиш ва кетиш саналари ҳамда брон маълумотларини бир жойда сақланг.",featureRooms:"Хоналарни бошқариш",featureRoomsText:"Хоналар, хона турлари ва бир кечалик нархларни бошқаринг.",featureProperties:"Бир нечта объект",featurePropertiesText:"Барча меҳмон уйлари ва меҳмонхоналарингизни ягона кабинетда бошқаринг.",workflowKicker:"ЯГОНА БОШҚАРУВ",workflowTitle:"Кундалик ишларингиз учун ягона иш майдони",workflowText:"Объектларингиз, хоналар ва бронлар ҳақидаги маълумотлар битта кабинетда жамланади. Жамоангиз билан бир хил маълумот асосида ишланг.",workflowOne:"Объект ва хоналар маълумотларини бир жойда сақлаш.",workflowTwo:"Меҳмон ва брон маълумотларини тартибли юритиш.",workflowThree:"Исталган қурилмадан кабинетга кириш.",sampleBookings:"Бронлар намунаси",sampleData:"Намуна маълумотлар",guest:"Меҳмон",room:"Хона",state:"Ҳолат",sampleDisclaimer:"Бу — интерфейс намунаси, ҳақиқий бронлар эмас.",pricingKicker:"НАРХЛАР",pricingTitle:"Сизга мос тарифлар",pricingIntro:"Тарифлар ва обуна шартлари тайёрланмоqda. Ҳозир StayPilot’дан фойдаланишни бошлаш учун рўйхатдан ўтинг.",pricingComing:"Тарифлар тез орада эълон қилинади",pricingText:"Дастлабки фойдаланувчилар учун таклифлар ҳақида маълумот олиш учун биз билан боғланинг.",createAccount:"Ҳисоб яратиш",helpTitle:"StayPilot бўйича саволингиз борми?",helpText:"Ёрдам ва ҳамкорлик масалалари бўйича биз билан боғланинг.",contactSupport:"Ёрдам билан боғланиш",authTitle:"StayPilot’га хуш келибсиз",authSubtitle:"Кабинетга кириш ёки янги ҳисоб яратиш.",emailLabel:"Email манзил",passwordLabel:"Парол",passwordPlaceholder:"Камида 6 та белги",authHint:"Рўйхатдан ўтишда emailingизни тасдиқлаш талаб қилиниши мумкин.",rights:"Барча ҳуқуқлар ҳимояланган.",footerTagline:"Hospitality Management Platform",workspace:"Иш майдони",dashboard:"Бошқарув панели",bookings:"Бронлар",rooms:"Хоналар",properties:"Объектлар",workspaceCaption:"Меҳмондўстлик бошқаруви",logout:"Чиқиш",welcome:"Хуш келибсиз!",workspaceIntro:"Меҳмонхона фаолиятингизни шу ердан бошқаринг.",addProperty:"Объект қўшиш",propertyNamePlaceholder:"Объект номи",addressPlaceholder:"Манзил",saveProperty:"Объектни сақлаш",addRoom:"Хона қўшиш",selectProperty:"Объектни танланг",chooseProperty:"Аввал объект қўшинг",roomNamePlaceholder:"Хона номи ёки рақами",roomTypePlaceholder:"Хона тури (масалан, Double)",roomPricePlaceholder:"Бир кечалик нарх",saveRoom:"Хонани сақлаш",addBooking:"Брон қўшиш",selectRoom:"Хонани танланг",chooseRoom:"Хонани танланг",guestNamePlaceholder:"Меҳмон исми",phonePlaceholder:"Телефон рақами",checkIn:"Кириш санаси",checkOut:"Чиқиш санаси",totalPricePlaceholder:"Умумий нарх",saveBooking:"Бронни сақлаш",noProperties:"Ҳозирча объект йўқ.",noRooms:"Ҳозирча хона йўқ.",noBookings:"Ҳозирча брон йўқ.",noAddress:"Манзил кўрсатилмаган",propertySaved:"Объект сақланди.",roomSaved:"Хона сақланди.",bookingSaved:"Брон сақланди.",dateError:"Чиқиш санаси кириш санасидан кейин бўлиши керак.",loading:"Юкланмоқда...",loginError:"Киришда хато: ",signupError:"Рўйхатдан ўтишда хато: ",emailRequired:"Email манзилингизни киритинг.",passwordRequired:"Паролни киритинг.",passwordShort:"Парол камида 6 белгидан иборат бўлиши керак.",confirmEmail:"Emailингизга тасдиқлаш хабари юборилди. Emailни текширинг.",dataError:"Маълумотларни юклашда хато: ",unknownError:"Номаълум хато.",icalTitle:"Каналларни улаш (iCal)",icalPropertyLabel:"Объект (Property ID)",icalPropertyPlaceholder:"Объект UUID",icalRoomLabel:"Хона (Room ID)",icalRoomPlaceholder:"Хона UUID",icalPlatformLabel:"Платформа",icalOther:"Бошқа (.ics)",icalChannelNameLabel:"Канал номи",icalChannelNamePlaceholder:"Масалан: Airbnb - Room 1",icalUrlLabel:"iCal (.ics) ҳавола",icalSaveSync:"Сақлаш ва синхронлаш",icalConnectedTitle:"Уланган каналлар",icalEmpty:"Ҳозирча уланган канал йўқ.",icalSyncBtn:"Синхронлаш",icalDeleteBtn:"Ўчириш",icalSyncing:"Синхронизация кетмоқда...",icalSaving:"Сақланмоқда...",icalConfirmDelete:"Канални ўчирасизми?"}
+};
+const icalTranslations = {
+  uz: {
+    icalNav: "Kanallar (iCal)",
+    extranetTabProperties: "Obyektlar",
+    icalTitle: "Kanallarni ulash (iCal)",
+    icalDesc: "Airbnb, Booking.com yoki Trip.com’dan olingan .ics eksport havolasini bir marta joylashtiring — bronlar avtomatik kalendarga tushadi.",
+    icalFormat: ".ics",
+    icalPropertyLabel: "Obyekt (Property ID)",
+    icalPropertyPlaceholder: "Obyekt UUID",
+    icalRoomLabel: "Xona (Room ID)",
+    icalRoomPlaceholder: "Xona UUID",
+    icalPlatformLabel: "Platforma",
+    icalOther: "Boshqa (.ics)",
+    icalChannelNameLabel: "Kanal nomi",
+    icalChannelNamePlaceholder: "Masalan: Airbnb - Room 1",
+    icalUrlLabel: "iCal (.ics) havola",
+    icalSaveSync: "Saqlash va sinxronlash",
+    icalConnectedTitle: "Ulangan kanallar",
+    icalEmpty: "Hozircha ulangan kanal yo‘q.",
+    icalSyncBtn: "Sinxronlash",
+    icalDeleteBtn: "O‘chirish",
+    icalSyncing: "Sinxronizatsiya ketmoqda...",
+    icalSaving: "Saqlanmoqda...",
+    icalConfirmDelete: "Kanalni o‘chirasizmi?"
+  },
+  "uz-Cyrl": {
+    icalNav: "Каналлар (iCal)",
+    extranetTabProperties: "Объектлар",
+    icalTitle: "Каналларни улаш (iCal)",
+    icalDesc: "Airbnb, Booking.com ёки Trip.com’дан олинган .ics экспорт ҳаволасини бир марта жойлаштиринг — бронлар автоматик календарга тушади.",
+    icalFormat: ".ics",
+    icalPropertyLabel: "Объект (Property ID)",
+    icalPropertyPlaceholder: "Объект UUID",
+    icalRoomLabel: "Хона (Room ID)",
+    icalRoomPlaceholder: "Хона UUID",
+    icalPlatformLabel: "Платформа",
+    icalOther: "Бошқа (.ics)",
+    icalChannelNameLabel: "Канал номи",
+    icalChannelNamePlaceholder: "Масалан: Airbnb - Room 1",
+    icalUrlLabel: "iCal (.ics) ҳавола",
+    icalSaveSync: "Сақлаш ва синхронлаш",
+    icalConnectedTitle: "Уланган каналлар",
+    icalEmpty: "Ҳозирча уланган канал йўқ.",
+    icalSyncBtn: "Синхронлаш",
+    icalDeleteBtn: "Ўчириш",
+    icalSyncing: "Синхронизация кетмоқда...",
+    icalSaving: "Сақланмоқда...",
+    icalConfirmDelete: "Канални ўчирасизми?"
+  }
+};
+Object.keys(icalTranslations).forEach((lang) => {
+  translations[lang] = Object.assign({}, translations[lang] || {}, icalTranslations[lang]);
+});
+localizeUzbekCopy(translations.uz);
+
+const $ = id => document.getElementById(id);
+let currentUser = null;
+let properties = [];
+let rooms = [];
+let bookings = [];
+let currentMode = "login";
+let currentLanguage = "uz";
+let loadingData = false;
+
+function t(key){return (translations[currentLanguage] && translations[currentLanguage][key]) || translations.uz[key] || key;}
+function setMessage(text,isError=true){$("message").textContent=text;$("message").style.color=isError?"#b42318":"#15966a";}
+function setAppMessage(text,isError=true){$("appMessage").textContent=text;$("appMessage").style.color=isError?"#b42318":"#15966a";}
+
+const FLAG_DATA = {
+  uz: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjMzIiBmaWxsPSIjMWViNWU1Ii8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjY3IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzMiIGZpbGw9IiMxZWI1ZTUiLz48cGF0aCBkPSJNMCAxMi42SDYwTTAgMjcuNEg2MCIgc3Ryb2tlPSIjY2UxMTI2IiBzdHJva2Utd2lkdGg9IjEuMSIvPjxjaXJjbGUgY3g9IjEwIiBjeT0iNi42IiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSI1LjQiIHI9IjMuNSIgZmlsbD0iIzFlYjVlNSIvPjwvc3ZnPg==",
+  "uz-Cyrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjMzIiBmaWxsPSIjMWViNWU1Ii8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHk9IjI2LjY3IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzMiIGZpbGw9IiMxZWI1ZTUiLz48cGF0aCBkPSJNMCAxMi42SDYwTTAgMjcuNEg2MCIgc3Ryb2tlPSIjY2UxMTI2IiBzdHJva2Utd2lkdGg9IjEuMSIvPjxjaXJjbGUgY3g9IjEwIiBjeT0iNi42IiByPSI0IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSI1LjQiIHI9IjMuNSIgZmlsbD0iIzFlYjVlNSIvPjwvc3ZnPg==",
+  ru: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjEzLjM0IiBmaWxsPSIjZmZmIi8+PHJlY3QgeT0iMTMuMzMiIHdpZHRoPSI2MCIgaGVpZ2h0PSIxMy4zNCIgZmlsbD0iIzAwMzlhNiIvPjxyZWN0IHk9IjI2LjY2IiB3aWR0aD0iNjAiIGhlaWdodD0iMTMuMzQiIGZpbGw9IiNkNTJiMWUiLz48L3N2Zz4=",
+  en: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMDEyMTY5Ii8+PHBhdGggZD0iTTAgMEw2MCA0ME02MCAwTDAgNDAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI5Ii8+PHBhdGggZD0iTTAgMEw2MCA0ME02MCAwTDAgNDAiIHN0cm9rZT0iI2M4MTAyZSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHBhdGggZD0iTTMwIDBWNDBNMCAyMEg2MCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjE0Ii8+PHBhdGggZD0iTTMwIDBWNDBNMCAyMEg2MCIgc3Ryb2tlPSIjYzgxMDJlIiBzdHJva2Utd2lkdGg9IjgiLz48L3N2Zz4=",
+  tr: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZTMwYTE3Ii8+PGNpcmNsZSBjeD0iMjMiIGN5PSIyMCIgcj0iMTAiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIyNiIgY3k9IjE4IiByPSI4IiBmaWxsPSIjZTMwYTE3Ii8+PHBhdGggZD0iTTM3IDEybDIuNCA1LjEgNS42LjctNC4xIDMuOCAxLjEgNS41LTUtMi44LTUgMi44IDEuMS01LjUtNC4xLTMuOCA1LjYtLjd6IiBmaWxsPSIjZmZmIi8+PC9zdmc+",
+  ja: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MCA0MCI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIyMCIgcj0iMTEiIGZpbGw9IiNiYzAwMmQiLz48L3N2Zz4="
+};
+document.querySelectorAll("[data-language-picker] .language-option").forEach(option=>{
+  const code=option.dataset.language;
+  if(FLAG_DATA[code]&&!option.querySelector("img")){
+    const img=document.createElement("img");
+    img.src=FLAG_DATA[code];
+    img.alt="";
+    img.loading="lazy";
+    option.prepend(img);
+  }
+});
+
+document.querySelectorAll(".app-sidebar [data-app-section]").forEach((link) => {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    const target = link.dataset.appSection;
+    document.querySelectorAll(".app-sidebar [data-app-section]").forEach((a) => {
+      a.classList.toggle("active", a === link);
+    });
+    ["propertiesArea", "roomsArea", "bookingsArea"].forEach((id) => {
+      const card = $(id);
+      if (!card) return;
+      card.classList.toggle("hidden", target !== "all" && id !== target);
+    });
+  });
+});
+
+function applyLanguage(lang){
+  currentLanguage = translations[lang] ? lang : "uz";
+  window.currentLanguage = currentLanguage;
+  document.documentElement.lang = currentLanguage;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);});
+  document.querySelectorAll("[data-language-picker]").forEach(picker=>{
+    const selected=picker.querySelector(`[data-language="${currentLanguage}"]`) || picker.querySelector('[data-language="uz"]');
+    if(selected){
+      const img=selected.querySelector('img'), label=selected.querySelector('span');
+      const flagEl = picker.querySelector('.language-current-flag');
+      const labelEl = picker.querySelector('.language-current-label');
+      if(img && flagEl && img.src) flagEl.src = img.src;
+      if(label && labelEl) labelEl.textContent = label.textContent;
+      picker.querySelectorAll('.language-option').forEach(option=>option.setAttribute('aria-selected',String(option===selected)));
+    }
+  });
+  if($("authSubmit"))$("authSubmit").textContent=t(currentMode);
+  if($("loginTab"))$("loginTab").classList.toggle("active",currentMode==="login");
+  if($("signupTab"))$("signupTab").classList.toggle("active",currentMode==="signup");
+  if($("password"))$("password").autocomplete=currentMode==="login"?"current-password":"new-password";
+  document.querySelectorAll("[data-action-key]").forEach(btn=>{btn.textContent=t(btn.dataset.actionKey);});
+  if(Array.isArray(properties) && $("propertySelect")){
+    const prevProp=$("propertySelect").value||"";
+    const prevRoom=$("roomSelect")?$("roomSelect").value:"";
+    $("propertySelect").replaceChildren();
+    addOption($("propertySelect"),"",t("chooseProperty"));
+    properties.forEach(x=>addOption($("propertySelect"),x.id,x.name));
+    if(prevProp && properties.some(x=>String(x.id)===String(prevProp))){$("propertySelect").value=prevProp;}
+    populateRoomSelect($("propertySelect").value);
+    if(prevRoom && Array.isArray(rooms) && rooms.some(x=>String(x.id)===String(prevRoom))){$("roomSelect").value=prevRoom;}
+  }
+  if(Array.isArray(properties) && !properties.length && $("propertiesList"))renderEmpty($("propertiesList"),"noProperties");
+  if(Array.isArray(rooms) && !rooms.length && $("roomsList"))renderEmpty($("roomsList"),"noRooms");
+  if(Array.isArray(bookings) && !bookings.length && $("bookingsList"))renderEmpty($("bookingsList"),"noBookings");
+  if(typeof renderBookingsTimeline==="function"){
+    try{renderBookingsTimeline();}catch(e){}
+  }
+  try{localStorage.setItem("staypilot-language",currentLanguage);}catch(e){}
+  if(typeof window.syncStayPilotChatPersona==="function"){window.syncStayPilotChatPersona(currentLanguage,null,null,false);}
+  if(typeof window.applyFinanceTranslations==="function"){try{window.applyFinanceTranslations();}catch(e){}}
+}
+function setAuthMode(mode,scroll=false){
+  currentMode=mode==="signup"?"signup":"login";
+  if($("loginTab"))$("loginTab").classList.toggle("active",currentMode==="login");
+  if($("signupTab"))$("signupTab").classList.toggle("active",currentMode==="signup");
+  if($("authSubmit"))$("authSubmit").textContent=t(currentMode);
+  if($("password"))$("password").autocomplete=currentMode==="login"?"current-password":"new-password";
+  setMessage("");
+  if(scroll && $("auth"))$("auth").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+document.querySelectorAll("[data-auth-mode]").forEach(el=>el.addEventListener("click",()=>setAuthMode(el.dataset.authMode)));
+document.querySelectorAll("[data-mode]").forEach(el=>el.addEventListener("click",()=>setAuthMode(el.dataset.mode)));
+document.querySelectorAll("[data-language-picker]").forEach(picker=>{
+  const trigger=picker.querySelector('.language-trigger'), menu=picker.querySelector('.language-menu');
+  trigger.addEventListener('click',()=>{const open=trigger.getAttribute('aria-expanded')==='true';document.querySelectorAll('[data-language-picker] .language-menu').forEach(m=>m.hidden=true);document.querySelectorAll('[data-language-picker] .language-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));menu.hidden=open;trigger.setAttribute('aria-expanded',String(!open));});
+  picker.querySelectorAll('[data-language]').forEach(option=>option.addEventListener('click',()=>{applyLanguage(option.dataset.language);menu.hidden=true;trigger.setAttribute('aria-expanded','false');}));
+});
+document.addEventListener('click',event=>{if(!event.target.closest('[data-language-picker]')){document.querySelectorAll('[data-language-picker] .language-menu').forEach(m=>m.hidden=true);document.querySelectorAll('[data-language-picker] .language-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){document.querySelectorAll('[data-language-picker] .language-menu').forEach(m=>m.hidden=true);document.querySelectorAll('[data-language-picker] .language-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));}});
+
+let fontScale=1;
+try{fontScale=Math.min(1.3,Math.max(1,Number(localStorage.getItem("staypilot-font-scale"))||1));}catch(e){}
+function applyFontScale(){document.documentElement.style.setProperty("--font-scale",String(fontScale));try{localStorage.setItem("staypilot-font-scale",String(fontScale));}catch(e){}}
+applyFontScale();
+document.querySelectorAll("[data-font]").forEach(button=>button.addEventListener("click",()=>{fontScale=Math.min(1.3,Math.max(0.9,fontScale+(button.dataset.font==="up"?0.1:-0.1)));fontScale=Math.round(fontScale*10)/10;applyFontScale();}));
+
+let themeMode="auto";
+try{themeMode=localStorage.getItem("staypilot-theme")||"auto";}catch(e){}
+const systemDark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)");
+function applyTheme(){const dark=themeMode==="dark"||(themeMode==="auto"&&systemDark&&systemDark.matches);document.documentElement.dataset.theme=dark?"dark":"light";document.querySelectorAll("[data-theme-toggle]").forEach(button=>{button.textContent=themeMode==="auto"?"◐":themeMode==="dark"?"🌙":"☀️";button.title=themeMode==="auto"?"Appearance: automatic":themeMode==="dark"?"Appearance: dark":"Appearance: light";button.setAttribute("aria-label",button.title);});try{localStorage.setItem("staypilot-theme",themeMode);}catch(e){}}
+document.querySelectorAll("[data-theme-toggle]").forEach(button=>button.addEventListener("click",()=>{themeMode=themeMode==="auto"?"dark":themeMode==="dark"?"light":"auto";applyTheme();}));
+if(systemDark){if(systemDark.addEventListener)systemDark.addEventListener("change",()=>{if(themeMode==="auto")applyTheme();});else if(systemDark.addListener)systemDark.addListener(()=>{if(themeMode==="auto")applyTheme();});}
+applyTheme();
+
+$("menuToggle").addEventListener("click",()=>{const open=$("navLinks").classList.toggle("open");$("menuToggle").setAttribute("aria-expanded",String(open));$("menuToggle").setAttribute("aria-label",open?"Close menu":"Open menu");$("menuToggle").textContent=open?"×":"☰";});
+document.querySelectorAll("#navLinks a").forEach(a=>a.addEventListener("click",()=>{$("navLinks").classList.remove("open");$("menuToggle").setAttribute("aria-expanded","false");$("menuToggle").setAttribute("aria-label","Open menu");$("menuToggle").textContent="☰";}));
+$("year").textContent=new Date().getFullYear();
+
+function detectLanguage(){
+  try{const saved=localStorage.getItem("staypilot-language");if(saved && translations[saved]) return saved;}catch(e){}
+  const browser=(navigator.languages && navigator.languages[0]) || navigator.language || "uz";
+  if(browser.toLowerCase().startsWith("ja"))return "ja";
+  if(browser.toLowerCase().startsWith("tr"))return "tr";
+  if(browser.toLowerCase().startsWith("ru"))return "ru";
+  if(browser.toLowerCase().startsWith("uz"))return browser.toLowerCase().includes("cyrl")?"uz-Cyrl":"uz";
+  if(browser.toLowerCase().startsWith("en"))return "en";
+  return "uz";
+}
+applyLanguage(detectLanguage());
+
+function addOption(select,value,label){const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);}
+function renderEmpty(container,key){const el=document.createElement("div");el.className="empty-note";el.textContent=t(key);container.replaceChildren(el);}
+function populateRoomSelect(propertyId=""){const roomSelect=$("roomSelect");roomSelect.replaceChildren();addOption(roomSelect,"",t("chooseRoom"));rooms.filter(x=>!propertyId||x.property_id===propertyId).forEach(x=>{const property=properties.find(p=>p.id===x.property_id);addOption(roomSelect,x.id,(property?property.name+" / ":"")+x.name);});}
+function makeActionBtn(labelKey, onClick, variant = "edit") {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn-sm btn-" + variant;
+  btn.dataset.actionKey = labelKey;
+  btn.textContent = t(labelKey);
+  btn.addEventListener("click", onClick);
+  return btn;
+}
+
+function hasDateOverlap(roomId, start, end, ignoreBookingId = null) {
+  return bookings.some(
+    (b) =>
+      b.id !== ignoreBookingId &&
+      b.room_id === roomId &&
+      b.status !== "cancelled" &&
+      b.check_in < end &&
+      b.check_out > start
+  );
+}
+
+async function deleteRecord(table, id, confirmText) {
+  if (!confirm(confirmText)) return;
+  const { error } = await db.from(table).delete().eq("id", id);
+  if (error) {
+    setAppMessage(error.message || t("unknownError"));
+    return;
+  }
+  await loadData();
+  setAppMessage(t("deleted"), false);
+}
+async function editProperty(x) {
+  const name = prompt(t("promptPropertyName"), x.name);
+  if (name === null || !name.trim()) return;
+  const address = prompt(t("promptAddress"), x.address || "");
+  if (address === null) return;
+  const { error } = await db
+    .from("properties")
+    .update({ name: name.trim(), address: address.trim() })
+    .eq("id", x.id);
+  if (error) {
+    setAppMessage(error.message || t("unknownError"));
+    return;
+  }
+  await loadData();
+  setAppMessage(t("propertyUpdated"), false);
+}
+
+async function editRoom(x) {
+  const name = prompt(t("promptRoomName"), x.name);
+  if (name === null || !name.trim()) return;
+  const roomType = prompt(t("promptRoomType"), x.room_type);
+  if (roomType === null || !roomType.trim()) return;
+  const priceRaw = prompt(t("promptNightlyPrice"), String(x.price_per_night));
+  if (priceRaw === null) return;
+  const price = Number(priceRaw);
+  if (Number.isNaN(price) || price < 0) {
+    setAppMessage(t("invalidPrice"));
+    return;
+  }
+  const { error } = await db
+    .from("rooms")
+    .update({
+      name: name.trim(),
+      room_type: roomType.trim(),
+      price_per_night: price,
+    })
+    .eq("id", x.id);
+  if (error) {
+    setAppMessage(error.message || t("unknownError"));
+    return;
+  }
+  await loadData();
+  setAppMessage(t("roomUpdated"), false);
+}
+
+async function editBooking(x) {
+  const guestName = prompt(t("promptGuestName"), x.guest_name);
+  if (guestName === null || !guestName.trim()) return;
+  const start = prompt(t("promptCheckIn"), x.check_in);
+  if (start === null || !start.trim()) return;
+  const end = prompt(t("promptCheckOut"), x.check_out);
+  if (end === null || !end.trim()) return;
+  if (end <= start) {
+    setAppMessage(t("dateError"));
+    return;
+  }
+  if (x.status !== "cancelled" && hasDateOverlap(x.room_id, start, end, x.id)) {
+    setAppMessage(t("dateOverlap"));
+    return;
+  }
+  const priceRaw = prompt(t("promptTotalPrice"), String(x.total_price));
+  if (priceRaw === null) return;
+  const totalPrice = Number(priceRaw);
+  if (Number.isNaN(totalPrice) || totalPrice < 0) {
+    setAppMessage(t("invalidPrice"));
+    return;
+  }
+  const { error } = await db
+    .from("bookings")
+    .update({
+      guest_name: guestName.trim(),
+      check_in: start.trim(),
+      check_out: end.trim(),
+      total_price: totalPrice,
+    })
+    .eq("id", x.id);
+  if (error) {
+    setAppMessage(error.message || t("unknownError"));
+    return;
+  }
+  await loadData();
+  setAppMessage(t("bookingUpdated"), false);
+}
+
+async function cancelBooking(x) {
+  if (!confirm(t("confirmCancelBooking"))) return;
+  const { error } = await db
+    .from("bookings")
+    .update({ status: "cancelled" })
+    .eq("id", x.id);
+  if (error) {
+    setAppMessage(error.message || t("unknownError"));
+    return;
+  }
+  await loadData();
+  setAppMessage(t("bookingCancelled"), false);
+}
+
+async function loadData() {
+  if (loadingData) return;
+  loadingData = true;
+  try {
+    const previousPropertyId = $("propertySelect").value;
+    const [p, r, b] = await Promise.all([
+      db.from("properties").select("*").order("created_at", { ascending: false }),
+      db.from("rooms").select("*").order("created_at", { ascending: false }),
+      db.from("bookings").select("*").order("created_at", { ascending: false }),
+    ]);
+    if (p.error) throw p.error;
+    if (r.error) throw r.error;
+    if (b.error) throw b.error;
+
+    properties = p.data || [];
+    rooms = r.data || [];
+    bookings = b.data || [];
+    window.properties = properties;
+    window.rooms = rooms;
+    window.bookings = bookings;
+
+    $("propertiesList").replaceChildren();
+    $("roomsList").replaceChildren();
+    $("bookingsList").replaceChildren();
+
+    properties.forEach((x) => {
+      const el = document.createElement("div");
+      el.className = "item";
+      const text = document.createElement("span");
+      text.className = "item-text";
+      text.textContent = x.name + " — " + (x.address || t("noAddress"));
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+      actions.append(
+        makeActionBtn("edit", () => editProperty(x), "edit"),
+        makeActionBtn(
+          "delete",
+          () => deleteRecord("properties", x.id, t("confirmDeleteProperty")),
+          "danger"
+        )
+      );
+      el.append(text, actions);
+      $("propertiesList").append(el);
+    });
+
+    rooms.forEach((x) => {
+      const property = properties.find((p) => p.id === x.property_id);
+      const el = document.createElement("div");
+      el.className = "item";
+      const text = document.createElement("span");
+      text.className = "item-text";
+      text.textContent =
+        (property ? property.name + " / " : "") +
+        x.name +
+        " — " +
+        x.room_type +
+        " — " +
+        x.price_per_night;
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+      actions.append(
+        makeActionBtn("edit", () => editRoom(x), "edit"),
+        makeActionBtn(
+          "delete",
+          () => deleteRecord("rooms", x.id, t("confirmDeleteRoom")),
+          "danger"
+        )
+      );
+      el.append(text, actions);
+      $("roomsList").append(el);
+    });
+
+    bookings.forEach((x) => {
+      const room = rooms.find((y) => y.id === x.room_id);
+      const property = room ? properties.find((p) => p.id === room.property_id) : null;
+      const roomLabel = room ? (property ? property.name + " / " : "") + room.name : t("rooms");
+      const el = document.createElement("div");
+      el.className = "item";
+      const text = document.createElement("span");
+      text.className = "item-text";
+      text.textContent =
+        x.guest_name +
+        " — " +
+        roomLabel +
+        " — " +
+        x.check_in +
+        " / " +
+        x.check_out +
+        " — " +
+        x.total_price +
+        " — " +
+        x.status;
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+      actions.append(makeActionBtn("edit", () => editBooking(x), "edit"));
+      if (x.status !== "cancelled") {
+        actions.append(makeActionBtn("cancelBooking", () => cancelBooking(x), "warn"));
+      }
+      actions.append(
+        makeActionBtn(
+          "delete",
+          () => deleteRecord("bookings", x.id, t("confirmDeleteBooking")),
+          "danger"
+        )
+      );
+      el.append(text, actions);
+      $("bookingsList").append(el);
+    });
+
+    const propertySelect = $("propertySelect");
+    propertySelect.replaceChildren();
+    addOption(propertySelect, "", t("chooseProperty"));
+    properties.forEach((x) => addOption(propertySelect, x.id, x.name));
+    if (previousPropertyId && properties.some((x) => String(x.id) === String(previousPropertyId))) {
+      propertySelect.value = previousPropertyId;
+    }
+    populateRoomSelect(propertySelect.value);
+
+    if (!properties.length) renderEmpty($("propertiesList"), "noProperties");
+    if (!rooms.length) renderEmpty($("roomsList"), "noRooms");
+    if (!bookings.length) renderEmpty($("bookingsList"), "noBookings");
+    renderBookingsTimeline();
+    if (typeof window.applyFinanceTranslations === "function") {
+      try { window.applyFinanceTranslations(); } catch (e) {}
+    }
+  } finally {
+    loadingData = false;
+  }
+}
+$("propertySelect").addEventListener("change",()=>{populateRoomSelect($("propertySelect").value);renderBookingsTimeline();});
+
+async function showApp(user){
+  if(!user)return;currentUser=user;
+  $("landingPage").style.display="none";$("siteHeader").style.display="none";$("app").style.display="block";
+  $("userEmail").textContent=user.email||"";
+  try{await loadData();setAppMessage("");}catch(e){setAppMessage(t("dataError")+(e.message||t("unknownError")));}
+}
+
+$("sidebarHomeLink")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  $("app").style.display = "none";
+  $("landingPage").style.display = "block";
+  $("siteHeader").style.display = "";
+  document.getElementById("home")?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email=$("email").value.trim(),password=$("password").value;
+  if(!email){setMessage(t("emailRequired"));return;}
+  if(!password){setMessage(t("passwordRequired"));return;}
+  if(password.length<6){setMessage(t("passwordShort"));return;}
+  $("authSubmit").disabled=true;$("authSubmit").textContent=t("loading");
+  try{
+    if(currentMode==="login"){const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await showApp(data.user);}
+    else{const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://ogfgsam-hub.github.io/staypilot/"}});if(error)throw error;if(data.session){await showApp(data.user);}else{setMessage(t("confirmEmail"),false);$("authForm").reset();}}
+  }catch(error){setMessage((currentMode==="login"?t("loginError"):t("signupError"))+(error.message||t("unknownError")));}
+  finally{$("authSubmit").disabled=false;$("authSubmit").textContent=t(currentMode);}
+});
+
+$("logout").addEventListener("click",async()=>{
+  $("logout").disabled=true;const {error}=await db.auth.signOut();
+  if(error){setAppMessage(error.message);$("logout").disabled=false;return;}
+  currentUser=null;location.reload();
+});
+
+$("propertyForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const button=e.submitter;button.disabled=true;try{const {error}=await db.from("properties").insert({owner_id:currentUser.id,name:$("propertyName").value.trim(),address:$("propertyAddress").value.trim()});if(error)throw error;e.target.reset();await loadData();setAppMessage(t("propertySaved"),false);}catch(error){setAppMessage(error.message||t("unknownError"));}finally{button.disabled=false;}});
+$("roomForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const button=e.submitter;button.disabled=true;try{const {error}=await db.from("rooms").insert({owner_id:currentUser.id,property_id:$("propertySelect").value,name:$("roomName").value.trim(),room_type:$("roomType").value.trim(),price_per_night:Number($("roomPrice").value)});if(error)throw error;e.target.reset();await loadData();setAppMessage(t("roomSaved"),false);}catch(error){setAppMessage(error.message||t("unknownError"));}finally{button.disabled=false;}});
+$("bookingForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;const start=$("checkIn").value,end=$("checkOut").value;if(end<=start){setAppMessage(t("dateError"));return;}if(hasDateOverlap($("roomSelect").value,start,end)){setAppMessage(t("dateOverlap"));return;}const button=e.submitter;button.disabled=true;try{const {error}=await db.from("bookings").insert({owner_id:currentUser.id,room_id:$("roomSelect").value,guest_name:$("guestName").value.trim(),guest_phone:$("guestPhone").value.trim(),check_in:start,check_out:end,total_price:Number($("totalPrice").value),status:"confirmed"});if(error)throw error;e.target.reset();await loadData();setAppMessage(t("bookingSaved"),false);}catch(error){setAppMessage(error.message||t("unknownError"));}finally{button.disabled=false;}});
+
+const TIMELINE_DAYS = 14;
+
+let timelineStartDate = (() => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+})();
+
+function formatIsoDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function addDays(date, days) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
+function renderBookingsTimeline() {
+  const wrap = $("bookingsTimeline");
+  const rangeEl = $("timelineRange");
+  if (!wrap) return;
+
+  const days = Array.from({ length: TIMELINE_DAYS }, (_, i) => addDays(timelineStartDate, i));
+  const startIso = formatIsoDate(days[0]);
+  const endIso = formatIsoDate(addDays(days[days.length - 1], 1));
+
+  if (rangeEl) {
+    rangeEl.textContent = `${startIso} → ${formatIsoDate(days[days.length - 1])}`;
+  }
+
+  const propFilter = $("propertySelect")?.value || "";
+  const visibleRooms = rooms.filter((r) => !propFilter || r.property_id === propFilter);
+
+  if (!visibleRooms.length) {
+    renderEmpty(wrap, "noRooms");
+    return;
+  }
+
+  const table = document.createElement("table");
+  table.className = "tl-table";
+
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  const roomTh = document.createElement("th");
+  roomTh.className = "tl-room-col";
+  roomTh.textContent = t("room");
+  headRow.appendChild(roomTh);
+
+  days.forEach((d) => {
+    const th = document.createElement("th");
+    const iso = formatIsoDate(d);
+    th.textContent = `${iso.slice(5)} (${d.toLocaleDateString(currentLanguage === "uz-Cyrl" ? "uz-Cyrl" : currentLanguage, { weekday: "short" })})`;
+    headRow.appendChild(th);
+  });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  const safeBookings = Array.isArray(bookings) ? bookings : [];
+
+  visibleRooms.forEach((room) => {
+    const tr = document.createElement("tr");
+    const prop = properties.find((p) => p.id === room.property_id);
+
+    const nameTd = document.createElement("td");
+    nameTd.className = "tl-room-cell";
+    nameTd.textContent = (prop ? prop.name + " / " : "") + room.name;
+    tr.appendChild(nameTd);
+
+    let i = 0;
+    while (i < days.length) {
+      const dayIso = formatIsoDate(days[i]);
+      const nextIso = formatIsoDate(addDays(days[i], 1));
+
+      const booking = safeBookings.find(
+        (b) =>
+          b.room_id === room.id &&
+          b.status !== "cancelled" &&
+          b.check_in < endIso &&
+          b.check_out > startIso &&
+          b.check_in <= dayIso &&
+          b.check_out > dayIso
+      );
+
+      if (booking) {
+        let span = 1;
+        while (i + span < days.length) {
+          const checkIso = formatIsoDate(addDays(days[i], span));
+          if (booking.check_out > checkIso) span++;
+          else break;
+        }
+        const td = document.createElement("td");
+        td.colSpan = span;
+
+        const bar = document.createElement("button");
+        bar.type = "button";
+        bar.className = `tl-bar status-${booking.status || "confirmed"}`;
+        bar.textContent = `${booking.guest_name} (${booking.check_in.slice(5)}–${booking.check_out.slice(5)})`;
+        bar.title = `${booking.guest_name} • ${booking.check_in} → ${booking.check_out} • ${booking.status || "confirmed"}`;
+        bar.addEventListener("click", () => {
+          setAppMessage(`${booking.guest_name} — ${room.name}: ${booking.check_in} → ${booking.check_out} (${booking.status || "confirmed"})`, false);
+        });
+
+        td.appendChild(bar);
+        tr.appendChild(td);
+        i += span;
+      } else {
+        const td = document.createElement("td");
+        td.className = "tl-cell";
+        td.dataset.date = dayIso;
+        td.title = `${room.name} (${dayIso})`;
+        td.addEventListener("click", () => {
+          if ($("propertySelect") && room.property_id) {
+            $("propertySelect").value = room.property_id;
+            populateRoomSelect(room.property_id);
+          }
+          if ($("roomSelect")) $("roomSelect").value = room.id;
+          if ($("checkIn")) $("checkIn").value = dayIso;
+          if ($("checkOut")) $("checkOut").value = nextIso;
+          $("checkIn")?.focus();
+        });
+        tr.appendChild(td);
+        i++;
+      }
+    }
+
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  wrap.replaceChildren(table);
+}
+
+$("timelinePrev")?.addEventListener("click", () => {
+  timelineStartDate = addDays(timelineStartDate, -7);
+  renderBookingsTimeline();
+});
+$("timelineNext")?.addEventListener("click", () => {
+  timelineStartDate = addDays(timelineStartDate, 7);
+  renderBookingsTimeline();
+});
+$("timelineToday")?.addEventListener("click", () => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  timelineStartDate = d;
+  renderBookingsTimeline();
+});
+
+(async()=>{
+  const {data,error}=await db.auth.getSession();
+  if(error){setMessage(error.message);return;}
+  if(data.session?.user){await showApp(data.session.user);}
+})();
+</script>
+
+<script>
+(()=>{
+  const layer=document.getElementById('staypilot-snow-layer');
+  if(!layer || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const symbols=['❄','❅','❆','·'];
+  for(let i=0;i<30;i++){
+    const flake=document.createElement('span');flake.className='staypilot-snowflake';flake.textContent=symbols[i%symbols.length];
+    const duration=11+Math.random()*13;
+    flake.style.setProperty('--snow-left',(Math.random()*100)+'%');flake.style.setProperty('--snow-size',(9+Math.random()*13)+'px');
+    flake.style.setProperty('--snow-duration',duration+'s');flake.style.setProperty('--snow-delay',(-Math.random()*duration)+'s');
+    flake.style.setProperty('--snow-opacity',(0.22+Math.random()*0.38).toFixed(2));flake.style.setProperty('--snow-drift',(-28+Math.random()*56)+'px');
+    layer.appendChild(flake);
+  }
+})();
+</script>
+
+<div id="staypilot-chat" aria-live="polite">
+  <div id="staypilot-chat-greeting" role="button" tabindex="0" aria-label="Open StayPilot assistant" hidden>
+    <div id="staypilot-chat-greeting-copy"><strong id="staypilot-chat-greeting-name">SAMIRA</strong>
+    <span id="staypilot-chat-greeting-text">Salom! Sizga qanday yordam bera olaman?</span></div>
+  </div>
+  <section id="staypilot-chat-panel" aria-label="StayPilot AI assistant" hidden>
+    <header class="staypilot-chat-head">
+      <div class="staypilot-chat-avatar" id="staypilot-operator-avatar" aria-hidden="true"></div>
+      <div class="staypilot-chat-head-copy"><strong id="staypilot-chat-title">SAMIRA</strong><span id="staypilot-chat-online">StayPilot virtual yordamchi</span></div>
+      <button type="button" class="staypilot-chat-close" id="staypilot-chat-close" aria-label="Close chat">×</button>
+    </header>
+    <div id="staypilot-chat-messages"></div>
+    <div class="staypilot-chat-status" id="staypilot-chat-status"></div>
+    <form class="staypilot-chat-compose" id="staypilot-chat-form">
+      <textarea id="staypilot-chat-input" rows="1" placeholder="Xabar yozing..."></textarea>
+      <button type="submit" id="staypilot-chat-send" disabled>➤</button>
+    </form>
+    <div class="staypilot-chat-footnote" id="staypilot-chat-footnote">StayPilot AI</div>
+  </section>
+  <button type="button" id="staypilot-chat-launcher" aria-label="Open StayPilot assistant" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span class="chat-pulse"></span>
+  </button>
+</div>
+
+<script>
+(()=>{
+  const personas={
+    uz:{name:'SAMIRA',gender:'female',greet:'Salom! Sizga qanday yordam bera olaman?',online:'StayPilot virtual yordamchi',placeholder:'Xabar yozing...',send:'Yuborish',foot:'StayPilot AI',thinking:'Javob tayyorlanmoqda...',welcome:'Salom! StayPilot boshqaruv tizimi bo‘yicha savollaringizga javob beraman.',error:'Kechirasiz, hozir javob berib bo‘lmadi.'},
+    'uz-Cyrl':{name:'САМИРА',gender:'female',greet:'Салом! Сизга қандай ёрдам бера оламан?',online:'StayPilot виртуал ёрдамчи',placeholder:'Хабар ёзинг...',send:'Юбориш',foot:'StayPilot AI',thinking:'Жавоб тайёрланмоқда...',welcome:'Салом! StayPilot бошқарув тизими бўйича саволларингизга жавоб бераман.',error:'Кечирасиз, ҳозир жавоб бериб бўлмади.'},
+    ru:{name:'САМИРА',gender:'female',greet:'Здравствуйте! Чем я могу помочь?',online:'Виртуальный ассистент StayPilot',placeholder:'Напишите сообщение...',send:'Отправить',foot:'StayPilot AI',thinking:'Готовлю ответ...',welcome:'Здравствуйте! Отвечу на вопросы по работе с системой StayPilot.',error:'Извините, сейчас не удалось ответить.'},
+    en:{name:'SAMIRA',gender:'female',greet:'Hi! How can I help you?',online:'StayPilot virtual assistant',placeholder:'Type a message...',send:'Send',foot:'StayPilot AI',thinking:'Thinking...',welcome:'Hi! Ask me anything about managing your property in StayPilot.',error:'Sorry, I could not respond right now.'},
+    tr:{name:'SAMIRA',gender:'female',greet:'Merhaba! Size nasıl yardımcı olabilirim?',online:'StayPilot sanal asistanı',placeholder:'Mesaj yazın...',send:'Gönder',foot:'StayPilot AI',thinking:'Yanıt hazırlanıyor...',welcome:'Merhaba! StayPilot yönetim sistemi hakkındaki sorularınızı yanıtlayabilirim.',error:'Üzgünüm, şu anda yanıt verilemedi.'},
+    ja:{name:'SAMIRA',gender:'female',greet:'こんにちは！どのようなご用件でしょうか？',online:'StayPilot バーチャルアシスタント',placeholder:'メッセージを入力...',send:'送信',foot:'StayPilot AI',thinking:'回答を作成中...',welcome:'こんにちは！StayPilotの管理システムについてご質問にお答えします。',error:'申し訳ありません。現在応答できません。'}
+  };
+  localizeUzbekCopy(personas.uz);
+
+  const el=id=>document.getElementById(id);
+  const panel=el('staypilot-chat-panel'),launcher=el('staypilot-chat-launcher'),greeting=el('staypilot-chat-greeting');
+  const messages=el('staypilot-chat-messages'),input=el('staypilot-chat-input'),send=el('staypilot-chat-send');
+  let history=[],processing=false,opened=false,activeChatLang=currentLanguage;
+  const messageQueue=[];
+
+  function normalizeChatLang(code){
+    const raw=String(code||'uz').trim();
+    if(personas[raw])return raw;
+    const low=raw.toLowerCase();
+    if(low==='uz-cyrl'||low==='uz_cyrl')return 'uz-Cyrl';
+    if(personas[low])return low;
+    return 'uz';
+  }
+
+  function operatorAvatar(gender){
+    const female=gender==='female';
+    const hair=female?'<path d="M10 25c-2-13 2-20 10-20s12 7 10 20l-3 6H13z" fill="#42303c"/>':'<path d="M12 17c-2-8 2-12 8-12 7 0 10 5 8 12l-3-4-10 1z" fill="#302c36"/>';
+    return '<svg viewBox="0 0 40 40" width="40" height="40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#dce9ff"/>'+hair+'<path d="M5 40c1-9 7-13 15-13s14 4 15 13" fill="#315b9c"/><path d="M17 25h6v6l-3 3-3-3z" fill="#e5a783"/><ellipse cx="20" cy="18" rx="8" ry="10" fill="#f3bd98"/><path d="M12 15c1-7 5-9 9-9 5 0 8 4 8 9-4-1-7-3-9-5-2 3-5 4-8 5" fill="#392e39"/><circle cx="17" cy="18" r="1" fill="#40323b"/><circle cx="23" cy="18" r="1" fill="#40323b"/><path d="M17 23q3 3 6 0" fill="none" stroke="#a85c57" stroke-width="1.2" stroke-linecap="round"/><path d="M10 19v-4a10 10 0 0 1 20 0v4" fill="none" stroke="#263c5d" stroke-width="2"/><rect x="8" y="17" width="4" height="7" rx="2" fill="#263c5d"/><rect x="28" y="17" width="4" height="7" rx="2" fill="#263c5d"/><path d="M30 23q-1 5-8 5" fill="none" stroke="#263c5d" stroke-width="1.5"/><circle cx="21" cy="28" r="1.5" fill="#263c5d"/></svg>';
+  }
+
+  function syncPersona(langCode,backendName,backendGender,resetHistory=false){
+    const key=normalizeChatLang(langCode);
+    const cfg=personas[key]||personas.uz;
+    const gender=backendGender||cfg.gender;
+    const displayName=backendName?String(backendName).toUpperCase():cfg.name;
+    activeChatLang=key;
+    el('staypilot-operator-avatar').innerHTML=operatorAvatar(gender);
+    el('staypilot-chat-greeting-name').textContent=displayName;
+    el('staypilot-chat-greeting-text').textContent=cfg.greet;
+    el('staypilot-chat-title').textContent=displayName;
+    el('staypilot-chat-online').textContent=cfg.online;
+    input.placeholder=cfg.placeholder;
+    input.setAttribute('aria-label',cfg.placeholder);
+    send.title=cfg.send;
+    el('staypilot-chat-footnote').textContent=cfg.foot;
+    if(!opened)el('staypilot-chat-status').textContent='';
+    if(resetHistory)history=[];
+  }
+  window.syncStayPilotChatPersona=syncPersona;
+
+  function addMessage(role,text){const node=document.createElement('div');node.className='staypilot-chat-message '+role;node.textContent=String(text).replace(/\*\*/g,'');messages.appendChild(node);messages.scrollTop=messages.scrollHeight;}
+  function openChat(){opened=true;panel.hidden=false;greeting.hidden=true;launcher.setAttribute('aria-expanded','true');syncPersona(activeChatLang,null,null,false);if(!messages.childElementCount)addMessage('assistant',(personas[activeChatLang]||personas.uz).welcome);setTimeout(()=>input.focus(),50);}
+  function closeChat(){panel.hidden=true;launcher.setAttribute('aria-expanded','false');opened=false;}
+
+  launcher.addEventListener('click',()=>panel.hidden?openChat():closeChat());
+  el('staypilot-chat-close').addEventListener('click',closeChat);
+  greeting.addEventListener('click',openChat);
+  greeting.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openChat();}});
+
+  async function processMessageQueue(){
+    if(processing)return;processing=true;send.disabled=true;
+    const currentCfg=personas[activeChatLang]||personas.uz;
+    el('staypilot-chat-status').textContent=currentCfg.thinking;
+    try{
+      while(messageQueue.length){
+        const clean=messageQueue.shift();
+        const previous=history.slice(-6);
+        try{
+          const {data,error}=await db.functions.invoke('staypilot-ai',{body:{message:clean,language:activeChatLang,history:previous}});
+          if(error)throw error;
+          const payload=typeof data==='string'?(()=>{try{return JSON.parse(data);}catch{return data;}})():data;
+          const replyText=payload?.reply??payload?.response??payload?.message??payload?.text??payload?.data?.reply??(typeof payload==='string'?payload:null);
+          if(!replyText||typeof replyText!=='string'||!replyText.trim())throw new Error(payload?.error||'Invalid AI response');
+          const nextLang=payload?.language||activeChatLang;
+          const switched=Boolean(payload?.switched)||(normalizeChatLang(nextLang)!==activeChatLang);
+          syncPersona(nextLang,payload?.persona,payload?.gender,switched);
+          const cleanReply=replyText.trim();
+          addMessage('assistant',cleanReply);
+          history.push({role:'user',text:clean},{role:'model',text:cleanReply});history=history.slice(-8);
+        }catch(err){
+          console.error('StayPilot AI chat:',err);
+          addMessage('assistant',(personas[activeChatLang]||personas.uz).error);
+        }
+      }
+    }finally{
+      processing=false;send.disabled=!input.value.trim();el('staypilot-chat-status').textContent='';input.focus();
+    }
+  }
+
+  function submitMessage(text){const clean=text.trim();if(!clean)return;messageQueue.push(clean);addMessage('user',clean);send.disabled=true;processMessageQueue();}
+  el('staypilot-chat-form').addEventListener('submit',e=>{e.preventDefault();const value=input.value;input.value='';send.disabled=true;submitMessage(value);});
+  input.addEventListener('input',()=>{send.disabled=processing||!input.value.trim();});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();el('staypilot-chat-form').requestSubmit();}});
+
+  syncPersona(currentLanguage,null,null,false);
+  setTimeout(()=>{if(!opened)greeting.hidden=false;},2200);
+})();
+</script>
+
+<script>
+(()=>{
+  const SITE_KEY='0x4AAAAAAG5QFeRJvbpbT92F';
+  const $=id=>document.getElementById(id);
+  const modal=$('staypilot-support-modal'),form=$('staypilot-support-form');
+  if(!modal||!form)return;
+  const text={
+    uz:{open:'Yordamga murojaat',title:'StayPilot yordam markazi',intro:'Savolingizni yuboring. Siz bilan bog‘lanishimiz uchun email yoki telefon raqamingizdan kamida bittasini kiriting.',name:'Ismingiz (ixtiyoriy)',email:'Email (email yoki telefon)',phone:'Telefon (email yoki telefon)',message:'Xabaringiz',placeholder:'Savolingiz yoki muammoingizni yozing...',submit:'Murojaatni yuborish',sending:'Murojaat yuborilmoqda…',success:'Murojaatingiz qabul qilindi. Rahmat!',contact:'Email yoki telefon raqamingizdan kamida bittasini kiriting.',captcha:'Iltimos, CAPTCHA tekshiruvini bajaring.',failed:'Murojaat yuborilmadi. Qayta urinib ko‘ring.',close:'Yopish'},
+    'uz-Cyrl':{open:'Ёрдамга мурожаат',title:'StayPilot ёрдам маркази',intro:'Саволингизни юборинг. Сиз билан боғланишимиз учун email ёки телефон рақамингиздан камида биттасини киритинг.',name:'Исмингиз (ихтиёрий)',email:'Email (email ёки телефон)',phone:'Телефон (email ёки телефон)',message:'Хабарингиз',placeholder:'Саволингиз ёки муаммоингизни ёзинг...',submit:'Мурожаатни юбориш',sending:'Мурожаат юборилмоқда…',success:'Мурожаатингиз қабул қилинди. Раҳмат!',contact:'Email ёки телефон рақамингиздан камида биттасини киритинг.',captcha:'Илтимос, CAPTCHA текширувидан ўтинг.',failed:'Мурожаат юборилмади. Қайта уриниб кўринг.',close:'Ёпиш'},
+    ru:{open:'Обратиться в поддержку',title:'Центр поддержки StayPilot',intro:'Опишите вопрос. Чтобы мы могли связаться с Вами, укажите хотя бы email или номер телефона.',name:'Ваше имя (необязательно)',email:'Email (email или телефон)',phone:'Телефон (email или телефон)',message:'Ваше сообщение',placeholder:'Опишите вопрос или проблему...',submit:'Отправить обращение',sending:'Отправка обращения…',success:'Ваше обращение принято. Спасибо!',contact:'Укажите email или номер телефона.',captcha:'Пожалуйста, пройдите проверку CAPTCHA.',failed:'Не удалось отправить обращение. Попробуйте ещё раз.',close:'Закрыть'},
+    en:{open:'Contact support',title:'StayPilot Support',intro:'Send us your question. Please provide at least one way to reach you: email or phone.',name:'Your name (optional)',email:'Email (email or phone)',phone:'Phone (email or phone)',message:'Your message',placeholder:'Describe your question or issue...',submit:'Send request',sending:'Sending your request…',success:'Your request has been received. Thank you!',contact:'Please provide an email address or phone number.',captcha:'Please complete the CAPTCHA check.',failed:'Could not send your request. Please try again.',close:'Close'},
+    ja:{open:'サポートに連絡',title:'StayPilot サポート',intro:'お問い合わせ内容を入力してください。返信のため、メールアドレスまたは電話番号のいずれかを入力してください。',name:'お名前（任意）',email:'メールアドレス（メールまたは電話）',phone:'電話番号（メールまたは電話）',message:'お問い合わせ内容',placeholder:'ご質問や問題の内容を入力してください…',submit:'送信する',sending:'送信中…',success:'お問い合わせを受け付けました。ありがとうございます。',contact:'メールアドレスまたは電話番号を入力してください。',captcha:'CAPTCHA認証を完了してください。',failed:'送信できませんでした。もう一度お試しください。',close:'閉じる'},
+    tr:{open:'Destekle iletişime geç',title:'StayPilot Destek',intro:'Sorunuzu gönderin. Size ulaşabilmemiz için e-posta veya telefon numaranızdan en az birini girin.',name:'Adınız (isteğe bağlı)',email:'E-posta (e-posta veya telefon)',phone:'Telefon (e-posta veya telefon)',message:'Mesajınız',placeholder:'Sorunuzu veya yaşadığınız problemi açıklayın...',submit:'Talep gönder',sending:'Talebiniz gönderiliyor…',success:'Talebiniz alındı. Teşekkür ederiz!',contact:'Lütfen e-posta adresi veya telefon numarası girin.',captcha:'Lütfen CAPTCHA doğrulamasını tamamlayın.',failed:'Talep gönderilemedi. Lütfen tekrar deneyin.',close:'Kapat'}
+  };
+  localizeUzbekCopy(text.uz);
+  const current=()=>text[document.documentElement.lang]||text.uz;
+  let turnstileWidget=null,turnstileToken='',turnstilePromise=null;
+  function localizeSupport(){
+    const t=current();
+    $('staypilot-support-open').textContent=t.open;$('staypilot-support-title').textContent=t.title;$('staypilot-support-intro').textContent=t.intro;
+    $('staypilot-support-name-label').textContent=t.name;$('staypilot-support-email-label').textContent=t.email;$('staypilot-support-phone-label').textContent=t.phone;
+    $('staypilot-support-message-label').textContent=t.message;$('staypilot-support-message').placeholder=t.placeholder;$('staypilot-support-submit').textContent=t.submit;
+  }
+  function loadTurnstile(){
+    if(window.turnstile)return Promise.resolve();
+    if(turnstilePromise)return turnstilePromise;
+    turnstilePromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.defer=true;script.onload=()=>window.turnstile?resolve():reject(new Error('Turnstile did not initialize'));script.onerror=()=>reject(new Error('Turnstile script failed to load'));document.head.appendChild(script);});
+    return turnstilePromise;
+  }
+  async function mountCaptcha(){
+    await loadTurnstile();
+    if(turnstileWidget!==null){window.turnstile.reset(turnstileWidget);turnstileToken='';return;}
+    turnstileWidget=window.turnstile.render('#staypilot-turnstile-container',{sitekey:SITE_KEY,callback:token=>{turnstileToken=token;},'expired-callback':()=>{turnstileToken='';},'error-callback':()=>{turnstileToken='';}});
+  }
+  function setStatus(message,kind=''){const node=$('staypilot-support-status');node.textContent=message;node.className='staypilot-support-status '+kind;}
+  function openModal(){localizeSupport();modal.hidden=false;document.body.style.overflow='hidden';setStatus('');mountCaptcha().catch(err=>{console.error('Turnstile load error:',err);setStatus(current().captcha,'error');});$('staypilot-support-name').focus();}
+  function closeModal(){modal.hidden=true;document.body.style.overflow='';}
+  $('staypilot-support-open').addEventListener('click',openModal);
+  modal.querySelectorAll('[data-support-close]').forEach(node=>node.addEventListener('click',closeModal));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal();});
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();const t=current();
+    const guest_name=$('staypilot-support-name').value.trim(),email=$('staypilot-support-email').value.trim(),phone=$('staypilot-support-phone').value.trim(),message=$('staypilot-support-message').value.trim(),website=$('staypilot-support-website').value;
+    if(!email&&!phone){setStatus(t.contact,'error');return;}
+    if(!turnstileToken){setStatus(t.captcha,'error');return;}
+    const button=$('staypilot-support-submit');button.disabled=true;setStatus(t.sending);
+    try{
+      const pageLang=document.documentElement.lang||'uz';const language=pageLang==='uz-Cyrl'?'uz':pageLang;
+      const {data,error}=await db.functions.invoke('support-create',{body:{guest_name,email,phone,message,website,language,turnstile_token:turnstileToken}});
+      if(error)throw error;if(!data||data.success!==true)throw new Error(data?.error||'Request failed');
+      setStatus(t.success,'success');form.reset();turnstileToken='';if(window.turnstile&&turnstileWidget!==null)window.turnstile.reset(turnstileWidget);
+    }catch(err){console.error('StayPilot support request:',err);setStatus(t.failed,'error');turnstileToken='';if(window.turnstile&&turnstileWidget!==null)window.turnstile.reset(turnstileWidget);}
+    finally{button.disabled=false;}
+  });
+  document.querySelectorAll('[data-language-picker] [data-language]').forEach(option=>option.addEventListener('click',()=>setTimeout(localizeSupport,0)));
+  localizeSupport();
+})();
+</script>
+
+<script>
+(function () {
+  const STORAGE_YTT = "sp_ytt_entities_v1";
+  const STORAGE_BHM = "sp_bhm_value_v1";
+  const STORAGE_EXP = "sp_expenses_v1";
+  const STORAGE_OBJ_MAP = "sp_object_ytt_map_v1";
+
+  const loadJson = (k, fallback) => {
+    try { return JSON.parse(localStorage.getItem(k) || "null") ?? fallback; }
+    catch { return fallback; }
+  };
+  const saveJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+  const FIN_I18N = {
+    uz: {
+      navFinance: "Moliya",
+      title: "Moliya va soliq (YTT)",
+      bhmLabel: "BHM (so‘m):",
+      save: "Saqlash",
+      exportCsv: "CSV / Excel eksport",
+      close: "Yopish",
+      gross: "Yalpi tushum",
+      expenses: "Xarajatlar",
+      tax: "Soliq (1% + ijtimoiy)",
+      net: "Sof foyda",
+      currency: "so‘m",
+      bhmUnit: "BHM",
+      yttAddTitle: "YTT qo‘shish / imtiyoz",
+      yttNamePh: "YTT nomi (masalan, Sogdiana YTT)",
+      yttDiscount: "Nogiron yoki nafaqaxo‘r (ijtimoiy soliq 0.5 BHM)",
+      yttAddBtn: "YTT qo‘shish",
+      baseYtt: "Asosiy YTT",
+      objMapTitle: "Obyektlarni YTT ga biriktirish",
+      noObjects: "Hozircha obyektlar yo‘q.",
+      expAddTitle: "Xarajat qo‘shish",
+      expTitlePh: "Xarajat nomi (masalan, Kommunal / Tozalash)",
+      expAmountPh: "Summa (so‘m)",
+      expAddBtn: "Xarajat qo‘shish",
+      breakdownTitle: "YTT bo‘yicha soliq taqsimoti",
+      noBreakdown: "Hozircha obyektlar biriktirilmagan.",
+      revenueShort: "Tushum",
+      incomeTaxShort: "1% soliq",
+      socialTaxShort: "Ijtimoiy",
+      objectsCount: "obyekt",
+      allObjects: "Barcha obyektlar"
+    },
+    "uz-Cyrl": {
+      navFinance: "Молия",
+      title: "Молия ва солиқ (ЯТТ)",
+      bhmLabel: "БҲМ (сўм):",
+      save: "Сақлаш",
+      exportCsv: "CSV / Excel экспорт",
+      close: "Ёпиш",
+      gross: "Ялпи тушум",
+      expenses: "Харажатлар",
+      tax: "Солиқ (1% + ижтимоий)",
+      net: "Соф фойда",
+      currency: "сўм",
+      bhmUnit: "БҲМ",
+      yttAddTitle: "ЯТТ қўшиш / имтиёз",
+      yttNamePh: "ЯТТ номи (масалан, Сўғдиёна ЯТТ)",
+      yttDiscount: "Ногирон ёки нафақахўр (ижтимоий солиқ 0.5 БҲМ)",
+      yttAddBtn: "ЯТТ қўшиш",
+      baseYtt: "Асосий ЯТТ",
+      objMapTitle: "Объектларни ЯТТ га бириктириш",
+      noObjects: "Ҳозирча объектлар йўқ.",
+      expAddTitle: "Харажат қўшиш",
+      expTitlePh: "Харажат номи (масалан, Коммунал / Тозалаш)",
+      expAmountPh: "Сумма (сўм)",
+      expAddBtn: "Харажат қўшиш",
+      breakdownTitle: "ЯТТ бўйича солиқ тақсимоти",
+      noBreakdown: "Ҳозирча объектлар бириктирилмаган.",
+      revenueShort: "Тушум",
+      incomeTaxShort: "1% солиқ",
+      socialTaxShort: "Ижтимоий",
+      objectsCount: "объект",
+      allObjects: "Барча объектлар"
+    },
+    ru: {
+      navFinance: "Финансы",
+      title: "Финансы и налоги (ИП)",
+      bhmLabel: "БРВ (сум):",
+      save: "Сохранить",
+      exportCsv: "Экспорт CSV / Excel",
+      close: "Закрыть",
+      gross: "Валовый доход",
+      expenses: "Расходы",
+      tax: "Налог (1% + соц.)",
+      net: "Чистая прибыль",
+      currency: "сум",
+      bhmUnit: "БРВ",
+      yttAddTitle: "Добавить ИП / льготу",
+      yttNamePh: "Название ИП (например, Sogdiana ИП)",
+      yttDiscount: "Инвалид или пенсионер (соц. налог 0.5 БРВ)",
+      yttAddBtn: "Добавить ИП",
+      baseYtt: "Основное ИП",
+      objMapTitle: "Привязка объектов к ИП",
+      noObjects: "Объектов пока нет.",
+      expAddTitle: "Добавить расход",
+      expTitlePh: "Название расхода (например, Коммунальные / Уборка)",
+      expAmountPh: "Сумма (сум)",
+      expAddBtn: "Добавить расход",
+      breakdownTitle: "Распределение налога по ИП",
+      noBreakdown: "Объекты пока не привязаны.",
+      revenueShort: "Доход",
+      incomeTaxShort: "1% налог",
+      socialTaxShort: "Соц.",
+      objectsCount: "объектов",
+      allObjects: "Все объекты"
+    },
+    en: {
+      navFinance: "Finance",
+      title: "Finance & Taxes (Sole Prop.)",
+      bhmLabel: "BHM (UZS):",
+      save: "Save",
+      exportCsv: "Export CSV / Excel",
+      close: "Close",
+      gross: "Gross revenue",
+      expenses: "Expenses",
+      tax: "Tax (1% + social)",
+      net: "Net profit",
+      currency: "UZS",
+      bhmUnit: "BHM",
+      yttAddTitle: "Add sole prop. / benefit",
+      yttNamePh: "Entity name (e.g. Sogdiana)",
+      yttDiscount: "Disability/pensioner (social tax 0.5 BHM)",
+      yttAddBtn: "Add entity",
+      baseYtt: "Default entity",
+      objMapTitle: "Assign properties to entity",
+      noObjects: "No properties yet.",
+      expAddTitle: "Add expense",
+      expTitlePh: "Expense title (e.g. Utilities / Cleaning)",
+      expAmountPh: "Amount (UZS)",
+      expAddBtn: "Add expense",
+      breakdownTitle: "Tax breakdown by entity",
+      noBreakdown: "No properties assigned yet.",
+      revenueShort: "Revenue",
+      incomeTaxShort: "1% tax",
+      socialTaxShort: "Social",
+      objectsCount: "properties",
+      allObjects: "All properties"
+    },
+    tr: {
+      navFinance: "Finans",
+      title: "Finans ve Vergi (Şahıs)",
+      bhmLabel: "BHM (UZS):",
+      save: "Kaydet",
+      exportCsv: "CSV / Excel dışa aktar",
+      close: "Kapat",
+      gross: "Brüt gelir",
+      expenses: "Giderler",
+      tax: "Vergi (%1 + sosyal)",
+      net: "Net kâr",
+      currency: "UZS",
+      bhmUnit: "BHM",
+      yttAddTitle: "İşletme / indirim ekle",
+      yttNamePh: "İşletme adı (ör. Sogdiana)",
+      yttDiscount: "Engelli/emekli (sosyal vergi 0.5 BHM)",
+      yttAddBtn: "İşletme ekle",
+      baseYtt: "Ana işletme",
+      objMapTitle: "Tesisleri işletmeye bağla",
+      noObjects: "Henüz tesis yok.",
+      expAddTitle: "Gider ekle",
+      expTitlePh: "Gider adı (ör. Faturalar / Temizlik)",
+      expAmountPh: "Tutar (UZS)",
+      expAddBtn: "Gider ekle",
+      breakdownTitle: "İşletmeye göre vergi dağılımı",
+      noBreakdown: "Henüz tesis atanmadı.",
+      revenueShort: "Gelir",
+      incomeTaxShort: "%1 vergi",
+      socialTaxShort: "Sosyal",
+      objectsCount: "tesis",
+      allObjects: "Tüm tesisler"
+    },
+    ja: {
+      navFinance: "財務",
+      title: "財務・税金（個人事業主）",
+      bhmLabel: "BHM（スム）：",
+      save: "保存",
+      exportCsv: "CSV / Excel 出力",
+      close: "閉じる",
+      gross: "総売上",
+      expenses: "経費",
+      tax: "税金（1%＋社会保険）",
+      net: "純利益",
+      currency: "スム",
+      bhmUnit: "BHM",
+      yttAddTitle: "個人事業主・優遇追加",
+      yttNamePh: "屋号（例：Sogdiana）",
+      yttDiscount: "障害・年金受給（社会税 0.5 BHM）",
+      yttAddBtn: "追加する",
+      baseYtt: "基本事業主",
+      objMapTitle: "物件を事業主に紐付け",
+      noObjects: "物件はまだありません。",
+      expAddTitle: "経費を追加",
+      expTitlePh: "経費名（例：光熱費・清掃）",
+      expAmountPh: "金額（スム）",
+      expAddBtn: "経費を追加",
+      breakdownTitle: "事業主別税額内訳",
+      noBreakdown: "まだ物件が紐付けられていません。",
+      revenueShort: "売上",
+      incomeTaxShort: "1%税",
+      socialTaxShort: "社会税",
+      objectsCount: "件",
+      allObjects: "すべての物件"
+    }
+  };
+
+  function getFinLang() {
+    const raw = (window.currentLanguage || document.documentElement.lang || localStorage.getItem("staypilot-language") || "uz");
+    if (FIN_I18N[raw]) return raw;
+    const low = raw.toLowerCase();
+    if (low.includes("cyrl")) return "uz-Cyrl";
+    if (low.startsWith("ru")) return "ru";
+    if (low.startsWith("en")) return "en";
+    if (low.startsWith("tr")) return "tr";
+    if (low.startsWith("ja")) return "ja";
+    return "uz";
+  }
+
+  function ft(key) {
+    const lang = getFinLang();
+    return (FIN_I18N[lang] && FIN_I18N[lang][key]) || FIN_I18N.uz[key] || key;
+  }
+
+  function getAppData() {
+    const objects = Array.isArray(window.properties) ? window.properties : [];
+    const roomsList = Array.isArray(window.rooms) ? window.rooms : [];
+    const bookingsList = Array.isArray(window.bookings) ? window.bookings : [];
+    const expenses = loadJson(STORAGE_EXP, []);
+    const yttEntities = loadJson(STORAGE_YTT, [
+      { id: "ytt_1", name: ft("baseYtt"), hasSocialDiscount: false }
+    ]);
+    const bhm = Number(localStorage.getItem(STORAGE_BHM) || 412000) || 0;
+    const objMap = loadJson(STORAGE_OBJ_MAP, {});
+    return { objects, roomsList, bookingsList, expenses, yttEntities, bhm, objMap };
+  }
+
+  function computeFinance() {
+    const { objects, roomsList, bookingsList, expenses, yttEntities, bhm, objMap } = getAppData();
+    const defaultYttId = (yttEntities[0] && yttEntities[0].id) || "ytt_1";
+    const roomToProp = new Map(roomsList.map((r) => [String(r.id), String(r.property_id)]));
+
+    const revenueByProp = new Map();
+    bookingsList.forEach((b) => {
+      if (b.status === "cancelled") return;
+      const pid = String(b.property_id || roomToProp.get(String(b.room_id)) || "");
+      const amt = Number(b.total_price ?? b.amount) || 0;
+      revenueByProp.set(pid, (revenueByProp.get(pid) || 0) + amt);
+    });
+
+    const expensesByProp = new Map();
+    let totalExpenses = 0;
+    expenses.forEach((e) => {
+      const amt = Number(e.amount) || 0;
+      totalExpenses += amt;
+      const pid = String(e.objectId || "");
+      if (pid) expensesByProp.set(pid, (expensesByProp.get(pid) || 0) + amt);
+    });
+
+    const grouped = new Map();
+    yttEntities.forEach((y) => {
+      grouped.set(y.id, {
+        yttId: y.id,
+        yttName: y.name,
+        hasSocialDiscount: Boolean(y.hasSocialDiscount),
+        objectsCount: 0,
+        yttRevenue: 0,
+        yttExpenses: 0,
+        yttIncomeTax: 0,
+        yttSocialTax: 0
+      });
+    });
+
+    objects.forEach((obj) => {
+      const pid = String(obj.id);
+      const assignedYttId = grouped.has(objMap[pid]) ? objMap[pid] : defaultYttId;
+      const bucket = grouped.get(assignedYttId);
+      if (!bucket) return;
+      bucket.objectsCount += 1;
+      bucket.yttRevenue += revenueByProp.get(pid) || 0;
+      bucket.yttExpenses += expensesByProp.get(pid) || 0;
+    });
+
+    let grossRevenue = 0;
+    let incomeTax = 0;
+    let socialTax = 0;
+    const breakdownByYtt = [];
+
+    grouped.forEach((bucket) => {
+      bucket.yttIncomeTax = Math.round(bucket.yttRevenue * 0.01);
+      const mult = bucket.hasSocialDiscount ? 0.5 : 1;
+      bucket.yttSocialTax = Math.round(mult * bhm);
+      grossRevenue += bucket.yttRevenue;
+      incomeTax += bucket.yttIncomeTax;
+      socialTax += bucket.yttSocialTax;
+      breakdownByYtt.push(bucket);
+    });
+
+    const totalTax = incomeTax + socialTax;
+    const netProfit = grossRevenue - totalExpenses - totalTax;
+
+    return { grossRevenue, totalExpenses, totalTax, netProfit, breakdownByYtt };
+  }
+
+  function ensureFinanceSection() {
+    if (!document.getElementById("navFinanceBtn")) {
+      const sidebar = document.querySelector(".app-sidebar");
+      if (sidebar) {
+        const refLink = [...sidebar.querySelectorAll("a, button")].find((el) =>
+          /channelsSection|ical|kanallar|каналы/i.test(el.getAttribute("href") || el.textContent || "")
+        );
+        const btn = document.createElement("button");
+        btn.id = "navFinanceBtn";
+        btn.type = "button";
+        btn.className = "app-nav-item";
+        btn.style.cssText = "display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:#c4cee1;cursor:pointer;text-align:left;font-size:13px;padding:11px 12px;border-radius:9px;margin:2px 0;";
+        btn.textContent = "💰 " + ft("navFinance");
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          toggleFinanceSection(true);
+        });
+        if (refLink) refLink.insertAdjacentElement("afterend", btn);
+        else sidebar.appendChild(btn);
+      }
+    }
+
+    if (document.getElementById("financeSection")) return;
+    const sec = document.createElement("section");
+    sec.id = "financeSection";
+    sec.style.display = "none";
+    sec.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+        <h2 id="finTitle" style="margin:0;font-size:20px;"></h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <label style="font-size:13px;"><span id="finBhmLabel"></span>
+            <input id="finBhmInput" type="number" style="width:120px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;">
+          </label>
+          <button id="finSaveBhmBtn" type="button" style="padding:7px 12px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;"></button>
+          <button id="finExportCsvBtn" type="button" style="padding:7px 12px;border:0;border-radius:8px;background:#16a34a;color:#fff;cursor:pointer;"></button>
+          <button id="finCloseBtn" type="button" style="padding:7px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;"></button>
+        </div>
+      </div>
+
+      <div id="finKpiGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px;"></div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+        <div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
+          <h3 id="finYttAddTitle" style="margin:0 0 10px;font-size:15px;"></h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <input id="yttNameInput" type="text" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
+              <input id="yttDiscountInput" type="checkbox">
+              <span id="finYttDiscountLabel"></span>
+            </label>
+            <button id="yttAddBtn" type="button" style="padding:8px 12px;border:0;border-radius:8px;background:#0f172a;color:#fff;cursor:pointer;"></button>
+          </div>
+          <div id="yttListBox" style="margin-top:12px;display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
+          <h3 id="finObjMapTitle" style="margin:0 0 10px;font-size:15px;"></h3>
+          <div id="yttObjectMapBox" style="display:flex;flex-direction:column;gap:8px;font-size:13px;"></div>
+        </div>
+
+        <div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
+          <h3 id="finExpAddTitle" style="margin:0 0 10px;font-size:15px;"></h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <select id="expObjectSelect" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;"></select>
+            <input id="expTitleInput" type="text" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+            <div style="display:flex;gap:8px;">
+              <input id="expAmountInput" type="number" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+              <input id="expDateInput" type="date" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+            </div>
+            <button id="expAddBtn" type="button" style="padding:8px 12px;border:0;border-radius:8px;background:#dc2626;color:#fff;cursor:pointer;"></button>
+          </div>
+          <div id="expListBox" style="margin-top:12px;max-height:160px;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:13px;"></div>
+        </div>
+
+        <div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;">
+          <h3 id="finBreakdownTitle" style="margin:0 0 10px;font-size:15px;"></h3>
+          <div id="yttBreakdownBox" style="font-size:13px;"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(sec);
+
+    document.getElementById("finCloseBtn").onclick = () => toggleFinanceSection(false);
+    document.getElementById("finSaveBhmBtn").onclick = () => {
+      const val = Number(document.getElementById("finBhmInput").value) || 0;
+      localStorage.setItem(STORAGE_BHM, String(val));
+      renderFinanceUI();
+    };
+    document.getElementById("yttAddBtn").onclick = () => {
+      const nameEl = document.getElementById("yttNameInput");
+      const discEl = document.getElementById("yttDiscountInput");
+      const name = (nameEl.value || "").trim();
+      if (!name) return;
+      const list = loadJson(STORAGE_YTT, []);
+      list.push({ id: "ytt_" + Date.now(), name, hasSocialDiscount: Boolean(discEl.checked) });
+      saveJson(STORAGE_YTT, list);
+      nameEl.value = "";
+      discEl.checked = false;
+      renderFinanceUI();
+    };
+    document.getElementById("expAddBtn").onclick = () => {
+      const objectId = document.getElementById("expObjectSelect").value;
+      const title = (document.getElementById("expTitleInput").value || "").trim();
+      const amount = Number(document.getElementById("expAmountInput").value) || 0;
+      const date = document.getElementById("expDateInput").value || new Date().toISOString().slice(0, 10);
+      if (!title || amount <= 0) return;
+      const list = loadJson(STORAGE_EXP, []);
+      list.unshift({ id: "exp_" + Date.now(), objectId, title, amount, date });
+      saveJson(STORAGE_EXP, list);
+      document.getElementById("expTitleInput").value = "";
+      document.getElementById("expAmountInput").value = "";
+      renderFinanceUI();
+    };
+    document.getElementById("finExportCsvBtn").onclick = () => {
+      const { expenses, yttEntities } = getAppData();
+      const rows = [["Type", "Date", "Name", "Amount", "Note"]];
+      yttEntities.forEach((y) => rows.push(["YTT", "-", y.name, 0, y.hasSocialDiscount ? "0.5 BHM" : "1 BHM"]));
+      expenses.forEach((e) => rows.push(["Expense", e.date || "", e.title || "", Number(e.amount) || 0, e.objectId || ""]));
+      const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `staypilot-finance-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+  }
+
+  function fmt(n) {
+    return (Number(n) || 0).toLocaleString("ru-RU") + " " + ft("currency");
+  }
+
+  function renderFinanceUI() {
+    ensureFinanceSection();
+    const { objects, expenses, yttEntities, bhm, objMap } = getAppData();
+    const navBtn = document.getElementById("navFinanceBtn");
+    if (navBtn) navBtn.textContent = "💰 " + ft("navFinance");
+
+    document.getElementById("finTitle").textContent = ft("title");
+    document.getElementById("finBhmLabel").textContent = ft("bhmLabel") + " ";
+    document.getElementById("finBhmInput").value = bhm;
+    document.getElementById("finSaveBhmBtn").textContent = ft("save");
+    document.getElementById("finExportCsvBtn").textContent = ft("exportCsv");
+    document.getElementById("finCloseBtn").textContent = ft("close");
+    document.getElementById("finYttAddTitle").textContent = ft("yttAddTitle");
+    document.getElementById("yttNameInput").placeholder = ft("yttNamePh");
+    document.getElementById("finYttDiscountLabel").textContent = ft("yttDiscount");
+    document.getElementById("yttAddBtn").textContent = ft("yttAddBtn");
+    document.getElementById("finObjMapTitle").textContent = ft("objMapTitle");
+    document.getElementById("finExpAddTitle").textContent = ft("expAddTitle");
+    document.getElementById("expTitleInput").placeholder = ft("expTitlePh");
+    document.getElementById("expAmountInput").placeholder = ft("expAmountPh");
+    document.getElementById("expAddBtn").textContent = ft("expAddBtn");
+    document.getElementById("finBreakdownTitle").textContent = ft("breakdownTitle");
+
+    const summary = computeFinance();
+    const kpis = [
+      [ft("gross"), fmt(summary.grossRevenue)],
+      [ft("expenses"), fmt(summary.totalExpenses)],
+      [ft("tax"), fmt(summary.totalTax)],
+      [ft("net"), fmt(summary.netProfit)]
+    ];
+    document.getElementById("finKpiGrid").innerHTML = kpis.map(([label, val]) => `
+      <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f8fafc;">
+        <div style="font-size:12px;color:#475569;">${label}</div>
+        <div style="font-size:17px;font-weight:700;margin-top:4px;">${val}</div>
+      </div>
+    `).join("");
+
+    const listBox = document.getElementById("yttListBox");
+    listBox.innerHTML = yttEntities.map((y, idx) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;">
+        <span>${y.name} <b>(${y.hasSocialDiscount ? "0.5" : "1"} ${ft("bhmUnit")})</b></span>
+        ${yttEntities.length > 1 ? `<button data-del-ytt="${idx}" style="border:0;background:#fee2e2;color:#991b1b;border-radius:6px;padding:3px 8px;cursor:pointer;">×</button>` : ""}
+      </div>
+    `).join("");
+    listBox.querySelectorAll("[data-del-ytt]").forEach((btn) => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.delYtt);
+        saveJson(STORAGE_YTT, loadJson(STORAGE_YTT, []).filter((_, idx) => idx !== i));
+        renderFinanceUI();
+      };
+    });
+
+    const mapBox = document.getElementById("yttObjectMapBox");
+    const expSelect = document.getElementById("expObjectSelect");
+    if (!objects.length) {
+      mapBox.innerHTML = `<div style="color:#64748b;">${ft("noObjects")}</div>`;
+      expSelect.innerHTML = `<option value="">${ft("allObjects")}</option>`;
+    } else {
+      mapBox.innerHTML = objects.map((obj) => {
+        const selVal = objMap[String(obj.id)] || (yttEntities[0] && yttEntities[0].id) || "";
+        const opts = yttEntities.map((y) => `<option value="${y.id}" ${y.id === selVal ? "selected" : ""}>${y.name}</option>`).join("");
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${obj.name}</span>
+          <select data-obj-ytt="${obj.id}" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:8px;max-width:160px;">${opts}</select>
+        </div>`;
+      }).join("");
+      mapBox.querySelectorAll("[data-obj-ytt]").forEach((sel) => {
+        sel.onchange = () => {
+          const m = loadJson(STORAGE_OBJ_MAP, {});
+          m[String(sel.dataset.objYtt)] = sel.value;
+          saveJson(STORAGE_OBJ_MAP, m);
+          renderFinanceUI();
+        };
+      });
+      expSelect.innerHTML = `<option value="">${ft("allObjects")}</option>` + objects.map((o) => `<option value="${o.id}">${o.name}</option>`).join("");
+    }
+
+    const expBox = document.getElementById("expListBox");
+    expBox.innerHTML = expenses.map((e) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border:1px solid #f1f5f9;border-radius:8px;">
+        <span>${e.title} (${e.date || ""})</span>
+        <b>${fmt(e.amount)}</b>
+      </div>
+    `).join("");
+
+    const br = summary.breakdownByYtt || [];
+    document.getElementById("yttBreakdownBox").innerHTML = br.length
+      ? br.map((r) => `
+          <div style="padding:8px;border-bottom:1px solid #f1f5f9;">
+            <b>${r.yttName}</b> (${r.objectsCount} ${ft("objectsCount")}, ${r.hasSocialDiscount ? "0.5" : "1"} ${ft("bhmUnit")})<br>
+            ${ft("revenueShort")}: ${fmt(r.yttRevenue)} · ${ft("incomeTaxShort")}: ${fmt(r.yttIncomeTax)} · ${ft("socialTaxShort")}: ${fmt(r.yttSocialTax)}
+          </div>
+        `).join("")
+      : `<div style='color:#64748b;'>${ft("noBreakdown")}</div>`;
+  }
+
+  function toggleFinanceSection(show) {
+    ensureFinanceSection();
+    renderFinanceUI();
+    const sec = document.getElementById("financeSection");
+    if (!sec) return;
+    if (show) {
+      sec.style.cssText = "display:block;position:fixed;inset:20px;z-index:99999;overflow-y:auto;margin:0;padding:24px;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(15,23,42,0.35);";
+    } else {
+      sec.style.display = "none";
+    }
+  }
+
+  window.applyFinanceTranslations = () => {
+    ensureFinanceSection();
+    renderFinanceUI();
+  };
+  window.openFinanceModule = () => toggleFinanceSection(true);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => { ensureFinanceSection(); renderFinanceUI(); });
+  } else {
+    ensureFinanceSection();
+    renderFinanceUI();
+  }
+})();
+</script>
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>StayPilot — i18n & Language Switcher Fix Patch</title>
 <style>
