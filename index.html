@@ -2447,36 +2447,59 @@ $("timelineToday")?.addEventListener("click", () => {
     return null;
   }
 
+  let busy = false;
+
+  function switchLangSafe(lang) {
+    if (busy || !lang) return;
+    busy = true;
+    try {
+      window.currentLanguage = lang;
+      window.currentLang = lang;
+      try {
+        localStorage.setItem('staypilot_lang', lang);
+        localStorage.setItem('lang', lang);
+      } catch (_) {}
+
+      if (typeof window.applyLanguage === 'function') {
+        try { window.applyLanguage(lang); } catch (_) {}
+      }
+      if (typeof window.StayPilotSafeSetLang === 'function') {
+        try { window.StayPilotSafeSetLang(lang); } catch (_) {}
+      }
+
+      const activeBtn = document.querySelector('button[class*="lang" i], [data-lang-toggle], header button');
+      if (activeBtn && detectLangFromText(activeBtn.textContent)) {
+        activeBtn.textContent = LANG_TEXT_MAP[lang];
+      }
+    } finally {
+      setTimeout(() => { busy = false; }, 50);
+    }
+  }
+
+  if (typeof window.applyLanguage === 'function' && !window.applyLanguage.__spGuard) {
+    const origApply = window.applyLanguage;
+    window.applyLanguage = function (lang, ...rest) {
+      window.currentLanguage = lang;
+      window.currentLang = lang;
+      return origApply.call(this, lang, ...rest);
+    };
+    window.applyLanguage.__spGuard = true;
+  }
+
   document.addEventListener('click', function (e) {
-    const leaf = e.target.closest('button, a, li, div, span');
+    const leaf = e.target.closest('[class*="language-op" i], [data-lang], button, a, li, div, span');
     if (!leaf) return;
-    const lang = detectLangFromText(leaf.textContent);
+
+    const attrLang = leaf.getAttribute?.('data-lang') || leaf.getAttribute?.('data-value');
+    const lang = attrLang || detectLangFromText(leaf.textContent);
     if (!lang) return;
 
     const inLangArea = leaf.closest('[class*="lang" i], [id*="lang" i], .dropdown, .menu');
-    if (!inLangArea && !LANG_TEXT_MAP[lang]) return;
+    if (!inLangArea && !attrLang) return;
 
-    window.StayPilotSafeSetLang(lang);
-
-    const activeBtn = document.querySelector('button[class*="lang" i], [data-lang-toggle], header button');
-    if (activeBtn && detectLangFromText(activeBtn.textContent)) {
-      activeBtn.textContent = LANG_TEXT_MAP[lang];
-    }
+    switchLangSafe(lang);
   }, true);
-
-  let scheduled = false;
-  const observer = new MutationObserver(() => {
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(() => {
-      scheduled = false;
-      const lang = localStorage.getItem('staypilot_lang') || window.currentLang || 'uz';
-      window.StayPilotSafeSetLang(lang);
-    });
-  });
-
-  if (document.body) {
-    observer.observe(document.body, { childList: true, subtree: true });
+})();
   }
 })();
   // Initial sync on load
