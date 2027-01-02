@@ -2519,12 +2519,18 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
     return str.replace(/[А-Яа-яЁёЎўҚқҒғҲҳ]/g, (ch) => map[ch] ?? ch);
   }
 
+  const SP_KEEP_LATIN_RE = /(StayPilot|Airbnb|Booking\.com|Booking|Trip\.com|iCal|\.ics|Property ID|Room ID|UUID|Email|AI|OTA|URL|API|PDF|CSV|BHM|USD|UZS|Room \d+|Deluxe|Standard|Family|Double|Confirmed|Cancelled)/gi;
   function toCyrillic(str) {
-    let out = str;
+    const saved = [];
+    let out = str.replace(SP_KEEP_LATIN_RE, (m) => {
+      saved.push(m);
+      return `\uE000${saved.length - 1}\uE001`;
+    });
     for (const [lat, cyr] of LAT_TO_CYR_MULTI) {
       out = out.replace(new RegExp(escapeRegExp(lat), "g"), cyr);
     }
-    return out.replace(/[A-Za-zÓóǴǵŞşÇç]/g, (ch) => LAT_TO_CYR_SINGLE[ch] ?? ch);
+    out = out.replace(/[A-Za-zÓóǴǵŞşÇç]/g, (ch) => LAT_TO_CYR_SINGLE[ch] ?? ch);
+    return out.replace(/\uE000(\d+)\uE001/g, (_, i) => saved[Number(i)]);
   }
 
  function detectTargetScript() {
@@ -2737,8 +2743,13 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
   };
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+  const SP_KEEP_LATIN_RE_2 = /(StayPilot|Airbnb|Booking\.com|Booking|Trip\.com|iCal|\.ics|Property ID|Room ID|UUID|Email|AI|OTA|URL|API|PDF|CSV|BHM|USD|UZS|Room \d+|Deluxe|Standard|Family|Double|Confirmed|Cancelled)/gi;
   function toCyrPreserveCase(text) {
-    let out = text;
+    const saved = [];
+    let out = text.replace(SP_KEEP_LATIN_RE_2, (m) => {
+      saved.push(m);
+      return `\uE000${saved.length - 1}\uE001`;
+    });
     for (const [lat, cyr] of MULTI) {
       out = out.replace(new RegExp(esc(lat), "gi"), (m) => {
         if (m === m.toUpperCase()) return cyr.toUpperCase();
@@ -2746,12 +2757,13 @@ setTimeout(refreshIcalEventsOnCalendar, 1200);
         return cyr;
       });
     }
-    return out.replace(/[A-Za-z]/g, (ch) => {
+    out = out.replace(/[A-Za-z]/g, (ch) => {
       const low = ch.toLowerCase();
       const mapped = SINGLE[low];
       if (!mapped) return ch;
       return ch === low ? mapped : mapped.toUpperCase();
     });
+    return out.replace(/\uE000(\d+)\uE001/g, (_, i) => saved[Number(i)]);
   }
 
   function isCyrUI() {
