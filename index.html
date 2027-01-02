@@ -3077,11 +3077,17 @@ function applyFinanceTranslations() {
   };
 
   function detectCurrentLang() {
-    const sel = document.querySelector("header select, nav select, select[id*='lang' i], select[class*='lang' i]");
-    const raw = (sel?.value || window.currentLang || localStorage.getItem("sp_lang") || document.documentElement.lang || "uz").toLowerCase();
+    const raw = (
+      document.documentElement.lang ||
+      (typeof currentLanguage === "string" && currentLanguage) ||
+      localStorage.getItem("staypilot-language") ||
+      localStorage.getItem("sp_lang") ||
+      "uz"
+    ).toLowerCase();
     if (raw.includes("cyrl") || raw.includes("uz_cy") || raw.includes("kr") || raw.includes("ўзб")) return "uz-Cyrl";
     if (raw.startsWith("ja") || raw.includes("日") || raw.includes("jp")) return "ja";
     if (raw.startsWith("ru") || raw.includes("рус")) return "ru";
+    if (raw.startsWith("tr") || raw.includes("türk")) return "tr";
     if (raw.startsWith("en") || raw.includes("eng")) return "en";
     return "uz";
   }
@@ -3168,6 +3174,14 @@ function applyFinanceTranslations() {
 })();
 const SP_FINANCE_I18N_FALLBACK = {
   nav_finance: { uz: "Moliya", "uz-Cyrl": "Молия", ru: "Финансы", en: "Finance", tr: "Finans", ja: "財務" },
+  fin_title: { uz: "Moliya va soliq (YTT)", "uz-Cyrl": "Молия ва солиқ (ЯТТ)", ru: "Финансы и налоги (ИП)", en: "Finance & Taxes (Sole Prop.)", tr: "Finans ve Vergi (Şahıs)", ja: "財務・税金（個人事業主）" },
+  fin_bhm_label: { uz: "BHM (so‘m):", "uz-Cyrl": "БҲМ (сўм):", ru: "БРВ (сум):", en: "BHM (UZS):", tr: "BHM (UZS):", ja: "BHM（スム）：" },
+  fin_save: { uz: "Saqlash", "uz-Cyrl": "Сақлаш", ru: "Сохранить", en: "Save", tr: "Kaydet", ja: "保存" },
+  fin_close: { uz: "Yopish", "uz-Cyrl": "Ёпиш", ru: "Закрыть", en: "Close", tr: "Kapat", ja: "閉じる" },
+  fin_ytt_add_title: { uz: "YTT qo‘shish / imtiyoz", "uz-Cyrl": "ЯТТ қўшиш / имтиёз", ru: "Добавить ИП / льготу", en: "Add sole prop. / benefit", tr: "İşletme / indirim ekle", ja: "個人事業主・優遇追加" },
+  fin_ytt_name_ph: { uz: "YTT nomi (masalan, Sogdiana YTT)", "uz-Cyrl": "ЯТТ номи (масалан, Сўғдиёна ЯТТ)", ru: "Название ИП (например, Sogdiana ИП)", en: "Entity name (e.g. Sogdiana)", tr: "İşletme adı (ör. Sogdiana)", ja: "屋号（例：Sogdiana）" },
+  fin_ytt_add_btn: { uz: "YTT qo‘shish", "uz-Cyrl": "ЯТТ қўшиш", ru: "Добавить ИП", en: "Add entity", tr: "İşletme ekle", ja: "追加する" },
+  fin_ytt_breakdown_title: { uz: "YTT bo‘yicha soliq taqsimoti", "uz-Cyrl": "ЯТТ бўйича солиқ тақсимоти", ru: "Распределение налога по ИП", en: "Tax breakdown by entity", tr: "İşletmeye göre vergi dağılımı", ja: "事業主別税額内訳" },
   fin_gross_revenue: { uz: "Yalpi tushum", "uz-Cyrl": "Ялпи тушум", ru: "Валовый доход", en: "Gross revenue", tr: "Brüt gelir", ja: "総売上" },
   fin_expenses: { uz: "Xarajatlar", "uz-Cyrl": "Харажатлар", ru: "Расходы", en: "Expenses", tr: "Giderler", ja: "経費" },
   fin_tax_total: { uz: "Soliq (1% + ijtimoiy)", "uz-Cyrl": "Солиқ (1% + ижтимоий)", ru: "Налог (1% + соц.)", en: "Tax (1% + social)", tr: "Vergi (%1 + sosyal)", ja: "税金（1%＋社会保険）" },
@@ -3216,12 +3230,11 @@ function spGetDict() {
 }
 
 function spDetectLangSafe() {
-  if (typeof detectCurrentLang === "function") return detectCurrentLang();
   const raw = (
+    document.documentElement.lang ||
+    (typeof currentLanguage === "string" && currentLanguage) ||
     localStorage.getItem("staypilot-language") ||
     localStorage.getItem("sp_lang") ||
-    document.documentElement.lang ||
-    window.currentLang ||
     "uz"
   ).toLowerCase();
   if (raw.includes("cyrl") || raw.includes("ўзб")) return "uz-Cyrl";
@@ -3329,6 +3342,45 @@ function applyFinanceTranslationsFixed() {
     const sec = document.getElementById("financeSection");
     if (!sec) return;
 
+    const h2 = sec.querySelector("h2");
+    if (h2) h2.textContent = spTextSafe("fin_title", "Moliya va soliq (YTT)");
+
+    const bhmInp = document.getElementById("finBhmInput");
+    if (bhmInp && bhmInp.parentElement) {
+      const label = bhmInp.parentElement;
+      if (label.firstChild && label.firstChild.nodeType === Node.TEXT_NODE) {
+        label.firstChild.nodeValue = spTextSafe("fin_bhm_label", "BHM (so‘m):") + " ";
+      }
+    }
+
+    const saveBtn = document.getElementById("finSaveBhmBtn");
+    if (saveBtn) saveBtn.textContent = spTextSafe("fin_save", "Saqlash");
+
+    const closeBtn = document.getElementById("finCloseBtn");
+    if (closeBtn) closeBtn.textContent = spTextSafe("fin_close", "Yopish");
+
+    const h3s = sec.querySelectorAll("h3");
+    if (h3s[0]) h3s[0].textContent = spTextSafe("fin_ytt_add_title", "YTT qo‘shish / imtiyoz");
+    if (h3s[1]) h3s[1].textContent = spTextSafe("fin_ytt_breakdown_title", "YTT bo‘yicha soliq taqsimoti");
+
+    const nameInp = document.getElementById("yttNameInput");
+    if (nameInp) nameInp.placeholder = spTextSafe("fin_ytt_name_ph", "YTT nomi");
+
+    const discInp = document.getElementById("yttDiscountInput");
+    if (discInp && discInp.parentElement) {
+      const lbl = discInp.parentElement;
+      lbl.textContent = " " + spTextSafe("fin_ytt_discount");
+      lbl.prepend(discInp);
+    }
+
+    const addBtn = document.getElementById("yttAddBtn");
+    if (addBtn) addBtn.textContent = spTextSafe("fin_ytt_add_btn", "YTT qo‘shish");
+
+    const brBox = document.getElementById("yttBreakdownBox");
+    if (brBox && !brBox.querySelector("b")) {
+      brBox.textContent = spTextSafe("fin_no_objects");
+    }
+
     const kpiGrid = document.getElementById("finKpiGrid");
     if (kpiGrid) {
       const kpiKeys = ["fin_gross_revenue", "fin_expenses", "fin_tax_total", "fin_net_profit"];
@@ -3396,4 +3448,3 @@ document.addEventListener("click", (e) => {
 </script>
 </body>
 </html>
-
