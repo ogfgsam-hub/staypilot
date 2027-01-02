@@ -2486,7 +2486,58 @@ $("timelineToday")?.addEventListener("click", () => {
     applyExtraDomLabels(normalizeLang(saved));
   });
 })();
+(function fixStayPilotLanguageHook() {
+  const LANG_MAP = {
+    'oʻzbekcha': 'uz',
+    "o'zbekcha": 'uz',
+    'ўзбекча': 'uz_cyr',
+    'русский': 'ru',
+    'english': 'en',
+    'türkçe': 'tr',
+    '日本語': 'ja'
+  };
 
+  function getLangFromElement(el) {
+    if (!el) return null;
+    const attr = el.getAttribute?.('data-lang') || el.getAttribute?.('data-value') || el.getAttribute?.('lang');
+    if (attr) return attr;
+    const txt = (el.textContent || '').trim().toLowerCase();
+    return LANG_MAP[txt] || null;
+  }
+
+  // 1. Menyudagi SPAN / option elementlar bosilganda applyLanguage yoki StayPilotSafeSetLang ni chaqirish
+  document.addEventListener('click', function (e) {
+    const item = e.target.closest('[class*="language-op" i], [data-lang], .lang-item, .lang-option');
+    const target = item || e.target;
+    const lang = getLangFromElement(target);
+    if (!lang) return;
+
+    const inMenu = Boolean(target.closest('[class*="lang" i], [id*="lang" i], .dropdown, .menu'));
+    if (!inMenu && !target.hasAttribute('data-lang')) return;
+
+    if (typeof window.applyLanguage === 'function') {
+      try { window.applyLanguage(lang); } catch (err) { console.warn(err); }
+    }
+    if (typeof window.StayPilotSafeSetLang === 'function') {
+      try { window.StayPilotSafeSetLang(lang); } catch (err) { console.warn(err); }
+    }
+  }, true);
+
+  // 2. currentLanguage bilan sinxronlash
+  const origApply = window.applyLanguage;
+  if (typeof origApply === 'function' && !origApply.__spSynced) {
+    window.applyLanguage = function (lang, ...rest) {
+      window.currentLanguage = lang;
+      window.currentLang = lang;
+      const res = origApply.call(this, lang, ...rest);
+      if (typeof window.StayPilotSafeSetLang === 'function') {
+        window.StayPilotSafeSetLang(lang);
+      }
+      return res;
+    };
+    window.applyLanguage.__spSynced = true;
+  }
+})();
 </script>
 </body>
 </html>
